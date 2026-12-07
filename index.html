@@ -79,7 +79,7 @@
     {
       "@type": "Dataset",
       "name": "EcoCompute: Energy Efficiency Benchmark for Quantized Language Models (v1.2.0)",
-      "description": "The main EcoCompute benchmark dataset and the source of truth for the figures on this site: 360+ measured configurations of LLM inference energy, 0.5B-14B parameters, across NVIDIA Ada Lovelace (RTX 4090D), Blackwell (RTX 5090), Ampere (A800 80GB) and Turing (Tesla T4), covering FP16, NF4, INT8 and FP8. Direct NVML power sampling, n=2 repeated trials, CV < 2%. Supersedes v1 (113 configurations, 10.5281/zenodo.18900289).",
+      "description": "The main EcoCompute benchmark dataset and the source of truth for the figures on this site: 360+ measured configurations of LLM inference energy, 0.5B-14B parameters, across NVIDIA Ada Lovelace (RTX 4090D), Blackwell (RTX 5090), Ampere (A800 80GB) and Turing (Tesla T4), covering FP16, NF4, INT8 and FP8. Direct NVML power sampling, mostly n = 2 repeated trials, CV < 2%. Supersedes v1 (113 configurations, 10.5281/zenodo.18900289).",
       "version": "1.1.0",
       "creator": {
         "@type": "Person",
@@ -1521,7 +1521,7 @@ let REPLS=[];
 function replDiamonds(arch, precision, X, Y){
   return replFor(arch, precision).map(e=>{
     const x=X(e.params_b), y=Y(e.dE), s=6.5;
-    const t=`<title>${esc(e.handle||"community")} · ${esc(e.gpu||"")} · ${esc(e.model||"")} · ${e.dE>0?"+":""}${e.dE}% · n = ${e.n||1} · independent replication, not fitted</title>`;
+    const t=`<title>${esc(e.handle||"community")} · ${esc(e.gpu||"")} · ${esc(e.model||"")} · ${e.dE>0?"+":""}${e.dE}% · n = ${e.n||1} · external observation, not fitted</title>`;
     return `<path d="M${x.toFixed(1)} ${(y-s).toFixed(1)}L${(x+s).toFixed(1)} ${y.toFixed(1)}L${x.toFixed(1)} ${(y+s).toFixed(1)}L${(x-s).toFixed(1)} ${y.toFixed(1)}Z" fill="#a78bfa" stroke="#ede9fe" stroke-width="1.2">${t}</path>`;
   }).join("");
 }
@@ -1868,9 +1868,9 @@ decorate(document.getElementById("repoCta"));
   if(el) el.addEventListener("click",()=>track(ev,ctx()));
 });
 
-/* ----- hero: live count of independent replications (never a placeholder) ----- */
+/* ----- hero: live count of external observations (never a placeholder) ----- */
 (function(){
-  var GOAL=5; /* site goal: five independent replicators (counted as unique handles) */
+  var GOAL=5; /* site goal: five external contributors (counted as unique handles) */
   const el=document.getElementById("heroRepl");
   if(!el) return;
   fetch((window.EcoData ? window.EcoData.url("replications") : "/replications/replications.json"),{cache:"no-store"})
@@ -1887,7 +1887,7 @@ decorate(document.getElementById("repoCta"));
       const segs=Array.from({length:GOAL},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join("");
       /* Name the contributors here, not only in the gallery: they paid for the electricity. */
       const who=firsts.slice(0,4).map(x=>esc(x.handle)).join(", ");
-      el.innerHTML='<b>'+n+'</b> / '+GOAL+' independent replication'+(GOAL===1?"":"s")+
+      el.innerHTML='<b>'+n+'</b> / '+GOAL+' external observation'+(GOAL===1?"":"s")+
         '<span class="replbar" aria-hidden="true">'+segs+'</span>'+
         ' \u00b7 <b>'+archs+'</b> GPU architecture'+(archs===1?"":"s")+
         (who?' \u00b7 thanks to '+who:"")+

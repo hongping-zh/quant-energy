@@ -151,7 +151,7 @@ sha256sum -c SHA256SUMS &amp;&amp; bash quickstart.sh</div>
       <h2 class="sec-title">读结论前先看边界</h2>
       <div class="scopebox" role="note">
         <b>这不是对所有 GPU、所有模型或所有推理框架的普遍规律。</b>
-        <p class="note" style="margin:8px 0 0">当前证据范围：仅 NVIDIA GPU · 单流 decode · batch size = 1 · 256 tokens · 主数据集重复 n = 2 · 测的是 GPU 封装能耗而非墙插电能 · 拟合区间之外不是直接测量结果。</p>
+        <p class="note" style="margin:8px 0 0">当前证据范围：仅 NVIDIA GPU · 单流 decode · batch size = 1 · 256 tokens · 主数据集重复多为 n = 2 · 测的是 GPU 封装能耗而非墙插电能 · 拟合区间之外不是直接测量结果。</p>
         <div class="legend">
           <span>● 实心点 = 重复测量（最可信）</span>
           <span>○ 空心点 = 单次测量（方向性证据）</span>
