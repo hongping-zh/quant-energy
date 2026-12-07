@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<title>About EcoCompute — author, funding, competing interests, and how we measure</title>
+<meta name="description" content="Who runs EcoCompute, how the energy numbers are measured, funding and competing-interest statements, data availability, and which artifact to cite. Author: Hongping Zhang, independent researcher (ORCID 0009-0000-2529-4613)." />
+<link rel="canonical" href="https://quantenergy.tech/about/" />
+<meta property="og:title" content="About EcoCompute — author, funding, competing interests" />
+<meta property="og:description" content="An independent, self-funded project measuring LLM inference energy with direct NVML sampling. Author, affiliation, ORCID, funding, competing interests and data availability." />
+<meta property="og:type" content="profile" />
+<meta property="og:url" content="https://quantenergy.tech/about/" />
+<meta property="og:image" content="https://quantenergy.tech/preview.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://quantenergy.tech/preview.png" />
+<meta name="author" content="Hongping Zhang" />
+<meta name="citation_author" content="Zhang, Hongping" />
+<meta name="citation_author_orcid" content="https://orcid.org/0009-0000-2529-4613" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  "url": "https://quantenergy.tech/about/",
+  "name": "About EcoCompute",
+  "description": "Author, affiliation, funding, competing interests and measurement methodology of the EcoCompute LLM inference-energy project.",
+  "mainEntity": {
+    "@type": "Person",
+    "name": "Hongping Zhang",
+    "givenName": "Hongping",
+    "familyName": "Zhang",
+    "identifier": "https://orcid.org/0009-0000-2529-4613",
+    "sameAs": [
+      "https://orcid.org/0009-0000-2529-4613",
+      "https://github.com/hongping-zh",
+      "https://hongping-zh.github.io/"
+    ],
+    "jobTitle": "Independent researcher",
+    "email": "mailto:zhanghongping1982@gmail.com",
+    "address": { "@type": "PostalAddress", "addressLocality": "Changsha", "addressCountry": "CN" },
+    "knowsAbout": ["LLM inference energy", "weight-only quantization", "GPU power measurement", "NVML"]
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "EcoCompute",
+    "url": "https://quantenergy.tech/"
+  }
+}
+</script>
+<style>
+  :root{--bg:#0b1020;--panel:#111834;--txt:#e6ecff;--muted:#93a0c4;--accent:#38bdf8;--line:#22305a;--good:#10b981}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.7}
+  .wrap{max-width:820px;margin:0 auto;padding:32px 20px 72px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+  .brand{font-weight:800;font-size:18px}
+  .brand span{color:var(--accent)}
+  .nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+  h1{font-size:28px;line-height:1.25;margin:0 0 8px}
+  .sub{font-size:13px;color:var(--muted);margin-bottom:24px}
+  h2{font-size:20px;margin:34px 0 6px}
+  h3{font-size:16px;margin:24px 0 2px}
+  p,li,td,th{color:#d3dcf6}
+  code{background:rgba(56,189,248,.12);padding:2px 6px;border-radius:4px;font-size:13px}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .callout{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:16px 18px;margin:20px 0}
+  .card{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:18px 20px;margin:18px 0}
+  .card h3{margin-top:0}
+  .kv{font-size:14px;margin:6px 0}
+  .kv b{color:var(--muted);font-weight:600;display:inline-block;min-width:150px}
+  .meta{font-size:13px;color:var(--muted)}
+  footer{margin-top:44px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">Eco<span>Compute</span> · About</div>
+      <nav class="nav"><a href="/">Tool</a><a href="/measured/">Evidence</a><a href="/changelog/">Changelog</a><a href="/container/">Container</a><a href="/replications/">Replications</a><a href="/method/">Protocol</a><a href="/cite/">Cite</a><a href="/blog/">Findings</a><a href="/contribute/">Contribute</a></nav>
+    </div>
+
+    <h1>About EcoCompute</h1>
+    <p class="sub">An independent, self-funded project answering one question: does quantization actually lower the energy cost of your LLM inference — or raise it?</p>
+
+    <div class="callout">
+      <p style="margin:0">Most quantization tooling tells you <em>how</em> to quantize. EcoCompute tells you <b>whether you should</b>, from
+      direct NVML power measurements you can reproduce with <a href="/container/">the same container we used</a>. When our own
+      numbers disagree with each other, we publish the disagreement — see the
+      <a href="/blog/how-repeatable-is-a-quantization-energy-number.html">run-to-run vs cross-session note</a>.</p>
+    </div>
+
+    <h2>Author</h2>
+    <div class="card">
+      <p class="kv"><b>Author</b> Hongping Zhang (张洪平)</p>
+      <p class="kv"><b>Affiliation</b> None — independent researcher, Changsha, Hunan, China. No institutional, corporate or laboratory affiliation.</p>
+      <p class="kv"><b>ORCID</b> <a href="https://orcid.org/0009-0000-2529-4613" target="_blank" rel="noopener">0009-0000-2529-4613</a></p>
+      <p class="kv"><b>Preprint</b> <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6854700" target="_blank" rel="noopener">SSRN #6854700</a> · archived copy <a href="https://doi.org/10.5281/zenodo.21066652" target="_blank" rel="noopener">10.5281/zenodo.21066652</a></p>
+      <p class="kv"><b>Code</b> <a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">ecocompute-mlcube</a> (measurement container) · <a href="https://github.com/hongping-zh/quant-energy" target="_blank" rel="noopener">quant-energy</a> (this site, curve fitting, API)</p>
+      <p class="kv"><b>Contact</b> <a href="mailto:zhanghongping1982@gmail.com">zhanghongping1982@gmail.com</a> — corresponding author for this project and for the preprint.</p>
+      <p class="kv"><b>Preferred channel</b> For replications, corrections and disputes about the data, open an issue on <a href="https://github.com/hongping-zh/ecocompute-mlcube/issues" target="_blank" rel="noopener">ecocompute-mlcube</a> instead: it keeps the exchange public and attached to the artifact being questioned.</p>
+      <p class="kv" style="margin-bottom:0"><b>Maintainers</b> One. Every number on this site was produced, reviewed and published by a single person, which is precisely why <a href="/replications/">independent replication</a> matters here.</p>
+    </div>
+
+    <h2>Acknowledgments</h2>
+    <p>EcoCompute is a one-maintainer project, but it is not a one-person project. The following people made it better:</p>
+    <div class="card">
+      <p class="kv"><b><a href="https://github.com/gkgo" target="_blank" rel="noopener">@gkgoing</a></b> — first independent replication (2026-08). TinyLlama-1.1B NF4 on RTX 3050 Ti Laptop, measured with the same container on a different OS and GPU. The perplexity matched ours to four decimals; the energy number did not — and that contrast is the reason this project exists. <a href="https://github.com/hongping-zh/ecocompute-mlcube/issues/15" target="_blank" rel="noopener">Submission&nbsp;→</a></p>
+      <p class="kv" style="margin-bottom:0"><b>You?</b> The next acknowledgment line is empty. <a href="/contribute/">Five ways to contribute →</a></p>
+    </div>
+
+    <h2>Funding</h2>
+    <p>No external funding. No grant, no institutional budget, no vendor sponsorship, no cloud credits. GPU time — the rented
+    RTX 4090 instances on which the deep-dive sessions were measured — and the domain and hosting were paid for by the author.</p>
+
+    <h2>Competing interests</h2>
+    <p>The author declares no competing interests. Specifically: no financial or employment relationship with NVIDIA, with any
+    cloud or GPU-rental provider (including AutoDL, on whose rented instances the RTX 4090 sessions were measured), with Hugging Face,
+    or with the maintainers of <code>bitsandbytes</code>, whose NF4 and <code>LLM.int8()</code> kernels are the subject of most of the
+    measurements here. A short energy-efficiency FAQ was contributed to the
+    <a href="https://github.com/bitsandbytes-foundation/bitsandbytes/pull/1882" target="_blank" rel="noopener">bitsandbytes documentation</a>
+    on a voluntary, unpaid basis. Nothing on this site is sponsored, and no advertising or affiliate links are carried.</p>
+    <p class="meta">The one bias worth naming, because it cannot be declared away: a project whose headline finding is
+    "quantization does not always save energy" has an incentive to keep finding that. The defence is that the raw reports are
+    published, the container is open, and a run that contradicts the curve is the contribution we ask for.</p>
+
+    <h2>How we measure</h2>
+    <p>Every number on the <b>Tested models</b> tab comes from direct NVML power sampling during real inference — never a TDP or
+    datasheet figure:</p>
+    <table>
+      <tr><th>Quantity</th><th>Value</th></tr>
+      <tr><td>Power</td><td><code>nvmlDeviceGetPowerUsage</code> polled at <b>10 Hz</b>, integrated over the decode loop — GPU-package power, not wall-plug</td></tr>
+      <tr><td>Workload</td><td>Single-stream decode, batch size 1, <b>256 generated tokens</b> per run, 10 iterations after 2 warmups, greedy</td></tr>
+      <tr><td>Baseline</td><td>Each model's own FP16 run in the same session; every ΔE% is relative to that</td></tr>
+      <tr><td>Hardware</td><td>NVIDIA RTX 4090 and RTX 4090D (Ada), RTX 5090 (Blackwell), A800-SXM4 (Ampere), Tesla T4 (Turing)</td></tr>
+      <tr><td>Software</td><td>Pinned per session and published: see the <a href="/measured/#environment">environment card</a> in the evidence layer</td></tr>
+    </table>
+    <p>Where a value is modelled rather than measured it is labelled in the UI and in the API response —
+    <code>measured</code>, <code>interpolated</code>, <code>extrapolated</code>, <code>estimated</code>. Estimates are never
+    presented as measurements. The full protocol, the fits and the known limits are on <a href="/method/">the methodology page</a>.</p>
+
+    <h3>What these numbers are not</h3>
+    <ul>
+      <li>Not wall-plug energy: CPU, DRAM, PSU losses, cooling, PUE and CO₂e are all outside the measurement.</li>
+      <li>Not a certified benchmark: the reports are MLCommons-<em>style</em>, not MLPerf results, and no LoadGen is involved.</li>
+      <li>Not a statement about quantization in general: they are statements about <code>bitsandbytes</code> NF4 / <code>LLM.int8()</code> on the cards listed. A different kernel or serving stack can reverse the sign.</li>
+      <li>Not all replicated: the main dataset is n&nbsp;=&nbsp;2 (CV&nbsp;&lt;&nbsp;2%); the RTX 4090 deep dive is n&nbsp;=&nbsp;1 per configuration, except five INT8 configurations repeated three times (CV of ΔE% 0.6–3.9%). The site draws single-trial points hollow.</li>
+    </ul>
+
+    <h2>Related work · and what makes this different</h2>
+    <p>EcoCompute is not a competitor to the established energy benchmarks — it answers a narrower question they do not:
+    <b>for one model on one GPU, does switching FP16 → NF4/INT8 raise or lower energy per token?</b>
+    That needs a controlled A/B of precisions on identical hardware, which is why we sample GPU-package power directly
+    instead of ranking systems or estimating carbon.</p>
+    <div class="callout" style="margin-bottom:20px">
+      <p style="margin:0"><b>Upstream recognition.</b> The project's findings on INT8 energy overhead and NF4 crossover thresholds have been incorporated into
+      <a href="https://huggingface.co/docs/optimum/concept_guides/quantization" target="_blank" rel="noopener">Hugging Face Optimum's official quantization documentation</a>
+      (based on dataset v1.1.0, 360+ configurations across 4 GPU architectures). A proposal for standardized energy metrics has also been submitted to
+      <a href="https://github.com/mlcommons/inference/issues/2558" target="_blank" rel="noopener">MLCommons/MLPerf Inference</a> (#2558) — the schema's phase and thermal-state recording (schema 1.3) was shaped by that public exchange.</p>
+    </div>
+    <table>
+      <tr><th>Project</th><th>What it measures</th><th>How EcoCompute differs</th></tr>
+      <tr>
+        <td><a href="https://mlcommons.org/benchmarks/inference-datacenter/" target="_blank" rel="noopener">MLPerf Power</a></td>
+        <td>Audited <b>whole-system wall power</b> of submitted MLPerf Inference/Training runs, under LoadGen timing rules, with certified results</td>
+        <td>We report <b>GPU-package power only</b> and run our own warmup/iteration loop, so our numbers are a supplementary energy methodology — explicitly <code>certified_benchmark_result: false</code>, never an MLPerf result</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/mlcommons/mlperf_client" target="_blank" rel="noopener">MLPerf Client v2.0</a></td>
+        <td>Client-machine <b>performance</b> (geomean TTFT and 2nd+ token rate) of the models vendors ship — all of them already quantized (Q4_0, int4, MLX q4, NVFP4/FP8). Its <b>tokens/Joule</b> path is wall power via a Yokogawa analyzer, SPEC PTDaemon and a second host</td>
+        <td>We measure the <b>FP16 baseline alongside the quantized model in the same session</b>, in software, on one machine — so the difference quantization made is a number rather than an inference. Different boundary (GPU package, not wall) and not a certified result: <a href="/mlperf-client/">how the two map onto each other →</a></td>
+      </tr>
+      <tr>
+        <td><a href="https://top500.org/lists/green500/" target="_blank" rel="noopener">Green500</a></td>
+        <td>Ranks whole supercomputers by <b>GFLOPS/watt</b> on HPL-class numerical workloads</td>
+        <td>Different unit and scope: one accelerator, LLM <b>decode</b> phase, joules per generated token — and a comparison between precisions rather than a league table</td>
+      </tr>
+      <tr>
+        <td><a href="https://codecarbon.io/" target="_blank" rel="noopener">CodeCarbon</a> / <a href="https://github.com/lfwa/carbontracker" target="_blank" rel="noopener">CarbonTracker</a></td>
+        <td>Workload-agnostic <b>trackers</b>: sample RAPL/NVML while <em>your</em> job runs and convert to CO₂e with grid-intensity factors</td>
+        <td>Complementary, not overlapping: they instrument whatever you run, we fix the workload (256 tokens, batch 1, single stream) so two precisions are comparable — and we publish no CO₂e, because that needs a PUE and a grid model we do not have</td>
+      </tr>
+      <tr>
+        <td><a href="https://mlco2.github.io/impact/" target="_blank" rel="noopener">ML CO₂ Impact</a> and TDP calculators</td>
+        <td><b>Estimate</b> energy from hardware TDP × runtime</td>
+        <td>No TDP anywhere in our pipeline: every published point is an integrated NVML power trace, and anything modelled is labelled <code>interpolated</code>/<code>extrapolated</code></td>
+      </tr>
+    </table>
+    <p class="meta">Trademark note: MLCommons, MLPerf and MLCube are trademarks of MLCommons Association, referenced here nominatively. The maintainer is an individual observer member of MLCommons; EcoCompute is independently developed and is neither an official MLCommons benchmark nor endorsed by MLCommons.</p>
+
+    <h2>Data and code availability</h2>
+    <p>Everything behind the figures is public and archived under CC BY 4.0 (data) or Apache-2.0 (code):</p>
+    <ul>
+      <li><b>Main dataset v1.2.0</b> — <a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a>: 360+ configurations, 0.5B–14B, four architectures, FP16/NF4/INT8/FP8, n&nbsp;=&nbsp;2, CV&nbsp;&lt;&nbsp;2%. Source of truth for everything except the RTX 4090 column.</li>
+      <li><b>RTX 4090 (Ada) deep dive</b> — <a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">10.5281/zenodo.22037483</a>: three sessions, raw per-configuration reports and logs, same-run perplexity, and the n&nbsp;=&nbsp;3 INT8 repeats.</li>
+      <li><b>Measurement container</b> — <a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">ecocompute-mlcube</a>, with a full transitive dependency lock, because NF4/INT8 kernels change between releases.</li>
+      <li><b>Site, fits and API</b> — <a href="https://github.com/hongping-zh/quant-energy" target="_blank" rel="noopener">quant-energy</a>: <code>build/measured.csv</code> holds every anchor, <a href="/curves.json">curves.json</a> the fitted parameters.</li>
+    </ul>
+    <p class="meta">Which artifact to cite for which claim, with concept vs version DOIs and BibTeX: <a href="/cite/">Artifacts &amp; citation</a>.</p>
+
+    <h2>Corrections policy</h2>
+    <p>Corrections are published, not quietly patched. When a number changes, the change and its cause are written down —
+    the derived-column erratum in the dataset record, the recomputed RTX 4090 deltas, and the
+    <a href="/blog/">notes</a> that state where two of our own sessions disagree by a factor of two. If you find an error,
+    <a href="https://github.com/hongping-zh/ecocompute-mlcube/issues" target="_blank" rel="noopener">open an issue</a>;
+    a measurement that contradicts the published curve is the most useful thing anyone can send.</p>
+
+    <h2>Contribute a measurement</h2>
+    <p>The project is looking for runs on additional GPUs, cloud instances, model families and quantization backends
+    (AWQ, GPTQ, TensorRT-LLM in particular, since everything here is <code>bitsandbytes</code>). Start from
+    <a href="/container/">the container page</a>: one command produces a schema-validated <code>energy.json</code>, and
+    <a href="/replications/">the replications page</a> checks it in your browser and overlays it on the curve before you submit it.</p>
+
+    <h2>For developers</h2>
+    <p class="meta">The same engine that powers the site is available programmatically. The API is optional: the pages compute
+    every number locally from the fitted curves, so nothing here depends on the API being reachable.</p>
+    <ul>
+      <li><b>REST API</b> — <code>GET /v1/estimate</code> · <code>GET|POST /v1/optimize</code> at <a href="https://ecocompute-estimator.zhanghongping1982.workers.dev/v1/architectures" target="_blank" rel="noopener">ecocompute-estimator…workers.dev</a> (CORS open)</li>
+      <li><b>OpenAPI</b> — self-describing schema at <a href="https://ecocompute-estimator.zhanghongping1982.workers.dev/openapi.json" target="_blank" rel="noopener">/openapi.json</a></li>
+      <li><b>MCP tool</b> — <code>recommend_config</code> for Claude Desktop / Cursor</li>
+    </ul>
+
+    <footer>
+      EcoCompute is an independent research project by Hongping Zhang. Honesty over hype: we publish what the measurements say,
+      including when quantization is the wrong choice — and including when our own sessions disagree.
+      <br>Data CC BY 4.0 · code Apache-2.0 · <a href="/">back to the tool</a>.
+    </footer>
+  </div>
+</body>
+</html>
