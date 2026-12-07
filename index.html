@@ -78,7 +78,7 @@
     },
     {
       "@type": "Dataset",
-      "name": "EcoCompute: Energy Efficiency Benchmark for Quantized Language Models (v1.1.0)",
+      "name": "EcoCompute: Energy Efficiency Benchmark for Quantized Language Models (v1.2.0)",
       "description": "The main EcoCompute benchmark dataset and the source of truth for the figures on this site: 360+ measured configurations of LLM inference energy, 0.5B-14B parameters, across NVIDIA Ada Lovelace (RTX 4090D), Blackwell (RTX 5090), Ampere (A800 80GB) and Turing (Tesla T4), covering FP16, NF4, INT8 and FP8. Direct NVML power sampling, n=2 repeated trials, CV < 2%. Supersedes v1 (113 configurations, 10.5281/zenodo.18900289).",
       "version": "1.1.0",
       "creator": {
@@ -88,9 +88,9 @@
       },
       "datePublished": "2026-04-19",
       "license": "https://creativecommons.org/licenses/by/4.0/",
-      "sameAs": "https://doi.org/10.5281/zenodo.19647290",
+      "sameAs": "https://doi.org/10.5281/zenodo.24709376",
       "identifier": [
-        { "@type": "PropertyValue", "propertyID": "DOI", "value": "10.5281/zenodo.19647290" }
+        { "@type": "PropertyValue", "propertyID": "DOI", "value": "10.5281/zenodo.24709376" }
       ],
       "measurementTechnique": "Direct NVML on-device GPU power sampling at 10 Hz, trapezoidal energy integration",
       "url": "https://quantenergy.tech/"
@@ -174,7 +174,7 @@
   .bar-track{flex:1;height:26px;background:#0a1124;border-radius:6px;overflow:hidden;position:relative}
   .bar-fill{height:100%;border-radius:6px;transition:width .6s cubic-bezier(.2,.7,.2,1)}
   /* n=1 (single-trial) values are drawn hollow/hatched so they never read as
-     replicated v1.1.0 data; n>=2 stays solid. Same convention in the charts. */
+     replicated main-dataset data; n>=2 stays solid. Same convention in the charts. */
   .bar-fill.single{opacity:.55;background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.42) 0 4px,transparent 4px 8px)}
   .provenance{font-size:11.5px;color:var(--muted);line-height:1.6;margin:10px 0 0;display:flex;gap:8px;align-items:flex-start}
   .ntag{flex:none;font-size:10.5px;font-weight:700;letter-spacing:.4px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
@@ -471,7 +471,7 @@
       <a href="/method/">NVML @ 10&nbsp;Hz · GPU package</a>
       <a href="/container/">MLCube-compatible</a><a href="/bench/">Method diagram · interactive</a>
       <a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/schema/energy.schema.json" target="_blank" rel="noopener">Schema-validated</a>
-      <a href="https://doi.org/10.5281/zenodo.19647290" target="_blank" rel="noopener">Zenodo DOI</a>
+      <a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">Zenodo DOI</a>
       <a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a>
     </div>
     
@@ -597,7 +597,7 @@
       </div>
 
     <p class="meta" id="crossAnchors" style="margin:6px 0 10px"></p>
-    <p class="chartnote">Solid lines connect <b>measured points only</b> (direct NVML). <b>Marker fill encodes replication, not accuracy:</b> filled dots are points repeated at least twice in the main dataset (<a href="https://doi.org/10.5281/zenodo.19647290" target="_blank" rel="noopener">v1.1.0</a>, n&nbsp;=&nbsp;2, CV&nbsp;&lt;&nbsp;2%); hollow dots on a faded line were measured <b>once</b> (n&nbsp;=&nbsp;1) — the July&nbsp;2026 <a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">RTX 4090 deep dive</a> and one early RTX 4090D point — so they carry no measured spread and should be read as a single observation, not as a distribution. INT8 was measured on A800 and RTX 4090 only, and sizes outside each GPU's measured range aren't drawn here. For fitted extrapolation beyond the measured range, use the <b>Your model</b> tab.</p>
+    <p class="chartnote">Solid lines connect <b>measured points only</b> (direct NVML). <b>Marker fill encodes replication, not accuracy:</b> filled dots are points repeated at least twice in the main dataset (<a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">v1.2.0</a>, n&nbsp;=&nbsp;2, CV&nbsp;&lt;&nbsp;2%); hollow dots on a faded line were measured <b>once</b> (n&nbsp;=&nbsp;1) — the July&nbsp;2026 <a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">RTX 4090 deep dive</a> and one early RTX 4090D point — so they carry no measured spread and should be read as a single observation, not as a distribution. INT8 was measured on A800 and RTX 4090 only, and sizes outside each GPU's measured range aren't drawn here. For fitted extrapolation beyond the measured range, use the <b>Your model</b> tab.</p>
   </div>
 
   <div class="hint" id="hint"></div>
@@ -831,10 +831,10 @@
       <div class="codeblock" id="runCmdOneLiner"><button class="copybtn" id="copyRunCmdOneLiner" type="button">Copy</button>curl -sSL https://quantenergy.tech/run.sh | bash -s -- --model qwen2.5-3b --precision nf4</div>
       <p class="chartnote" style="margin:4px 0 12px"><b>Security model:</b> <code>quantenergy.tech/run.sh</code> is a 20-line stub that downloads the real wrapper from <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/run-v2" target="_blank" rel="noopener">pinned release run-v2</a> (immutable, checksummed), verifies its SHA-256, then executes it. DNS hijack of this site cannot change what runs — the stub always fetches from the pinned GitHub release URL. Known models: <code>tinyllama-1.1b</code>, <code>qwen2.5-3b</code>, <code>qwen2.5-7b</code>, <code>phi-3-mini</code>, <code>yi-1.5-6b</code>, <code>mistral-7b</code>. Use <code>--model-id</code> for any HuggingFace model. Add <code>--dry-run</code> to see the plan without executing. Audit the stub: <a href="/run.sh" target="_blank" rel="noopener">run.sh</a>. Audit the real wrapper: <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/download/run-v2/run.sh" target="_blank" rel="noopener">release asset</a>.</p>
       <p class="meta" style="margin:0 0 6px"><b>Or verify first</b> — download, checksum, then run (what the one-liner does internally):</p>
-      <div class="codeblock" id="runCmd"><button class="copybtn" id="copyRunCmd" type="button">Copy</button>curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.3-r5/quickstart.sh
-curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.3-r5/SHA256SUMS
+      <div class="codeblock" id="runCmd"><button class="copybtn" id="copyRunCmd" type="button">Copy</button>curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.3-r7/quickstart.sh
+curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.3-r7/SHA256SUMS
 sha256sum -c SHA256SUMS && bash quickstart.sh</div>
-      <p class="chartnote" style="margin-top:12px">Download from an immutable <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r5" target="_blank" rel="noopener">release</a>, verify against the published checksum, then run — what executes is a specific checksummed version, not whatever <code>main</code> holds today (<code>bash quickstart.sh --dry-run</code> prints the whole plan first). The container runs <b>non-root</b>, as your own uid. Measures <b>NF4 and its own FP16 baseline</b> on TinyLlama-1.1B, writes a schema-validated <code>energy.json</code> to <code>./ecocompute-out/</code> and prints an overlay link. The measurement itself takes a few minutes; the first run is dominated by downloads — the one-time image pull (or dependency install) plus a ~2&nbsp;GB model download — and later runs reuse the caches. Our one timed end-to-end run took <b>57 minutes</b> on a China-hosted rented RTX&nbsp;4090 (mostly fetching torch/CUDA wheels; since fixed to use a domestic index, but not re-timed). No flags: the architecture comes from the NVML device name, so your card cannot be mislabelled. Other models/precisions and the plain <code>docker run</code> form: <a href="/container/">the container page</a>.</p>
+      <p class="chartnote" style="margin-top:12px">Download from an immutable <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r7" target="_blank" rel="noopener">release</a>, verify against the published checksum, then run — what executes is a specific checksummed version, not whatever <code>main</code> holds today (<code>bash quickstart.sh --dry-run</code> prints the whole plan first). The container runs <b>non-root</b>, as your own uid. Measures <b>NF4 and its own FP16 baseline</b> on TinyLlama-1.1B, writes a schema-validated <code>energy.json</code> to <code>./ecocompute-out/</code> and prints an overlay link. The measurement itself takes a few minutes; the first run is dominated by downloads — the one-time image pull (or dependency install) plus a ~2&nbsp;GB model download — and later runs reuse the caches. Our one timed end-to-end run took <b>57 minutes</b> on a China-hosted rented RTX&nbsp;4090 (mostly fetching torch/CUDA wheels; since fixed to use a domestic index, but not re-timed). No flags: the architecture comes from the NVML device name, so your card cannot be mislabelled. Other models/precisions and the plain <code>docker run</code> form: <a href="/container/">the container page</a>.</p>
       <p class="chartnote">Repo &amp; full guide: <a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">github.com/hongping-zh/ecocompute-mlcube</a>. This is a supplemental energy-methodology container (MLCube-compatible), <b>not</b> a certified benchmark.<br>The script ends with a link like <code>quantenergy.tech/?tab=run&amp;overlay=…</code> — the point is encoded <b>in the URL</b>, so opening it restores your marker below with nothing uploaded.</p>
     </div>
 
@@ -919,12 +919,12 @@ sha256sum -c SHA256SUMS && bash quickstart.sh</div>
         <table class="vmx">
           <tr><th>Layer</th><th>Current version</th><th>DOI / release</th><th>Role</th></tr>
           <tr><td>Protocol</td><td>v1.1</td><td><a href="https://doi.org/10.5281/zenodo.22958675" target="_blank" rel="noopener">10.5281/zenodo.22958675</a></td><td>Normative requirements</td></tr>
-          <tr><td>Report schema</td><td><code>ecocompute-energy/1.3</code></td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r5" target="_blank" rel="noopener">GitHub release schema-1.3-r5</a></td><td>Machine validation</td></tr>
-          <tr><td>Container</td><td>schema-1.3-r5</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r5" target="_blank" rel="noopener">GitHub release · image digest in SHA256SUMS</a></td><td>Executable measurement</td></tr>
-          <tr><td>Main dataset</td><td>v1.1.0</td><td><a href="https://doi.org/10.5281/zenodo.19647290" target="_blank" rel="noopener">10.5281/zenodo.19647290</a></td><td>Published measurements (360+ configurations)</td></tr>
+          <tr><td>Report schema</td><td><code>ecocompute-energy/1.3</code></td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r7" target="_blank" rel="noopener">GitHub release schema-1.3-r7</a></td><td>Machine validation</td></tr>
+          <tr><td>Container</td><td>schema-1.3-r7</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r7" target="_blank" rel="noopener">GitHub release · Zenodo <a href="https://doi.org/10.5281/zenodo.24707137" target="_blank" rel="noopener">10.5281/zenodo.24707137</a> · image digest in SHA256SUMS</a></td><td>Executable measurement</td></tr>
+          <tr><td>Main dataset</td><td>v1.2.0</td><td><a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a></td><td>Published measurements (360+ configurations)</td></tr>
           <tr><td>Supplement</td><td>RTX 4090 deep dive v3</td><td><a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">10.5281/zenodo.22037483</a></td><td>Deep re-test (Ada): repeatability, paired perplexity</td></tr>
         </table>
-        <p class="vmxnote">The five layers version independently. “Running the project” today means the container release <code>schema-1.3-r5</code> (2026-11-05), whose reports validate as <code>ecocompute-energy/1.3</code> against Protocol v1.1 — and every published number traces to a dataset DOI above. Full version-by-version correspondence: <a href="/spec/ecocompute-protocol-v1.1.html#s8-version-correspondence">spec §8</a>. r5 bundles what <code>main</code> had accumulated since r4: the engine-identity block with token-count acceptance conditions (PR #26) and the AMD-fallback NVML-first cross-check (PR #28) — originally slated for a separate r6 — plus a mock-tested ROCm power/temperature telemetry sampler (PR #31, <a href="https://github.com/amarjithkumar2007-wq" target="_blank" rel="noopener">@amarjithkumar2007-wq</a>), not yet wired into the measurement flow. The one-liner, the quickstart and every published checksum now pin r5; <code>quickstart.sh</code>, the schema and the validator are byte-identical to r4 (see SHA256SUMS.all).</p>
+        <p class="vmxnote">The five layers version independently. “Running the project” today means the container release <code>schema-1.3-r7</code> (2026-11-30), whose reports validate as <code>ecocompute-energy/1.3</code> against Protocol v1.1 — and every published number traces to a dataset DOI above. Full version-by-version correspondence: <a href="/spec/ecocompute-protocol-v1.1.html#s8-version-correspondence">spec §8</a>. r5 bundled the engine-identity block with token-count acceptance conditions (PR #26), the AMD-fallback NVML-first cross-check (PR #28) and the mock-tested ROCm power/temperature telemetry sampler (PR #31, <a href="https://github.com/amarjithkumar2007-wq" target="_blank" rel="noopener">@amarjithkumar2007-wq</a>); r7 adds the Q4_0 precision label (llama.cpp GGUF arms), the L0 verifiability fields on power-trace sidecars (<code>sha256</code>/<code>bytes</code>/<code>sample_window</code>/<code>integral</code>) and the §4.7.5 co-location gate — the dedicated sampler re-derives the reported energy exactly, after the documented <code>%.3f</code> rounding. The one-liner, the quickstart and every published checksum now pin r7; the r7 release also carries an SBOM and a Zenodo software record.</p>
       </div>
 
       <div class="card">
@@ -932,7 +932,7 @@ sha256sum -c SHA256SUMS && bash quickstart.sh</div>
         <ul class="linklist">
           <li><a href="/method/">Protocol v1.1 (normative)</a> — what makes two submissions comparable</li>
           <li><a href="/method/#glossary">Number glossary</a> — 29/64, 29, 42, 144 and 360+ each has its own denominator</li>
-          <li><a href="https://doi.org/10.5281/zenodo.19647290" target="_blank" rel="noopener">Main dataset v1.1.0 · Zenodo DOI</a> — 360+ measured configurations</li>
+          <li><a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">Main dataset v1.2.0 · Zenodo DOI</a> — 360+ measured configurations</li>
           <li><a id="zenodoCta" href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">RTX 4090 deep-dive dataset</a> · <a href="https://doi.org/10.5281/zenodo.22295184" target="_blank" rel="noopener">llama.cpp raw data</a></li>
         </ul>
       </div>
@@ -1059,8 +1059,9 @@ sha256sum -c SHA256SUMS && bash quickstart.sh</div>
     Energy shown per 1M tokens; ΔE% is relative to each model's FP16 baseline.
     INT8 was measured on A800 and RTX 4090.
     <br>Tip: try the <b>Your model</b> tab — drag the slider past the crossover to watch the energy change flip from penalty to savings.
-    <br>Cite: paper — <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6854700" target="_blank" rel="noopener">SSRN #6854700</a> · main dataset v1.1.0 — <a href="https://doi.org/10.5281/zenodo.19647290" target="_blank" rel="noopener">10.5281/zenodo.19647290</a> · RTX 4090 (Ada) deep dive — <a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">10.5281/zenodo.22037483</a>. These are <b>version DOIs</b>; the matching concept DOIs (<a href="https://doi.org/10.5281/zenodo.19647289" target="_blank" rel="noopener">…19647289</a>, <a href="https://doi.org/10.5281/zenodo.22019741" target="_blank" rel="noopener">…22019741</a>) always resolve to the newest version — see <a href="/cite/">all artifacts and how they relate</a>.
+    <br>Cite: paper — <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6854700" target="_blank" rel="noopener">SSRN #6854700</a> · main dataset v1.2.0 — <a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a> · RTX 4090 (Ada) deep dive — <a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">10.5281/zenodo.22037483</a>. These are <b>version DOIs</b>; the matching concept DOIs (<a href="https://doi.org/10.5281/zenodo.19647289" target="_blank" rel="noopener">…19647289</a>, <a href="https://doi.org/10.5281/zenodo.22019741" target="_blank" rel="noopener">…22019741</a>) always resolve to the newest version — see <a href="/cite/">all artifacts and how they relate</a>.
     <div class="footlinks">
+      <a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener"><img src="https://img.shields.io/github/stars/hongping-zh/ecocompute-mlcube?style=social" alt="Star ecocompute-mlcube on GitHub" loading="lazy"> Star on GitHub</a>
       <a href="/container/">Measurement container</a>
       <a href="/replications/">Public replications</a>
       <a href="/method/">Protocol</a>
@@ -1077,7 +1078,7 @@ sha256sum -c SHA256SUMS && bash quickstart.sh</div>
       <a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">Container source</a>
     </div>
     <details class="schema-output" id="citeBox" style="margin-top:10px">
-      <summary>Cite this work (BibTeX) · paper SSRN #6854700 · dataset v1.1.0 10.5281/zenodo.19647290 · RTX 4090 run 10.5281/zenodo.22037483 · full artifact map at /cite/</summary>
+      <summary>Cite this work (BibTeX) · paper SSRN #6854700 · dataset v1.2.0 10.5281/zenodo.24709376 · RTX 4090 run 10.5281/zenodo.22037483 · full artifact map at /cite/</summary>
       <button class="copybtn" id="copyBibtex">Copy</button>
       <pre id="bibtex">@article{zhang_quantization_energy,
   title   = {Weight-Only Quantization Does Not Always Save Energy: An Empirical
@@ -1089,17 +1090,17 @@ sha256sum -c SHA256SUMS && bash quickstart.sh</div>
   url     = {https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6854700}
 }
 
-@dataset{zhang_ecocompute_dataset_v1_1_0,
+@dataset{zhang_ecocompute_dataset_v1_2_0,
   title     = {EcoCompute: Energy Efficiency Benchmark for Quantized
                Language Models},
   author    = {Zhang, Hongping},
   year      = {2026},
   publisher = {Zenodo},
-  version   = {1.1.0},
+  version   = {1.2.0},
   note      = {Main dataset: 360+ measured configurations, 0.5B--14B,
                5 GPU models across 4 NVIDIA architecture classes, FP16/NF4/INT8/FP8},
-  doi       = {10.5281/zenodo.19647290},
-  url       = {https://doi.org/10.5281/zenodo.19647290}
+  doi       = {10.5281/zenodo.24709376},
+  url       = {https://doi.org/10.5281/zenodo.24709376}
 }
 
 @dataset{zhang_ecocompute_rtx4090_2026,
@@ -1253,7 +1254,7 @@ function renderBars(m, ms){
   const prov=document.getElementById("barProv");
   prov.innerHTML = single
     ? `<span class="ntag single">n = 1</span><span><b>Single trial · no measured spread.</b> This configuration was measured once (10 decode iterations integrated into one energy total), so it has no standard deviation or CV. Treat it as one observation, not as a distribution — hatched bars and hollow chart markers mean n&nbsp;=&nbsp;1 throughout the site. Raw reports: <a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">RTX 4090 deep dive (Zenodo)</a>.</span>`
-    : `<span class="ntag repl">n = 2</span><span>Repeated trials from the main dataset <a href="https://doi.org/10.5281/zenodo.19647290" target="_blank" rel="noopener">v1.1.0</a> (n&nbsp;=&nbsp;2, CV&nbsp;&lt;&nbsp;2%). Solid bars and filled chart markers mean the point was reproduced at least once.</span>`;
+    : `<span class="ntag repl">n = 2</span><span>Repeated trials from the main dataset <a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">v1.2.0</a> (n&nbsp;=&nbsp;2, CV&nbsp;&lt;&nbsp;2%). Solid bars and filled chart markers mean the point was reproduced at least once.</span>`;
 
   // rebound footnote: a larger model swings back to a penalty after a smaller one already saved
   const note=document.getElementById("barNote");
@@ -1393,7 +1394,7 @@ ${verdict}
 Basis: direct NVML GPU power measurement (10 Hz, 256 tokens/run, 10 iterations) — not TDP estimates.
 Source: Hongping Zhang, "Weight-Only Quantization Does Not Always Save Energy: An Empirical Study of LLM Inference Across NVIDIA GPU Platforms" (preprint, SSRN 6854700).
 Preprint: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6854700
-Main dataset (v1.1.0, 360+ configurations): https://doi.org/10.5281/zenodo.19647290${g==="RTX 4090"?"\nRTX 4090 (Ada) deep dive (direct NVML, raw reports): https://doi.org/10.5281/zenodo.22037483":""}
+Main dataset (v1.2.0, 360+ configurations): https://doi.org/10.5281/zenodo.24709376${g==="RTX 4090"?"\nRTX 4090 (Ada) deep dive (direct NVML, raw reports): https://doi.org/10.5281/zenodo.22037483":""}
 Interactive: ${permalink()}`;
   copyToClip(brief,e.currentTarget,"Brief copied!"); track("copy_brief",ctx()); });
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
 <title>Artifacts &amp; citation — every citable EcoCompute output and how they relate</title>
-<meta name="description" content="One page listing every citable EcoCompute artifact — the preprint, the protocol specification v1.1, the main dataset v1.1.0, the RTX 4090 (Ada) deep dive — with concept vs version DOIs, how they relate, and ready-to-paste BibTeX." />
+<meta name="description" content="One page listing every citable EcoCompute artifact — the preprint, the protocol specification v1.1, the main dataset v1.2.0, the RTX 4090 (Ada) deep dive — with concept vs version DOIs, how they relate, and ready-to-paste BibTeX." />
 <link rel="canonical" href="https://quantenergy.tech/cite/" />
 <meta property="og:title" content="Artifacts &amp; citation — EcoCompute" />
 <meta property="og:description" content="Which DOI should you cite? All EcoCompute artifacts, their concept and version DOIs, their relationships, and BibTeX." />
@@ -82,10 +82,10 @@
         <td><a href="https://doi.org/10.5281/zenodo.22958675" target="_blank" rel="noopener">10.5281/zenodo.22958675</a></td>
       </tr>
       <tr>
-        <td><b>Main dataset v1.1.0</b> <span class="pill cite">source of truth</span></td>
+        <td><b>Main dataset v1.2.0</b> <span class="pill cite">source of truth</span></td>
         <td>Every number on this site except the RTX 4090 column</td>
         <td><a href="https://doi.org/10.5281/zenodo.19647289" target="_blank" rel="noopener">10.5281/zenodo.19647289</a></td>
-        <td><a href="https://doi.org/10.5281/zenodo.19647290" target="_blank" rel="noopener">10.5281/zenodo.19647290</a></td>
+        <td><a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a></td>
       </tr>
       <tr>
         <td><b>RTX 4090 (Ada) deep dive</b></td>
@@ -135,7 +135,7 @@
    |      RFC-2119 style MUST/SHOULD/MAY; bound to ecocompute-energy/1.2+ schema validation
    |      the web /method/ page is its reader's guide
    |
-   +-- main dataset v1.1.0 (19647289 -> 19647290)  ......  SOURCE OF TRUTH for this site
+   +-- main dataset v1.2.0 (19647289 -> 24709376)  ......  SOURCE OF TRUTH for this site
    |      360+ configurations, 0.5B-14B, 5 GPU models / 4 arch. classes, FP16/NF4/INT8/FP8, n=2, CV &lt; 2%
    |      supersedes  dataset v1 (18900288 -> 18900289, 113 configurations)
    |
@@ -202,18 +202,18 @@
 
     <div class="card">
       <h3>3 · Main dataset v1.1.0 — the numbers on this site</h3>
-      <p class="kv"><b>Published</b> 2026-04-19 · CC BY 4.0</p>
+      <p class="kv"><b>Published</b> 2026-12-01 (v1.2.0; v1.1.0 published 2026-04-19) · CC BY 4.0</p>
       <p class="kv"><b>Contents</b> 360+ configurations, 0.5B–14B, RTX 4090D (Ada), RTX 5090 (Blackwell), A800 (Ampere), Tesla T4 (Turing); FP16/NF4/INT8/FP8; n&nbsp;=&nbsp;2, CV&nbsp;&lt;&nbsp;2%</p>
       <p class="kv"><b>Cite it for</b> anything on this site except the RTX 4090 column</p>
-<pre>@dataset{zhang_ecocompute_dataset_v1_1_0,
+<pre>@dataset{zhang_ecocompute_dataset_v1_2_0,
   title     = {EcoCompute: Energy Efficiency Benchmark for Quantized
                Language Models},
   author    = {Zhang, Hongping},
   year      = {2026},
   publisher = {Zenodo},
-  version   = {1.1.0},
-  doi       = {10.5281/zenodo.19647290},
-  url       = {https://doi.org/10.5281/zenodo.19647290}
+  version   = {1.2.0},
+  doi       = {10.5281/zenodo.24709376},
+  url       = {https://doi.org/10.5281/zenodo.24709376}
 }</pre>
     </div>
 
@@ -227,8 +227,8 @@
   author    = {Zhang, Hongping},
   year      = {2026},
   publisher = {Zenodo},
-  note      = {Supplementary single-platform deep dive to dataset v1.1.0
-               (10.5281/zenodo.19647290); direct NVML, FP16/NF4/INT8, 0.5B--7B;
+  note      = {Supplementary single-platform deep dive to the main dataset
+               (concept 10.5281/zenodo.19647289); direct NVML, FP16/NF4/INT8, 0.5B--7B;
                three sessions: energy only, energy with paired perplexity,
                and INT8 repeated 3x per size (CV 0.6--3.9%);
                supersedes 10.5281/zenodo.21528103},
@@ -270,8 +270,8 @@
   author    = {Zhang, Hongping},
   year      = {2026},
   publisher = {Zenodo},
-  note      = {Supplementary single-platform session to dataset v1.1.0
-               (10.5281/zenodo.19647290); bitsandbytes 0.50.2 NF4/INT8 repeated
+  note      = {Supplementary single-platform session to the main dataset
+               (concept 10.5281/zenodo.19647289); bitsandbytes 0.50.2 NF4/INT8 repeated
                across a full instance restart (n=2, |A-B| max 5.2 pp) plus a
                separate torchao 0.18.0 FP8 track (n=3, generation-only window)},
   doi       = {10.5281/zenodo.22855133},
@@ -289,13 +289,16 @@
       <li><a href="https://github.com/hongping-zh/ecocompute-ai" target="_blank" rel="noopener">ecocompute-ai</a> — dataset processing and analysis code</li>
       <li><a href="https://github.com/hongping-zh/quant-energy" target="_blank" rel="noopener">quant-energy</a> — this site, the estimator (<code>estimate.js</code>) and the optional REST API</li>
     </ul>
-    <p class="meta">Cite software by repository URL and commit; the DOIs above cover the paper and the data only.</p>
+    <p class="meta">Since the <code>schema-1.3-r7</code> release the container also has a Zenodo software record — cite the version DOI of the release you ran (or the commit); the concept DOI <a href="https://doi.org/10.5281/zenodo.23974825" target="_blank" rel="noopener">10.5281/zenodo.23974825</a> always resolves to the latest.</p>
 <pre>@software{zhang_ecocompute_mlcube,
   title   = {EcoCompute energy MLCube: reproducible LLM inference energy measurement},
   author  = {Zhang, Hongping},
   year    = {2026},
-  note    = {MLCube-compatible measurement container; cite the commit you ran},
-  url     = {https://github.com/hongping-zh/ecocompute-mlcube}
+  publisher = {Zenodo},
+  version = {schema-1.3-r7},
+  note    = {MLCube-compatible measurement container; concept DOI 10.5281/zenodo.23974825 resolves to the latest release},
+  doi     = {10.5281/zenodo.24707137},
+  url     = {https://doi.org/10.5281/zenodo.24707137}
 }</pre>
 
     <h2>Press &amp; media kit</h2>
@@ -311,8 +314,8 @@
     <table>
       <tr><th>Item</th><th>Link</th></tr>
       <tr><td>Site</td><td><a href="https://quantenergy.tech/">quantenergy.tech</a></td></tr>
-      <tr><td>Measurement container</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">github.com/hongping-zh/ecocompute-mlcube</a> (Apache-2.0)</td></tr>
-      <tr><td>Main dataset (v1.1.0)</td><td><a href="https://doi.org/10.5281/zenodo.19647290" target="_blank" rel="noopener">10.5281/zenodo.19647290</a> (CC BY 4.0)</td></tr>
+      <tr><td>Measurement container</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">github.com/hongping-zh/ecocompute-mlcube</a> (Apache-2.0) · <a href="https://doi.org/10.5281/zenodo.24707137" target="_blank" rel="noopener">10.5281/zenodo.24707137</a></td></tr>
+      <tr><td>Main dataset (v1.2.0)</td><td><a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a> (CC BY 4.0)</td></tr>
       <tr><td>RTX 4090 (Ada) deep dive</td><td><a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">10.5281/zenodo.22037483</a> (CC BY 4.0)</td></tr>
       <tr><td>llama.cpp GGUF F16 vs Q4_0 (45 runs)</td><td><a href="https://doi.org/10.5281/zenodo.22295184" target="_blank" rel="noopener">10.5281/zenodo.22295184</a> (CC BY 4.0)</td></tr>
       <tr><td>RTX 5090 (Blackwell) four-precision session</td><td><a href="https://doi.org/10.5281/zenodo.22855133" target="_blank" rel="noopener">10.5281/zenodo.22855133</a> (CC BY 4.0)</td></tr>
