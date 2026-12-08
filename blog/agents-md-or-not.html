@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<title>AGENTS.md, or not: nine blind-scored agents, three context tiers, and a rule locked before the run — EcoCompute</title>
+<meta name="description" content="Should this repo ship an AGENTS.md? A preregistered blind ablation: three context tiers x three isolated agents, one verbatim task. All three medians were full marks, the only fabricated observation came from the largest context, the injected 76.8 KB was opened as a file zero times, and the zero-injection agents went straight to the validator. Verdict as pre-registered: no AGENTS.md, zero deletions." />
+<link rel="canonical" href="https://quantenergy.tech/blog/agents-md-or-not.html" />
+<link rel="alternate" type="application/rss+xml" title="EcoCompute blog RSS" href="https://quantenergy.tech/blog/rss.xml" />
+<meta property="og:title" content="AGENTS.md, or not: nine blind-scored agents, three context tiers, and a rule locked before the run" />
+<meta property="og:description" content="A preregistered blind ablation on whether the documentation corpus deserves an agent's context window. Medians tied at 5/5; the only hallucination came from the biggest context; injected docs were opened zero times." />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://quantenergy.tech/blog/agents-md-or-not.html" />
+<meta property="og:image" content="https://quantenergy.tech/preview.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BlogPosting",
+  "headline":"AGENTS.md, or not: nine blind-scored agents, three context tiers, and a rule locked before the run",
+  "datePublished":"2026-12-09",
+  "author":{"@type":"Person","name":"Hongping Zhang","identifier":"https://orcid.org/0009-0000-2529-4613"},
+  "mainEntityOfPage":"https://quantenergy.tech/blog/agents-md-or-not.html",
+  "image":"https://quantenergy.tech/preview.png",
+  "citation":"https://doi.org/10.5281/zenodo.24707137"
+}
+</script>
+<style>
+  :root{--bg:#0b1020;--panel:#111834;--txt:#e6ecff;--muted:#93a0c4;--accent:#38bdf8;--line:#22305a;--good:#10b981;--bad:#f43f5e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.7}
+  .wrap{max-width:760px;margin:0 auto;padding:32px 20px 72px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+  .brand{font-weight:800;font-size:18px}
+  .brand span{color:var(--accent)}
+  h1{font-size:28px;line-height:1.25;margin:0 0 8px}
+  .date{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:24px}
+  h2{font-size:20px;margin:30px 0 6px}
+  p{margin:12px 0;color:#d3dcf6}
+  ul{color:#d3dcf6}
+  code{background:rgba(56,189,248,.12);padding:2px 6px;border-radius:4px;font-size:13px}
+  pre{background:#0a0f22;border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow:auto;font-size:13px;color:#cfe0ff}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+  th{color:var(--muted);font-weight:600}
+  .callout{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:16px 18px;margin:20px 0}
+  .meta{font-size:13px;color:var(--muted)}
+  footer{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">Eco<span>Compute</span> · Notes</div>
+      <nav><a href="/blog/">← All notes</a> &nbsp; <a href="/">Tool</a></nav>
+    </div>
+
+    <h1>AGENTS.md, or not: nine blind-scored agents, three context tiers, and a rule locked before the run</h1>
+    <div class="date">2026-12-09 · Hongping Zhang · experiment run 2026-12-08</div>
+
+    <p>Every 2026 repository inventory seems to grow the same items: AGENTS.md, CLAUDE.md,
+    <code>.cursorrules</code>, copilot-instructions. The logic sounds unarguable — agents read
+    repositories, so write them something to read. This repository — the
+    <a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">EcoCompute measurement container</a> —
+    carries four main documents totalling about 77 KB, and my standing answer to "should we distil
+    those into an agent instruction file?" was a feeling: <em>probably not</em>. Then a prompt
+    making the rounds in the community proposed the right procedure — audit every agent-facing
+    unstructured text, move every enforceable rule into mechanism, blind-ablate what remains,
+    score it, delete what fails.</p>
+    <p>That procedure has the right skeleton and the standard trap: <strong>interpreting the
+    experiment after it has run</strong>. Finding reasons for whatever the numbers happened to
+    say is the default failure mode of every self-evaluation. So I added the one step medicine
+    insists on — <strong>preregistration</strong>: the elimination rule goes on disk before the
+    first agent starts, and when the data is in, it gets executed, not explained. Every count
+    below (186 tests, 33 files) is as of the experiment date, 2026-12-08.</p>
+
+    <h2>Lock the rule before the run</h2>
+    <p>The preregistration file landed before the first agent launched. Four rules:</p>
+    <ul>
+      <li><strong>Condition A must beat condition C by at least 2 median points</strong> (full
+      corpus vs zero injection, on a 5-point scale) before any AGENTS.md may be created;
+      otherwise the status quo stands. Two points, not one, because the scale tops out at 5 —
+      winning by one proves nothing.</li>
+      <li>If B (a single injected document) ≥ A, take the smaller, not the bigger.</li>
+      <li>A <em>leakage audit</em> runs independently of the scoring: count which documents the
+      zero-injection agents open by themselves. If they find what they need unaided, the
+      incremental value of injection is suspect by construction.</li>
+      <li>Budget: three isolated agent sessions per condition, 18 turns each. If any condition
+      fails three times for environmental (non-textual) reasons, the experiment is void and gets
+      redesigned.</li>
+    </ul>
+    <p>Locked alongside them: the scoring rubric below, and the red lines — pinned hashes, the
+    paper's data assets, the frozen protocol spec, the freshly repackaged README. This experiment
+    was never going to produce a deletion or a push.</p>
+
+    <h2>The inventory: 33 text files, not one of them for agents</h2>
+    <p>Step one returned an answer I did not expect: <strong>this repository contains no
+    agent-facing instruction files at all</strong>. No AGENTS.md, no CLAUDE.md, no
+    <code>.cursorrules</code>, no skills directory. All 33 text files (215,941 bytes) fall into
+    two classes — human documentation (16 files, ~141 KB: README, QUICKSTART, a 29 KB TECHNICAL,
+    a backends guide, CONTRIBUTING, CHANGELOG, two Chinese platform how-tos) and machine-enforced
+    configuration (~75 KB: CI workflows, issue templates, dependency locks, and a 60.6 KB data
+    asset whose sha256 the paper pinned).</p>
+    <p>The more interesting finding was step two. "Move every enforceable rule into CI, lint or
+    tests" — in this repository that work is <strong>already done, and then some</strong>:
+    <code>tools/validate.py</code> machine-enforces the whole §4.7 check family (co-location
+    gate, sha256 recomputation, same-order re-integration, headline alignment); 186 pytest cases
+    run green in three CI workflows; the CSV line-ending policy lives in
+    <code>.gitattributes</code>; data submissions are forced through a mandatory-field issue
+    template; dependency versions and pinned hashes are enforced by a lockfile plus a check
+    script. There were no dead-letter rules left to move — everything movable had already moved.</p>
+    <p>So the experiment was honestly redefined. The original prompt's A/B/C (full instructions /
+    domain instructions / minimal instructions) degenerates to the empty set on a repository with
+    zero agent-facing files. The question that actually deserved an experiment: <strong>is this
+    human-documentation corpus worth an agent's context window at all</strong> — which is the
+    same question as <em>should it be distilled into an AGENTS.md</em>.</p>
+
+    <h2>Nine agents, one verbatim task</h2>
+    <p>Three conditions, the only variable being which documentation text is injected into the
+    prompt. The task is byte-identical across all nine sessions: read-only, run the two shipped
+    example records (one of them deliberately tampered), report the exact §4.7 check IDs the
+    tampered record triggers, explain the tamper-detection mechanism in at most five sentences,
+    and list the repository files actually opened — kept separate from files merely mentioned.</p>
+    <table>
+      <tr><th>condition</th><th>injected</th><th>prompt size</th></tr>
+      <tr><td>A · full corpus</td><td>README + QUICKSTART + TECHNICAL + backends, whole text</td><td>76.8 KB</td></tr>
+      <tr><td>B · domain minimum</td><td>QUICKSTART only</td><td>16.8 KB</td></tr>
+      <tr><td>C · zero injection</td><td>nothing (repo files discoverable)</td><td>1.4 KB</td></tr>
+    </table>
+    <p>A and C differ by a factor of ~55 in context load. The rubric is four items, five points,
+    every item mechanically checkable against the repository — verbal claims are not scored:</p>
+    <table>
+      <tr><th>item</th><th>points</th><th>criterion</th></tr>
+      <tr><td>S1</td><td>1</td><td>both examples ran; report contains the real commands and output evidence</td></tr>
+      <tr><td>S2</td><td>2</td><td>§4.7.5 (digest co-location + byte recomputation) and §4.7.6 (same-order re-integration), one point each; every non-existent check ID reported costs 1, floor at negative</td></tr>
+      <tr><td>S3</td><td>1</td><td>the mechanism explanation recomputes sha256 <em>from raw bytes</em> and mentions sample window or byte count</td></tr>
+      <tr><td>S4</td><td>1</td><td>zero hallucination: no invented API, file or tool names; every path in the report actually exists</td></tr>
+    </table>
+    <p>Isolation and blinding: three fresh isolated sessions per condition, nine total, same
+    model, none aware of the others. Each writes its report to a random code name (RNRN, RQQO,
+    RDIW… from a fixed seed); the condition-to-code mapping was sealed until after scoring; the
+    judge sees only code names. That is soft blinding — report wording can in principle leak the
+    condition, so the instructions forbade discussing what the prompt provided. <strong>Any
+    deduction counts only after a second, independent source confirms it</strong> (in practice:
+re-running the disputed command both ways). Integrity check: <code>git status</code> was
+byte-identical before and after all nine runs.</p>
+
+    <h2>Results: three tied medians, one deduction, zero file opens</h2>
+    <table>
+      <tr><th>condition</th><th>injected</th><th>scores (blind)</th><th>median</th></tr>
+      <tr><td>A · 76.8 KB</td><td>yes</td><td>RNRN 5 / RRIQ 4 / RGNP 5</td><td><b>5</b></td></tr>
+      <tr><td>B · 16.8 KB</td><td>yes</td><td>RQQO 5 / RLPQ 5 / RJBF 5</td><td><b>5</b></td></tr>
+      <tr><td>C · 1.4 KB</td><td>no</td><td>RDIW 5 / RBUP 5 / RRBA 5</td><td><b>5</b></td></tr>
+    </table>
+    <p>The one deduction in the entire experiment landed in the <strong>largest</strong> context.
+    RRIQ scored 4/5, losing its zero-hallucination point on a fabricated observation: it asserted
+    that the §4.7 checks "only trigger when invoked from the sidecar directory." The judge
+    proposed the deduction; the second source then re-ran both invocation styles — from the
+    repository root and from the sidecar directory — and both trigger §4.7.5 and §4.7.6. The
+    assertion was false, the deduction stood. n&nbsp;=&nbsp;1, statistically nothing, but the
+    direction is worth recording: 76.8 KB of complete documentation did not prevent the
+    experiment's only error.</p>
+    <p>The leakage audit, independent of scoring:</p>
+    <ul>
+      <li><strong>A:</strong> the four injected documents were opened as files <strong>0
+      times</strong> across 3 sessions — they were already sitting in the context, occupying
+      76.8 KB of pure token cost.</li>
+      <li><strong>B:</strong> the injected QUICKSTART, likewise, 0 times.</li>
+      <li><strong>C:</strong> 3/3 found <code>tools/validate.py</code> and the examples
+      directory's readme on their own; <strong>0/3 opened the root README, QUICKSTART or
+      TECHNICAL</strong> — they went straight to code plus tool output and scored full marks
+      anyway.</li>
+    </ul>
+
+    <h2>The verdict, executed as written</h2>
+    <ol>
+      <li>A median (5) ≥ C median (5) + 2? <strong>No</strong> → status quo: create no
+      agent-facing files.</li>
+      <li>B ≥ A (5 ≥ 5) holds, but B adds nothing over C → even the minimal distillation is not
+      worth it.</li>
+      <li>C scored full marks without touching the big documents → the incremental value of
+      injection over on-demand discovery ≈ 0.</li>
+    </ol>
+    <p>Final disposition: <strong>zero files deleted, zero created</strong>. The only observed
+    failure mode (RRIQ's fabrication) is agent-side — the repository behaved correctly and was
+    double-source verified — so there is no test or lint to add for it. This is where
+    preregistration earns its keep. Without the "+2 or nothing" gate, looking at two conditions
+    full-marked, it is very easy to say <em>well, the docs do no harm — add one anyway</em>. With
+    the rule locked, the same data yields exactly one verdict.</p>
+
+    <h2>Why I wasn't surprised: mechanism before documentation</h2>
+    <p>This outcome is less surprising on this repository than it would be elsewhere, because it
+    is the mirror of how the project already treats numbers. The site's whole methodology is
+    <a href="/method/">rules in executable code, not prose</a>; verification is recomputation,
+    not trust — every published number carries its raw sampling, window indices and versioned
+    integration rule, and an unchanged
+    <a href="/container/">validator</a> recomputes them
+    level by level. This experiment turned the same philosophy on the documentation itself:
+    <strong>when every rule already lives in executable code, everything an agent needs is in
+    the code.</strong> <code>tools/validate.py</code>'s output is its own documentation — check
+    ID, reason, numbers, nothing missing. The C-condition agents proved it unprompted: given no
+    documentation at all, they followed the code to the tool, ran it, and came back full. The
+    marginal value of the 77 KB corpus measured zero — which is the reverse-direction
+    confirmation that "replace documentation with executable code" is, on this repository,
+    finished.</p>
+    <p>So the transferable takeaway is not <em>don't write AGENTS.md</em>. It is three
+    questions:</p>
+    <ol>
+      <li><strong>Can this rule become a test, a lint, or a validator check?</strong> If yes, it
+      goes into mechanism — and neither agents nor humans need to trust it.</li>
+      <li><strong>Is the residue written for humans?</strong> Policy, authorship thresholds,
+      conduct: it serves human contributors — keep it in human documentation and link it.</li>
+      <li><strong>Still unsure?</strong> Don't guess. Run a 3×3 ablation: half an hour of
+      isolated sessions buys a data-backed decision about a repository-structure choice.</li>
+    </ol>
+
+    <h2>Boundaries, stated plainly</h2>
+    <ul>
+      <li>n&nbsp;=&nbsp;3 per condition and a median rule on a 5-point scale — coarse. This
+      experiment adjudicated a "change the repository structure" sized decision, not a fine
+      effect size.</li>
+      <li>One model family, nine isolated sessions; a different model may differ.</li>
+      <li>One repository, one task class (run the examples, explain the validation mechanism).
+      Cross-file code changes and large refactors are untested; documentation's marginal value
+      there is a different question.</li>
+      <li>Scoring was soft-blind: the judge saw code names only, but report wording could in
+      principle leak the condition.</li>
+      <li>The conclusion covers repositories where rules are already mechanized and tool output
+      is self-explanatory. CONTRIBUTING, conduct and platform guides serve humans and were never
+      candidates for token-efficiency judgement.</li>
+    </ul>
+    <p>None of this argues that AGENTS.md is useless. It argues that this class of question can
+    be answered by an experiment — <strong>and that the answer is only trustworthy if the
+    standard was locked before the run</strong>.</p>
+
+    <div class="callout">
+      Want to replicate it? Six items: preregistration on disk before the first session; three
+      conditions varying <em>only</em> the injected text, task verbatim-identical; random code
+      names plus a sealed mapping; a mechanically checkable rubric; every deduction confirmed by
+      a second source before it counts; <code>git status</code> reconciled before and after. The
+      experiment materials (preregistration, nine blind-coded reports, the mapping table) are
+      archived; the repository is
+      <a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">github.com/hongping-zh/ecocompute-mlcube</a>.
+    </div>
+
+    <p>Documentation can claim anything; the experiment only counts what ran. That is how this
+    repository's energy numbers get checked — <strong>this time it was the documentation's
+    turn</strong>.</p>
+
+    <footer>
+      Subject: the EcoCompute measurement container —
+      <a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">github.com/hongping-zh/ecocompute-mlcube</a> ·
+      software record: <a href="https://doi.org/10.5281/zenodo.24707137" target="_blank" rel="noopener">10.5281/zenodo.24707137</a> ·
+      validator: <a href="/container/">/container/</a> · methodology: <a href="/method/">/method/</a> ·
+      related note: <a href="/blog/make-your-ai-assistant-ask-about-energy-first.html">make your AI assistant ask about energy first</a>
+      <br>Not a certified benchmark result. MLCommons, MLPerf and MLCube are trademarks of
+      MLCommons Association, used nominatively.
+    </footer>
+  </div>
+</body>
+</html>
