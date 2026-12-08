@@ -6,7 +6,14 @@
     <atom:link href="https://quantenergy.tech/blog/rss.xml" rel="self" type="application/rss+xml" />
     <description>Evidence-based notes on the energy cost of LLM inference, from direct NVML GPU power measurements.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 29 Oct 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 09 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>AGENTS.md, or not: nine blind-scored agents, three context tiers, and a rule locked before the run</title>
+      <link>https://quantenergy.tech/blog/agents-md-or-not.html</link>
+      <guid isPermaLink="true">https://quantenergy.tech/blog/agents-md-or-not.html</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Should this repo ship an AGENTS.md? A preregistered blind ablation instead of a feeling: the inventory found zero agent-facing files and every enforceable rule already mechanized (validator, 186 tests, CI), so the real question was whether the 77 KB human-documentation corpus earns a place in an agent's context window. Three conditions - 76.8 KB full corpus / 16.8 KB single document / 1.4 KB task-only - times three isolated blind-scored agents, task verbatim-identical; the elimination rule (full corpus must beat zero-injection by 2 median points on a 5-point scale) was locked on disk before the first agent started. All three medians came back 5/5; the experiment's only fabricated observation came from the largest context (double-source verified by re-running both invocation styles); the injected 76.8 KB was opened as a file 0 times across its three sessions; and the zero-injection agents found tools/validate.py on their own, bypassed every big document, and scored full marks. Verdict executed as pre-registered: no AGENTS.md, zero deletions, zero creations. Boundaries stated plainly (n=3, one model, one task class); the takeaway is not "don't write AGENTS.md" but three questions - can the rule become a test, is the residue written for humans, and if still unsure, run the 3x3 ablation before deciding.</description>
+    </item>
     <item>
       <title>Zero code, two releases: a bug report was the contribution</title>
       <link>https://quantenergy.tech/blog/zero-code-two-releases.html</link>
