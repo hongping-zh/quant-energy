@@ -322,7 +322,7 @@ The protocol is only useful if people other than its maintainer can run it. Each
 replication — an `energy.json` produced by someone else's hardware, electricity and time — is
 acknowledged here, in arrival order:
 
-- **@gkgoing** — first independent replication (2026-08): TinyLlama-1.1B in NF4 on an
+- **@gkgo** — first independent replication (2026-08): TinyLlama-1.1B in NF4 on an
   RTX 3050 Ti Laptop GPU (Ampere), Windows, NVML package power, with a paired perplexity that
   matches the maintainer's own RTX 4090 run to four decimals.
   [Submission](https://github.com/hongping-zh/ecocompute-mlcube/issues/15) ·
