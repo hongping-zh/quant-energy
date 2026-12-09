@@ -15,10 +15,17 @@ namespace_id = "1001"
 limit = 120
 period = 60
 
-# KV namespace for funnel analytics events (POST /v1/track).
-[[kv_namespaces]]
+# Analytics Engine dataset for funnel analytics events (POST /v1/track + /mcp).
+# High-frequency event counting does not fit Workers KV (1,000 writes/day on
+# the free tier; we hit 50% of that cap on 2026-12-10). Analytics Engine is
+# built for exactly this shape: 100,000 data points/day on the free plan,
+# fire-and-forget writes, queried offline via the SQL REST API (see
+# api/README.md). The old KV namespace (39df24ac9f2b4ffeb1a2c051db2bccea)
+# receives no further writes; its dated keys expire in place under their
+# 364-day TTL and the namespace can be deleted whenever convenient.
+[[analytics_engine_datasets]]
 binding = "FUNNEL"
-id = "39df24ac9f2b4ffeb1a2c051db2bccea"
+dataset = "ecocompute_funnel"
 
 # Free-plan friendly. After deploy the URL is:
 #   https://ecocompute-estimator.<your-subdomain>.workers.dev
