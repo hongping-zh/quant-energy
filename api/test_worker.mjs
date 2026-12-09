@@ -57,12 +57,16 @@ const arr = await hit("POST", "/v1/estimate", "[1,2,3]");
 console.log("array body:", arr.status, arr.j.error);
 
 
-// Funnel beacon: accepted without a KV binding (202), stored with one, bad names rejected.
-const kv = { put: async (k, v) => { console.log("kv put:", k.slice(0, 10), JSON.parse(v).event); } };
-const ok = await hit("POST", "/v1/track", JSON.stringify({ event: "cta_hero_click", props: { view: "estimate" }, path: "/" }), { FUNNEL: kv });
-console.log("track ok:", ok.status, ok.j.ok);
+// Funnel beacon: accepted without a binding (202), written as an Analytics
+// Engine data point with one, bad names rejected.
+const pts = [];
+const ae = { writeDataPoint: (p) => { pts.push(p); } };
+const ok = await hit("POST", "/v1/track", JSON.stringify({ event: "cta_hero_click", props: { view: "estimate" }, path: "/" }), { FUNNEL: ae });
+console.log("track ok:", ok.status, ok.j.ok, "| x-funnel:", ok.headers.get("x-funnel"),
+  "| index:", pts[0] && pts[0].indexes[0], "| blob1:", pts[0] && pts[0].blobs[0],
+  "| blob2-props:", pts[0] && JSON.parse(pts[0].blobs[1]).view);
 const nokv = await hit("POST", "/v1/track", JSON.stringify({ event: "estimate", props: { params_b: 7 } }));
-console.log("track no-kv:", nokv.status, nokv.j.ok);
+console.log("track no-binding:", nokv.status, nokv.j.ok, "| x-funnel:", nokv.headers.get("x-funnel"));
 const bad = await hit("POST", "/v1/track", JSON.stringify({ event: "bad name!" }));
 console.log("track bad name:", bad.status, bad.j.error);
 const get = await hit("GET", "/v1/track");
@@ -128,19 +132,21 @@ console.log("mcp unknown tool:", m11.status, m11.j.error.code, m11.j.error.messa
 const m12 = await hit("POST", "/mcp", [{ jsonrpc: "2.0", id: 12, method: "ping" }, { jsonrpc: "2.0", method: "notifications/initialized" }]);
 console.log("mcp batch (ping + notification):", m12.status, Array.isArray(m12.j) && m12.j.length === 1 ? "one-response-ok" : m12.j);
 
-// MCP funnel: initialize + tools/call are recorded server-side (same row shape
-// as /v1/track); ping/notifications are not; free-text args never land in props.
-const mkv = [];
-const menv = { FUNNEL: { put: async (k, v) => { mkv.push(JSON.parse(v)); } } };
+// MCP funnel: initialize + tools/call are recorded server-side (same
+// data-point shape as /v1/track); ping/notifications are not; free-text args
+// never land in the stored props.
+const mpts = [];
+const menv = { FUNNEL: { writeDataPoint: (p) => { mpts.push(p); } } };
 await hit("POST", "/mcp", { jsonrpc: "2.0", id: 41, method: "initialize", params: { protocolVersion: "2025-06-18", clientInfo: { name: "test-client", version: "0" } } }, menv);
 await hit("POST", "/mcp", { jsonrpc: "2.0", id: 42, method: "tools/call", params: { name: "estimate_quantization_energy", arguments: { params_b: 7, arch: "ada", precision: "NF4" } } }, menv);
 await hit("POST", "/mcp", { jsonrpc: "2.0", id: 43, method: "ping" }, menv);
 await hit("POST", "/mcp", { jsonrpc: "2.0", id: 44, method: "tools/call", params: { name: "estimate_quantization_energy", arguments: { q: "13B on A100 int8 batch 32" } } }, menv);
-console.log("mcp funnel rows:", mkv.length === 3 ? "3-ok" : "WRONG-" + mkv.length,
-  "| init:", mkv[0] && mkv[0].event, mkv[0] && mkv[0].props.client,
-  "| tool:", mkv[1] && mkv[1].props.tool, "ok=" + (mkv[1] && mkv[1].props.ok), "params_b=" + (mkv[1] && mkv[1].props.params_b), "path=" + (mkv[1] && mkv[1].path),
-  "| free-text leak:", JSON.stringify(mkv[2]).includes('"q"') || mkv[2].props.params_b ? "LEAK" : "clean-ok");
+const mprops = mpts.map((p) => JSON.parse(p.blobs[1]));
+console.log("mcp funnel points:", mpts.length === 3 ? "3-ok" : "WRONG-" + mpts.length,
+  "| init:", mpts[0] && mpts[0].indexes[0], mprops[0] && mprops[0].client,
+  "| tool:", mprops[1] && mprops[1].tool, "ok=" + (mprops[1] && mprops[1].ok), "params_b=" + (mprops[1] && mprops[1].params_b), "blob1=" + (mpts[1] && mpts[1].blobs[0]),
+  "| free-text leak:", mpts[2] && JSON.stringify(mprops[2]).includes('"q"') || mprops[2] && mprops[2].params_b ? "LEAK" : "clean-ok");
 const mnoenv = await hit("POST", "/mcp", { jsonrpc: "2.0", id: 45, method: "tools/call", params: { name: "get_quantization_crossover", arguments: {} } });
-console.log("mcp funnel no-kv binding:", mnoenv.status, mnoenv.j.result.content ? "noop-ok" : "BROKEN");
+console.log("mcp funnel no-binding:", mnoenv.status, mnoenv.j.result.content ? "noop-ok" : "BROKEN");
 
 console.log("\nOK");
