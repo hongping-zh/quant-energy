@@ -14,7 +14,8 @@
  *   POST /mcp             (Model Context Protocol: JSON-RPC 2.0, stateless —
  *                          tools: estimate / crossover / coverage / search,
  *                          every answer carries its evidence boundaries;
- *                          initialize + tools/call feed the funnel KV)
+ *                          initialize + tools/call feed the funnel
+ *                          Analytics Engine dataset)
  *
  * Deploy:  cd api && npx wrangler deploy   (see api/README.md)
  */
@@ -391,23 +392,27 @@ function mcpRpc(m) {
 }
 
 /* MCP is a first-party funnel channel too: initialize and tools/call are
- * recorded server-side into the same FUNNEL KV, same row shape as /v1/track,
- * so distribution through the registry is measured alongside the site.
- * Only whitelisted scalar arguments are stored — free-text fields (q, query)
- * are deliberately left out. */
+ * recorded server-side into the same FUNNEL Analytics Engine dataset, same
+ * data-point shape as /v1/track, so distribution through the registry is
+ * measured alongside the site. Only whitelisted scalar arguments are stored —
+ * free-text fields (q, query) are deliberately left out. */
 const MCP_ARG_PROPS = ["params_b", "arch", "precision", "batch", "ctx"];
 /* Returns a status string surfaced as the x-funnel response header:
- * unbound / ok / put-no-readback / error:<message>. Diagnostic telemetry
- * (2026-10-24: funnel events were silently not landing in KV). */
+ * unbound / ok / error:<message>. Analytics Engine writeDataPoint is
+ * fire-and-forget (no readback, no per-event wait, cannot be exhausted by a
+ * traffic spike the way the old KV write path could); malformed writes fail
+ * silently per Cloudflare's docs, so the CI funnel canary is the safety net
+ * for the "events silently missing" class (2026-10-24).
+ * Data-point shape: index1 = event, blob1 = path, blob2 = props JSON,
+ * timestamp is implicit (_timestamp). */
 async function trackMcp(env, event, props) {
   if (!env || !env.FUNNEL) return "unbound";
   try {
-    const row = { event, path: "/mcp", props: sanitizeProps(props), ts: new Date().toISOString() };
-    const key = row.ts.slice(0, 10) + ":" + crypto.randomUUID();
-    // 364 days: comfortably under any 1-year TTL ceiling a KV implementation
-    // might enforce; events were silently missing with 400 days (2026-10-24).
-    await env.FUNNEL.put(key, JSON.stringify(row), { expirationTtl: 86400 * 364 });
-    return (await env.FUNNEL.get(key)) != null ? "ok" : "put-no-readback";
+    env.FUNNEL.writeDataPoint({
+      indexes: [event],
+      blobs: ["/mcp", JSON.stringify(sanitizeProps(props))],
+    });
+    return "ok";
   } catch (e) {
     return "error:" + String((e && e.message) || e).slice(0, 100);
   }
@@ -468,10 +473,11 @@ export default {
     if (path === "/v1/architectures") return json(architectures(), 200, CACHE_OK);
 
     /* First-party funnel beacon: the site track() helper sendBeacon()s here.
-     * No cookies, no PII — just { event, props, path }. Stored in the FUNNEL KV
-     * namespace when the binding exists (see api/README.md); always accepted (202)
-     * so the beacon never blocks or retries. sendBeacon may send text/plain or
-     * no content-type at all, so we do not require application/json here. */
+     * No cookies, no PII — just { event, props, path }. Stored as one
+     * Analytics Engine data point when the FUNNEL binding exists (see
+     * api/README.md); always accepted (202) so the beacon never blocks or
+     * retries. sendBeacon may send text/plain or no content-type at all, so
+     * we do not require application/json here. */
     if (path === "/v1/track") {
       if (req.method !== "POST") return json({ error: "use POST" }, 405);
       const { body, error } = await readBody(req);
@@ -482,14 +488,19 @@ export default {
         event,
         path: String(body.path || "").slice(0, 128),
         props: sanitizeProps(body.props),
-        ts: new Date().toISOString(),
       };
       let funnelStatus = "unbound";
       if (env && env.FUNNEL) {
         try {
-          const key = row.ts.slice(0, 10) + ":" + crypto.randomUUID();
-          await env.FUNNEL.put(key, JSON.stringify(row), { expirationTtl: 86400 * 364 });
-          funnelStatus = (await env.FUNNEL.get(key)) != null ? "ok" : "put-no-readback";
+          // One fire-and-forget data point: index1 = event, blob1 = path,
+          // blob2 = props JSON, timestamp implicit. No daily write cap that a
+          // traffic spike can hit (the KV-backed version reached 50% of the
+          // free 1,000-writes/day cap on 2026-12-10 and was retired).
+          env.FUNNEL.writeDataPoint({
+            indexes: [event],
+            blobs: [row.path, JSON.stringify(row.props)],
+          });
+          funnelStatus = "ok";
         } catch (e) {
           funnelStatus = "error:" + String((e && e.message) || e).slice(0, 100);
         }
