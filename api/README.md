@@ -172,23 +172,40 @@ funnel events here — no cookies, no PII, just `{ event, props, path }` with sc
 `cta_hero_click` (first screen), `estimate` (estimator use), `container_page_view` (arrival),
 `upload_energy_json` / `overlay_link_open` (JSON overlay), `deep_validate` and `replication_submit`.
 
-The `/mcp` endpoint feeds the same KV from the server side (no client cooperation
+The `/mcp` endpoint feeds the same dataset from the server side (no client cooperation
 needed): `mcp_initialize` (props: `client`) and `mcp_tool_call` (props: `tool`, `ok`,
 plus whitelisted scalars `params_b`/`arch`/`precision`/`batch`/`ctx` when present —
 free-text arguments like `q`/`query` are deliberately never stored). Registry-driven
 distribution is thereby measured in the same funnel as the site.
 
-Storage is optional: create a KV namespace and bind it as `FUNNEL`, and each event is stored
-as a dated key (400-day TTL) that you can list with `wrangler kv key list`:
+Storage is optional: bind a Workers Analytics Engine dataset as `FUNNEL` and each event
+becomes one data point (index1 = event, blob1 = path, blob2 = props JSON, timestamp
+implicit):
 
-```sh
-npx wrangler kv namespace create FUNNEL
-# then add to wrangler.toml:
-# [[kv_namespaces]]
-# binding = "FUNNEL"
-# id = "<the id printed above>"
-npx wrangler deploy
+```toml
+[[analytics_engine_datasets]]
+binding = "FUNNEL"
+dataset = "ecocompute_funnel"
 ```
+
+Analytics Engine is the right storage for this shape: the Workers Free plan includes
+100,000 data points/day (KV's free tier allows only 1,000 writes/day — the KV-backed
+funnel reached 50% of that cap on 2026-12-10 and was retired before a traffic spike
+could exhaust it), writes are fire-and-forget, and the dataset is created automatically
+on first write. Query it offline through the SQL REST API (account id + API token,
+see developers.cloudflare.com/analytics/analytics-engine/sql-api/):
+
+```sql
+SELECT index1 AS event, SUM(_sample_interval) AS n
+FROM ecocompute_funnel
+WHERE _timestamp > NOW() - INTERVAL '7' DAY
+GROUP BY event ORDER BY n DESC
+```
+
+Retention is 90 days (the old KV namespace kept 364-day TTL; its dated keys simply
+expire in place — list them with
+`npx wrangler kv key list --namespace-id 39df24ac9f2b4ffeb1a2c051db2bccea`
+until they are gone, and delete the namespace whenever convenient).
 
 Without the binding the endpoint still returns `202` (best-effort, never blocks the beacon).
 `api/test_worker.mjs` covers both paths. See also `api/headers-worker.js` — the deployment
