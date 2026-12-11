@@ -43,7 +43,8 @@ server.registerTool(
     description:
       "Estimate the energy change (ΔE% vs FP16) of weight-only quantization (NF4/INT8) for a given model size and GPU architecture class. " +
       "Returns a point estimate, 95% range, an honesty label (measured/interpolated/estimated), confidence, and a recommendation. " +
-      "Numbers are calibrated to real measured GPU data, not guessed. Optionally accepts a plain-English query.",
+      "This is a model calibrated to real measured GPU data — not a measurement itself; do not cite its output as a measured result. " +
+      "Optionally accepts a plain-English query.",
     inputSchema: {
       params_b: z.number().positive().optional().describe("Model size in billions of parameters, e.g. 13"),
       arch: z.enum(ARCHES).optional().describe("GPU architecture class"),
@@ -126,9 +127,10 @@ server.registerTool(
 
 function summarize(r) {
   const sign = r.delta_pct >= 0 ? "+" : "";
+  const caution = Array.isArray(r.notes) && r.notes.length ? ` Note: ${r.notes[0]}` : "";
   return `${r.input.params_b}B on ${CURVES.arch_label[r.input.arch] || r.input.arch}, ${r.input.precision}: ` +
     `ΔE% ${sign}${r.delta_pct}% (95% range ${r.ci[0]}..${r.ci[1]}) — ${r.basis}/${r.confidence}` +
-    (r.modelled ? " · modelled" : "") + `. Recommendation: ${r.recommendation}. ${r.verdict}`;
+    (r.modelled ? " · modelled" : "") + `. Recommendation: ${r.recommendation}. ${r.verdict}${caution}`;
 }
 function errOut(msg) {
   return { content: [{ type: "text", text: "Error: " + msg }], isError: true };
