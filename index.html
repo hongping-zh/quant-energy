@@ -987,7 +987,7 @@ sha256sum -c SHA256SUMS && bash quickstart.sh</div>
         <div class="roles">
           <div class="role"><b>Researcher / about to cite it</b> → <a href="/method/">Protocol</a> &amp; number glossary · <a href="/measured/">coverage matrix</a> · <a href="/cite/">DOI &amp; BibTeX</a> · <a href="/method/#limits">limitations</a></div>
           <div class="role"><b>Cloud vendor / platform team / anyone with a cluster</b> → <a href="/container/">container, batch runs</a> · <a href="/replications/">contribute data</a> · <a href="/variables/">variable matrix</a> (batch and context are entirely empty — that is the biggest gap)</div>
-          <div class="role"><b>Developer / just deciding whether to quantize</b> → the estimator above · <a href="/blog/when-not-to-quantize.html">when not to quantize</a> · <a href="/watt/">ask Watt</a> · or run Colab on your own model</div>
+          <div class="role"><b>Developer / just deciding whether to quantize</b> → the estimator above · <a href="/api/">REST API</a> · <a href="/mcp/">MCP server</a> · <a href="/blog/when-not-to-quantize.html">when not to quantize</a> · <a href="/watt/">ask Watt</a> · or run Colab on your own model</div>
         </div>
       </details>
 
@@ -1852,18 +1852,12 @@ function track(event, props){ try{
 function ctx(){ const g=gpuSel.value, i=+modelSel.value, m=DATA[g].models[i];
   return { gpu:g, model:m.name, nf4_delta_pct:+dPct(m,"NF4").toFixed(1) }; }
 
-// forward inbound UTMs onto outbound links so downstream attribution survives
-function decorate(a){ if(!a) return; try{ const u=new URL(a.href);
-  Object.entries(UTM).forEach(([k,v])=>u.searchParams.set(k,v)); a.href=u.toString(); }catch(e){} }
-decorate(document.getElementById("ssrnCta"));
-
 const ssrn=document.getElementById("ssrnCta");
 if(ssrn) ssrn.addEventListener("click",()=>track("cta_ssrn_click",ctx()));
 
 const zen=document.getElementById("zenodoCta");
 if(zen) zen.addEventListener("click",()=>track("cta_zenodo_click",ctx()));
 
-decorate(document.getElementById("repoCta"));
 [["containerCta","cta_container_click"],["repoCta","cta_container_repo_click"],["wattCta","cta_watt_click"]].forEach(([id,ev])=>{
   const el=document.getElementById(id);
   if(el) el.addEventListener("click",()=>track(ev,ctx()));
