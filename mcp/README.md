@@ -55,12 +55,21 @@ will call `should_i_quantize` and answer from the returned numbers.
 
 ```
 should_i_quantize { params_b: 7, arch: "blackwell", precision: "NF4" }
--> 7B on Blackwell (RTX 5090), NF4: ΔE% -11.4% (95% range -14.2..-8.7) — measured/high.
+-> 7B on Blackwell (RTX 5090), NF4: ΔE% -11.4% (95% range -16.2..-6.7) — measured/high.
    Recommendation: quantize.
    { delta_pct, ci, basis, confidence, recommendation, verdict, weight_gb, notes, ... }
 ```
 
 Each result is also returned as `structuredContent` for programmatic consumers.
+
+## This is a model, not a measurement
+
+The estimate is a curve calibrated to NVML-measured anchors — it is not itself a
+measurement. **Do not cite its output as a measured result.** The tool exists to
+make a *decision* (quantize or not), not to produce quotable energy numbers; for
+those, run the container and cite the dataset (see `../container`). Every answer
+carries its basis (`measured` / `interpolated` / `estimated`) — treat anything
+below `measured` accordingly.
 
 ## Notes
 
@@ -70,3 +79,6 @@ Each result is also returned as `structuredContent` for programmatic consumers.
 - Honesty labels are first-class: out-of-range or borrowed-architecture answers come back
   `estimated` with `low` confidence and explanatory `notes`.
 - For an HTTP version of the same logic, see [`../api`](../api) (Cloudflare Worker).
+  The remote streamable-http endpoint additionally exposes `list_data_coverage`
+  and `search_measurements`; this stdio server is the compact subset (estimation
+  + architecture list).
