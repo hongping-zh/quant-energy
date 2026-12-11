@@ -11,6 +11,7 @@ data); the model never guesses energy figures.
 |------|--------------|
 | `should_i_quantize` | ΔE% vs FP16 for `(params_b, arch, precision[, batch, ctx])`, with 95% range, `measured/interpolated/estimated` label, confidence, recommendation. Also accepts a plain-English `query`. |
 | `list_architectures` | supported GPU classes, precisions, measured size ranges and crossover points |
+| `recommend_config` | the optimizer: search (precision × batch × context) under latency/VRAM/throughput constraints, return the objective-optimal config, alternatives and the energy↔latency Pareto front. Energy is measured-anchored; latency/throughput are a roofline model, VRAM a standard calculation |
 
 ## Install & run
 
@@ -47,7 +48,7 @@ npm run smoke       # optional: drive it with a real MCP client and print result
 }
 ```
 
-Restart the client; the two tools appear automatically. Then ask, e.g.
+Restart the client; the three tools appear automatically. Then ask, e.g.
 *"Should I quantize a 13B model on an A100 with INT8 at batch 32?"* and the assistant
 will call `should_i_quantize` and answer from the returned numbers.
 
@@ -78,7 +79,10 @@ below `measured` accordingly.
   `modelled` with lower confidence / a wider band.
 - Honesty labels are first-class: out-of-range or borrowed-architecture answers come back
   `estimated` with `low` confidence and explanatory `notes`.
-- For an HTTP version of the same logic, see [`../api`](../api) (Cloudflare Worker).
-  The remote streamable-http endpoint additionally exposes `list_data_coverage`
-  and `search_measurements`; this stdio server is the compact subset (estimation
-  + architecture list).
+- For an HTTP version of the same estimation logic, see [`../api`](../api) (Cloudflare
+  Worker). Its remote MCP surface exposes four differently-named tools —
+  `estimate_quantization_energy`, `get_quantization_crossover`, `list_data_coverage`,
+  `search_measurements` — focused on estimation and dataset lookup. This stdio server
+  instead carries `list_architectures` and `recommend_config` (the optimizer), which the
+  remote MCP surface does not: the two surfaces share the estimation core, but neither
+  is a subset of the other.
