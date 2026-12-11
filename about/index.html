@@ -128,7 +128,8 @@
     Watt carries no price, and the author receives no compensation from WorkBuddy or Tencent; the <a href="/watt/">/watt/</a> page is
     an entry point to that free tool, not an advertisement for the platform. Site analytics are first-party, anonymous and
     cookie-less (see the <a href="/method/#limits">methodology</a> page for what the numbers are and are not).</p>
-    <p>Nothing on this site is sponsored, and no advertising or affiliate links are carried.</p>
+    <p>Nothing on this site is sponsored; outbound links to third-party services (Zenodo, GitHub,
+    Hugging Face, SSRN) are plain citations that carry no referral, affiliate or tracking parameters.</p>
     <p class="meta">The one bias worth naming, because it cannot be declared away: a project whose headline finding is
     "quantization does not always save energy" has an incentive to keep finding that. The defence is that the raw reports are
     published, the container is open, and a run that contradicts the curve is the contribution we ask for.</p>
@@ -226,7 +227,7 @@
     <ul>
       <li><b>REST API</b> — <code>GET /v1/estimate</code> · <code>GET|POST /v1/optimize</code> at <a href="https://ecocompute-estimator.zhanghongping1982.workers.dev/v1/architectures" target="_blank" rel="noopener">ecocompute-estimator…workers.dev</a> (CORS open)</li>
       <li><b>OpenAPI</b> — self-describing schema at <a href="https://ecocompute-estimator.zhanghongping1982.workers.dev/openapi.json" target="_blank" rel="noopener">/openapi.json</a></li>
-      <li><b>MCP tool</b> — <code>recommend_config</code> for Claude Desktop / Cursor</li>
+      <li><b>MCP tools</b> — two surfaces: a local stdio server (<code>should_i_quantize</code> · <code>list_architectures</code> · <code>recommend_config</code>) for Claude Desktop / Cursor, and a hosted remote endpoint whose MCP tools focus on estimation and dataset lookup — <a href="/mcp/">/mcp/</a> · <a href="/api/">/api/</a></li>
     </ul>
 
     <footer>
