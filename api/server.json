@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.hongping-zh/ecocompute-estimator",
   "title": "EcoCompute Should-I-Quantize Estimator",
-  "description": "Energy impact of LLM quantization, calibrated to measured GPU data. Every answer states its basis.",
+  "description": "Energy impact of LLM quantization, calibrated to measured GPU data. A model, not a measurement: estimates must not be cited as measured results. Every answer states its basis.",
   "version": "1.0.0",
   "websiteUrl": "https://quantenergy.tech",
   "repository": {
