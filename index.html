@@ -1043,7 +1043,11 @@ sha256sum -c SHA256SUMS && bash quickstart.sh</div>
 
     <div class="layernote">
       <b>Public research layer.</b> This site is static: documentation, charts, dataset, DOIs and reproducible
-      materials — Apache-2.0, no login, no result tracking. A future service layer (benchmark API, report
+      materials — Apache-2.0, no login, no accounts, and nothing you paste or compute here is uploaded
+      (the "Run it yourself" overlay is URL-encoded and stays in your browser). Page analytics are
+      first-party, anonymous, cookie-less event counts — no cookies, no user accounts, no measurement
+      results; see the <a href="/method/#limits">limitations</a> note for exactly what is counted. A future
+      service layer (benchmark API, report
       generation, organisation &amp; project management, private measurement results, enterprise permissions)
       is defined as a <b>contract only</b> and is deliberately not deployed. The two layers share exactly one
       thing: the <code>energy.json</code> schema — which is what keeps any future private result comparable
@@ -1833,9 +1837,11 @@ document.getElementById("copySchema").addEventListener("click",()=>{
 });
 
 /* ===== Analytics + UTM (provider-agnostic) ===== */
-// Captures inbound utm_* (set on the email/social links pointing here), forwards them
-// to outbound CTAs, and fires events. Works with Plausible (window.plausible) and/or
-// GA4 (window.gtag); no-ops safely if neither analytics snippet is present.
+// Captures inbound utm_* (set on the email/social links pointing here) and attaches
+// them to anonymous, cookie-less event counts. Works with Plausible (window.plausible)
+// and/or GA4 (window.gtag); no-ops safely if neither analytics snippet is present.
+// Outbound links carry no tracking parameters (outbound UTM forwarding was removed
+// 2026-12); see /method/#limits for what is and is not collected.
 const UTM = (()=>{ const q=new URLSearchParams(location.search); const o={};
   ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(k=>{ if(q.get(k)) o[k]=q.get(k); }); return o; })();
 
