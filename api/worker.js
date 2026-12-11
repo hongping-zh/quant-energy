@@ -308,7 +308,7 @@ function mcpTools() {
   return [
     {
       name: "estimate_quantization_energy",
-      description: "Estimate the task-level energy change (ΔE% vs FP16) of weight-only quantization (NF4 or INT8) for a model of a given size on a GPU architecture class, from measured-anchored curves. The answer carries basis (measured/interpolated/estimated), confidence and evidence boundaries.",
+      description: "Estimate the task-level energy change (ΔE% vs FP16) of weight-only quantization (NF4 or INT8) for a model of a given size on a GPU architecture class, from measured-anchored curves. This is a model calibrated to measurements — not a measurement itself; do not cite its output as a measured result. The answer carries basis (measured/interpolated/estimated), confidence and evidence boundaries.",
       inputSchema: {
         type: "object",
         properties: {
@@ -323,7 +323,7 @@ function mcpTools() {
     },
     {
       name: "get_quantization_crossover",
-      description: "Get the model-size crossover for NF4/INT8 per architecture: below it quantization costs energy, above it saves. Crossovers belong to a card + software stack, not an architecture — the answer says so.",
+      description: "Get the model-size crossover for NF4/INT8 per architecture: below it quantization costs energy, above it saves. Crossovers belong to a card + software stack, not an architecture — the answer says so. Estimates, not measurements: do not cite as measured results.",
       inputSchema: {
         type: "object",
         properties: { arch: { type: "string", enum: ["turing", "ada", "blackwell", "ampere", "hopper"], description: "optional: limit to one architecture" } },
@@ -336,7 +336,7 @@ function mcpTools() {
     },
     {
       name: "search_measurements",
-      description: "Search the measured anchors by model name, GPU name, architecture or size. Returns ΔE% vs FP16 per anchor with run counts — the raw evidence behind the curves.",
+      description: "Search the measured anchors by model name, GPU name, architecture or size. Returns ΔE% vs FP16 per anchor with run counts — the raw measured evidence behind the curves (this is the one tool whose output is actual measurements).",
       inputSchema: {
         type: "object",
         properties: { query: { type: "string", description: "model ('TinyLlama'), GPU ('4090'), architecture ('ampere') or size ('7')" } },
@@ -358,6 +358,7 @@ function mcpCallTool(name, args) {
 
 const MCP_INSTRUCTIONS =
   "EcoCompute estimates the task-level energy change of LLM weight-only quantization (NF4/INT8) vs FP16, from NVML-measured anchors. " +
+  "Estimates are a model calibrated to those anchors — they are not measurements, and must not be cited as measured results. " +
   "Every answer labels its basis (measured/interpolated/estimated) and confidence; numbers are GPU package power, not wall power. " +
   "When a GPU/precision/size combination has no measurement, the tools say so instead of extrapolating — call list_data_coverage for the map. " +
   "Users with an uncovered GPU are invited to contribute a measurement: github.com/hongping-zh/ecocompute-mlcube (CC BY 4.0).";
