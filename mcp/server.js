@@ -34,7 +34,10 @@ function architectures() {
   return out;
 }
 
-const server = new McpServer({ name: "ecocompute-estimator", version: "1.0.0" });
+// name is suffixed "-stdio" so it never collides with the remote registry server
+// ("ecocompute-estimator", io.github.hongping-zh/ecocompute-estimator) — two surfaces,
+// two names; the version lines are independent.
+const server = new McpServer({ name: "ecocompute-estimator-stdio", version: "1.0.0" });
 
 server.registerTool(
   "should_i_quantize",
@@ -140,6 +143,6 @@ async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
   // stderr only — stdout is the MCP channel
-  process.stderr.write("ecocompute-estimator MCP server running on stdio\n");
+  process.stderr.write("ecocompute-estimator-stdio MCP server running on stdio\n");
 }
 main().catch((e) => { process.stderr.write(String(e && e.stack || e) + "\n"); process.exit(1); });
