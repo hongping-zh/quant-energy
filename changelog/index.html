@@ -74,6 +74,28 @@
     reconstructed.</p>
 
     <div class="entry">
+      <div class="ehead"><span class="edate">2026-12-11</span><span class="etag site">site</span><span class="etag api">api</span></div>
+      <h2>Analytics wording made true, MCP tool surfaces corrected, one published 95% range fixed</h2>
+      <p>An external audit pass closed four consistency issues. <b>Correction:</b> the /mcp/ example output
+      quoted the 7B Blackwell NF4 95% range as −14.2..−8.7; recomputed against the live curves it is
+      <b>−16.2..−6.7</b> (point estimate −11.4% unchanged) — published here rather than quietly patched,
+      per the corrections policy. <b>Tool surfaces:</b> /mcp/ now lists all three stdio tools
+      (recommend_config was missing) and states the local-vs-remote difference accurately — the remote
+      MCP endpoint exposes four differently-named tools and neither surface is a subset of the other;
+      every estimation tool now carries an explicit “model, not a measurement” boundary. <b>Analytics:</b>
+      the homepage’s “no result tracking” claim is replaced by what actually happens — first-party,
+      anonymous, cookie-less event counts to this project’s own worker, now documented as a limitation
+      note on <a href="/method/#limits">/method/</a>; outbound links no longer carry tracking parameters.
+      <b>Disclosure:</b> About now discloses the author’s free Watt expert on the WorkBuddy platform
+      (no compensation), and the blanket “no advertising or affiliate links” sentence is replaced by the
+      accurate statement that outbound links carry no referral or tracking parameters. Also in this
+      batch: 360+ now consistently cites dataset v1.2.0 (10.5281/zenodo.24709376), the sitemap no longer
+      lists redirect stubs and now includes the three recent posts plus /mcp/ and /api/, the
+      gkgoing→gkgo handle correction across 12 files, and the funnel store moved from Workers KV to
+      Analytics Engine (90-day retention, 100k points/day).</p>
+    </div>
+
+    <div class="entry">
       <div class="ehead"><span class="edate">2026-11-24</span><span class="etag site">site</span><span class="etag data">data</span><span class="etag container">container</span></div>
       <h2>Fitted vs raw, and the container catches up: the Ada numbers converge</h2>
       <p>An external audit caught a real inconsistency: the container’s no-GPU reference still mirrored the
