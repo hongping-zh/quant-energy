@@ -1354,7 +1354,7 @@ function renderAnchorCount(gpuKey){
     return "<b>"+p+"</b> "+pts.length+" ("+lvl+")";
   }).filter(Boolean);
   const pooled = DATA[gpuKey].models.length && (gpuKey==="RTX 4090"||gpuKey==="RTX 4090D")
-    ? " The fitted <b>Ada</b> curve on the <em>Your model</em> tab pools this card with the other Ada card (RTX 4090 and RTX 4090D differ by roughly 20 points at the same size); every other architecture curve comes from a single card."
+    ? " The fitted <b>Ada</b> curve on the <em>Your model</em> tab is a pooled class average (RTX 4090 and RTX 4090D differ by roughly 20 points at the same size; fitted per card, the 4090 crosses ≈2.7B and the 4090D does not cross ≤3B); every other architecture curve comes from a single card."
     : "";
   el.innerHTML="Anchors measured on <b>"+DATA[gpuKey].label.split(" \u00b7 ")[0]+"</b>: "+parts.join(" \u00b7 ")+
     ". Sizes with no marker were not measured on this card \u2014 nothing is interpolated into this chart."+pooled;

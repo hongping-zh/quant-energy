@@ -97,14 +97,14 @@
     <h2>What a grounded recommendation looks like</h2>
     <pre><code>user:      3B on my RTX 4090 — should I run NF4?
 assistant: (calls estimate_quantization_energy)
-           ΔE vs FP16: +13.0% — pooled from 4090 (+0.8%) and 4090D (+25.2%)
-           anchors: basis measured, confidence medium
+           ΔE vs FP16: +13% (95% band −11% … +37%) — the class mean: the
+           two Ada cards disagree, 4090 +0.8% vs 4090D +25.2% at this size
+           basis: measured · confidence: medium
            (calls get_quantization_crossover)
-           Ada NF4 crossover ≈3.7B — 3B is below it, where quantization
-           tends to cost energy.
-           Not recommended for energy: keep FP16, or if you need the VRAM,
-           accept the energy cost knowingly. Check your exact card: the
-           4090 and 4090D anchors disagree by 24 points inside the class.</code></pre>
+           Ada · NF4: crossover ≈3.7B — a class average. Per card:
+           RTX 4090 ≈2.7B (bracketed), RTX 4090D no crossing ≤3B.
+           On your 4090, 3B sits just above the per-card fit — near
+           break-even; on a 4090D the same 3B run still costs ~25%.</code></pre>
     <p>No hedging theater, no invented percentages — and the disagreement <em>inside</em> the Ada class surfaces instead of being averaged away silently. That last part is the point: a tool that hides its spread teaches the model to hide it too.</p>
 
     <h2>Honest limits, stated by the tools themselves</h2>
