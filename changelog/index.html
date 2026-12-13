@@ -74,6 +74,22 @@
     reconstructed.</p>
 
     <div class="entry">
+      <div class="ehead"><span class="edate">2026-12-13</span><span class="etag site">site</span><span class="etag container">container</span></div>
+      <h2>One-liner stub re-pinned to run-v3: the wrapper finally fetches the r7 quickstart</h2>
+      <p>Following the release-pointer unification in the
+      <a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">container repo</a>,
+      an audit of this site&#8217;s own chain found the last stale link: the immutable
+      <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/run-v2" target="_blank" rel="noopener">run-v2</a>
+      wrapper still pinned <code>schema-1.3-r4</code>, so <code>quantenergy.tech/run.sh</code> kept downloading the r4
+      quickstart even after every repo pointer said r7. Release assets are immutable, so a new tag
+      <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/run-v3" target="_blank" rel="noopener">run-v3</a>
+      was cut with <code>run.sh</code> unchanged except the <code>RELEASE</code> line; the stub here now pins run-v3 and
+      its checksum (<code>bdff6e5e&#8230;</code>). Verified end-to-end before publishing: asset sha256 matches,
+      <code>bash run.sh --dry-run</code> plans against <code>schema-1.3-r7</code>. run-v2 remains online and valid,
+      just no longer what this site pins.</p>
+    </div>
+
+    <div class="entry">
       <div class="ehead"><span class="edate">2026-12-13</span><span class="etag data">data</span><span class="etag site">site</span><span class="etag api">api</span></div>
       <h2>Per-card fits published: the pooled Ada ≈3.7B is demoted to a class average, and Ampere's crossing is unresolved</h2>
       <p>An external review pushed on two fits that the data does not actually support, and both are fixed
