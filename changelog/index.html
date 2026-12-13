@@ -74,6 +74,24 @@
     reconstructed.</p>
 
     <div class="entry">
+      <div class="ehead"><span class="edate">2026-12-13</span><span class="etag data">data</span></div>
+      <h2>measured.csv gets software/provenance columns; unrecorded versions are <code>unknown</code></h2>
+      <p>Both copies of the curve-fitting dataset (<code>build/measured.csv</code> and
+      <code>data/measured.csv</code>) now carry ten appended columns &mdash; <code>measured_at</code>,
+      <code>session_id</code>, <code>nvidia_driver</code>, <code>python</code>, <code>torch</code>,
+      <code>torch_cuda</code>, <code>transformers</code>, <code>bitsandbytes</code>,
+      <code>software_source</code> and <code>provenance_url</code> &mdash; so any row can answer which
+      stack it was measured on. The ten 2026-07-24 RTX 4090 rows are filled from the stack recorded on
+      <a href="/measured/">/measured/</a>; 18 of 29 rows have no retained report and are marked
+      <b><code>unknown</code></b> rather than guessed (all 4090D, T4 and A800 rows, plus the four
+      2026-01 5090 rows). Energy figures, row count and <code>n_runs</code>/<code>n_trials</code> are
+      unchanged, and the columns are appended, so <code>DictReader</code>-style readers are unaffected.
+      <a href="/data/index.json">/data/index.json</a> now publishes each file's <code>columns</code>
+      array and fresh sha256/bytes; <code>data/README.md</code> documents the enum, the unknown policy
+      and the migration. Fitted curves and the coverage matrix are unchanged.</p>
+    </div>
+
+    <div class="entry">
       <div class="ehead"><span class="edate">2026-12-11</span><span class="etag site">site</span><span class="etag api">api</span></div>
       <h2>Analytics wording made true, MCP tool surfaces corrected, one published 95% range fixed</h2>
       <p>An external audit pass closed four consistency issues. <b>Correction:</b> the /mcp/ example output

@@ -12,6 +12,45 @@ re-integrating one llama.cpp session over different windows moved the
 64-token delta by ~11–13 points while the 576-token figures agreed within ~2
 (see the window-comparison file below for the reproduced numbers).
 
+## `measured.csv` — the curve-fitting dataset
+
+`data/measured.csv` is `build/measured.csv` plus a `basis` column (`measured` / `estimated`; the
+single `estimated` row is the 2026-08-06 INT8 run, whose FP16 baseline was back-derived because the
+report itself was not kept). 29 rows, five cards (RTX 4090, RTX 4090D, RTX 5090, T4, A800), NF4 and
+INT8 cells from 0.5B to 14B. These are the energies `build/fit_curves.py` fits; later sessions are
+not pooled in. Both files carry the same ten appended columns (2026-12-13):
+
+| Column | Meaning |
+|---|---|
+| `measured_at` | ISO session date; `unknown` where the row predates dated records |
+| `session_id` | short session label used elsewhere on the site; `unknown` likewise |
+| `nvidia_driver` | driver version as recorded by the source |
+| `python`, `torch`, `torch_cuda`, `transformers`, `bitsandbytes` | software stack as recorded by the source |
+| `software_source` | where the values came from: `report`, `session_csv`, `dataset_note`, or `unknown` |
+| `provenance_url` | archive/DOI URL for the row, or `unknown` |
+
+`software_source` is the honesty field:
+
+- `report` — read from a per-run `energy.json` `software` block;
+- `session_csv` — recovered from a published session CSV under `data/`;
+- `dataset_note` — recovered from the dataset's own note/README, not a per-run report;
+- `unknown` — the original report was not retained. No version is inferred: 18 of 29 rows are
+  `unknown` (all RTX 4090D, T4 and A800 rows, and the four 2026-01 RTX 5090 rows). The 4090D rows
+  also say so in `note`.
+
+Backfill sources: the ten 2026-07-24 RTX 4090 rows use the stack recorded on `/measured/` and in
+the 2026-09-30 anchor description (Python 3.8 / torch 2.4.1+cu121 / CUDA 12.1 / transformers 4.46.3
+/ bitsandbytes 0.45.5; the driver was not recorded); the 2026-08-06 row keeps only transformers
+4.46.3 / bitsandbytes 0.45.5 from its note; the RTX 5090 rows are dated 2026-01 with no stack
+retained. A missing value stays `unknown` — never copy a neighbouring row's version, and do not
+read `unknown` as "same as the rest".
+
+Migration: the ten columns are appended at the end; every pre-existing column keeps its order and
+meaning. `csv.DictReader` and other name-based readers are unaffected. Positional readers that
+assumed 12 columns for `build/measured.csv` (13 for `data/measured.csv`, which already had `basis`)
+must switch to column names. `/data/index.json` publishes the full `columns` array for both files.
+Energy figures, row count and `n_runs`/`n_trials` are unchanged.
+
 ## `coverage_matrix.csv`
 
 Not a session: a derived roll-up of every other file here plus `build/measured.csv` and

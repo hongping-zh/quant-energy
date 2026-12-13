@@ -1,9 +1,51 @@
 {
   "schema": "quantenergy/data-index/1.0",
-  "generated_utc": "2026-11-11T02:51:45Z",
+  "generated_utc": "2026-12-13T03:12:58Z",
   "site": "https://quantenergy.tech",
   "license": "CC BY 4.0",
   "files": [
+    {
+      "path": "data/measured.csv",
+      "url": "https://quantenergy.tech/data/measured.csv",
+      "title": "Curve-fitting dataset, with basis column",
+      "kind": "dataset",
+      "description": "build/measured.csv as published under data/, plus the basis column (28 measured, 1 estimated: the 2026-08-06 INT8 row whose FP16 baseline was back-derived). 29 rows, five cards, NF4 and INT8 from 0.5B to 14B; the anchoring rows are the 2026-07-24 RTX 4090 session. These are the energies the fitted crossover curves are built from - later sessions are not pooled in. Ten software/provenance columns were appended on 2026-12-13; rows whose original report or dataset note did not retain a version carry unknown, never a guess.",
+      "gpu": null,
+      "gpu_arch": null,
+      "session_date": "2026-07-24",
+      "measurement_window": "generation-only (all rows)",
+      "license": "CC BY 4.0",
+      "columns": [
+        "gpu",
+        "arch",
+        "vram_gb",
+        "model",
+        "params_b",
+        "precision",
+        "energy_fp16_j1k",
+        "energy_quant_j1k",
+        "n_runs",
+        "n_trials",
+        "energy_quant_std_j1k",
+        "note",
+        "basis",
+        "measured_at",
+        "session_id",
+        "nvidia_driver",
+        "python",
+        "torch",
+        "torch_cuda",
+        "transformers",
+        "bitsandbytes",
+        "software_source",
+        "provenance_url"
+      ],
+      "doi": "10.5281/zenodo.19647290",
+      "doi_url": "https://doi.org/10.5281/zenodo.19647290",
+      "bytes": 7325,
+      "sha256": "07026c3618ffb80117421f5243f29cb98f38038cdbdf828e9290b2dd49e435fb",
+      "rows": 29
+    },
     {
       "path": "data/coverage_matrix.csv",
       "url": "https://quantenergy.tech/data/coverage_matrix.csv",
@@ -17,8 +59,8 @@
       "license": "CC BY 4.0",
       "window_note": "Every cell is on the generation window (the file name keeps its original date): the bitsandbytes rows are the container window (sampling starts after load, quantization and warm-up), and since 2026-09-24 the llama.cpp row is re-cut from its archived 100 Hz power traces (see rtx4090_llamacpp_window_comparison_2026-09-24). The llama.cpp row is still listed separately because it is a different runtime and workload shape (1x576 tokens vs 10x256), not a different denominator.",
       "regenerate": "python3 build/make_coverage_matrix.py",
-      "bytes": 3672,
-      "sha256": "59e213a075b9b307fb1e8bb676d2b12a74320b506f5b17bd2dcfc3a1841700f1",
+      "bytes": 3656,
+      "sha256": "51dc974bccfe05ec3a376c60163907dc735b0c5a9ee83054581fa29d3bf6ca7d",
       "rows": 32
     },
     {
@@ -37,8 +79,8 @@
       "doi_url": "https://doi.org/10.5281/zenodo.22295184",
       "companion_of": "data/rtx4090_llamacpp_window_comparison_2026-09-24.summary.csv",
       "regenerate": "python3 build/make_window_comparison.py",
-      "bytes": 4564,
-      "sha256": "292156bd12cd9b64f68dda0e0bb473e723c04db434e7bbf4853ac4a5ef43da0a",
+      "bytes": 4518,
+      "sha256": "19e0280161f33a053dedcf27a3982df99eb92f1dc24688aae0f0014b014e6af1",
       "rows": 45
     },
     {
@@ -54,8 +96,8 @@
       "license": "CC BY 4.0",
       "doi": "10.5281/zenodo.22295184",
       "doi_url": "https://doi.org/10.5281/zenodo.22295184",
-      "bytes": 1389,
-      "sha256": "22bc2e8224b01512842575a7fab0454a84c295ef5d0b5c00495332055b84bf18",
+      "bytes": 1379,
+      "sha256": "748539d44baed58f50a79558117415287ec7dff3b0d9df542a78d8d092aa40b3",
       "rows": 9
     },
     {
@@ -72,8 +114,8 @@
       "window_note": "NVML sampling starts after load, quantization and warm-up; idle not subtracted. Whole-run power-trace sidecars exist for all six arms (3 trials x NF4+FP16), so any window can be re-cut post hoc. Trial B's nvidia-smi power-state log was captured post hoc on the same card (the pre-run capture was skipped by mistake); clocks and power caps are card-level defaults either way, not session-tuned.",
       "companion_of": "data/rtx4090_bnb_2026-09-25.summary.csv",
       "regenerate": "python3 build/make_rtx4090_bnb_csv.py <unpacked_bundle_dir> data",
-      "bytes": 1227,
-      "sha256": "b543379a2080ad4bf9f711ea7216653bf286bc75cd43089dba71ec6ebb919988",
+      "bytes": 1223,
+      "sha256": "e672244142af91d0ff8f9c50009efd1c142e13688bb243d6695237b19331e5c9",
       "rows": 3
     },
     {
@@ -87,8 +129,8 @@
       "session_date": "2026-09-25",
       "measurement_window": "generation-only (container)",
       "license": "CC BY 4.0",
-      "bytes": 346,
-      "sha256": "807acfd5ae720ef3f9a56bfb89091970c23d0f839ba8f1ace1b9581431d69893",
+      "bytes": 342,
+      "sha256": "5f23d14d1bfaa98e4d1e524b635614d70fdc3e3f6f27447d1c77b1aea8fc1b2f",
       "rows": 3
     },
     {
@@ -103,8 +145,8 @@
       "measurement_window": "generation-only (all rows)",
       "license": "CC BY 4.0",
       "regenerate": "python3 build/make_uncertainty_report.py",
-      "bytes": 8419,
-      "sha256": "260a3044bdd8bebbd199349cb3669f6eecedd8acb593b190fdef34e0b7cc277c",
+      "bytes": 8373,
+      "sha256": "ae916691b0cbcc9b96ee668841b975f4c56cdc8037aafbc66a75d562defb4358",
       "rows": 45
     },
     {
@@ -121,8 +163,8 @@
       "window_note": "NVML sampling starts after load, quantization and warm-up. No power-trace sidecar exists for these runs, so unlike the 2026-09-24 window-comparison session this window cannot be re-cut post hoc.",
       "companion_of": "data/rtx4090_anchor_2026-09-30.summary.csv",
       "regenerate": "python3 build/make_rtx4090_anchor_csv.py <unpacked_bundle_dir> data",
-      "bytes": 6984,
-      "sha256": "3485465e94a5e4f953d3d39be72526eef88b3e9905b166cf0906f6f455bc7a98",
+      "bytes": 6971,
+      "sha256": "5f3630b6d9a4d7c1da942900618eed5a4425a111756a3fed01408e16a5447b49",
       "rows": 12
     },
     {
@@ -136,8 +178,8 @@
       "session_date": "2026-09-30",
       "measurement_window": "generation-only (container)",
       "license": "CC BY 4.0",
-      "bytes": 593,
-      "sha256": "30d1eff00274fafd84f717d077775c6355ce79b4e540be78d00382d1c5d4c04a",
+      "bytes": 588,
+      "sha256": "3a90ff10d61e38cbc209e88bd86578bda4f95e7ec0b7b3c9373df71335fcf3dc",
       "rows": 4
     },
     {
@@ -156,8 +198,8 @@
       "doi_url": "https://doi.org/10.5281/zenodo.22855133",
       "companion_of": "data/rtx5090_bnb_2026-09-20.summary.csv",
       "regenerate": "python3 build/make_rtx5090_csv.py <unpacked_reports_dir> data",
-      "bytes": 5564,
-      "sha256": "a15002dfe21c31de69e4580206aba3eb261a1a8f3c808c971ed4f1ab30a11ca0",
+      "bytes": 5541,
+      "sha256": "fc10d1d14ac36f7376eeb5c79cfd315096ae94fbed0cab8986621f7907a1fd35",
       "rows": 22
     },
     {
@@ -173,8 +215,8 @@
       "license": "CC BY 4.0",
       "doi": "10.5281/zenodo.22855133",
       "doi_url": "https://doi.org/10.5281/zenodo.22855133",
-      "bytes": 914,
-      "sha256": "96abdfca0f7efda2803a218775b4f7db127a474857a914cd5935116771ef0512",
+      "bytes": 903,
+      "sha256": "532ec747a1c14843b444f4f4f0a75ab3e6d84023fda738940324ba74b299988c",
       "rows": 10
     },
     {
@@ -191,8 +233,8 @@
       "window_note": "Energy measured over generation only, with model load and quantize_() excluded and idle power not subtracted. Its percentages are comparable inside this file and nowhere else - including against the bitsandbytes rows of the same date, whose window shape differs (10x256 tokens with per-iteration prefill).",
       "doi": "10.5281/zenodo.22855133",
       "doi_url": "https://doi.org/10.5281/zenodo.22855133",
-      "bytes": 3092,
-      "sha256": "f3e3d4ea8122282ea3571016b3635adaa5d1f614ba18294a473c71230c818e7a",
+      "bytes": 3076,
+      "sha256": "16d28363d3b7e8ba165b5b0cd968dbd63ddc296aa1934eea154df8f5ca482da7",
       "rows": 15
     },
     {
@@ -328,8 +370,8 @@
       "session_date": "2026-08-23",
       "measurement_window": "generation-only (container, per its own report)",
       "license": "CC BY 4.0",
-      "bytes": 3751,
-      "sha256": "22b80ab62e87c54a0f0b92677d92968e6ea0b02d711565bb8c3f67015b653d07",
+      "bytes": 3663,
+      "sha256": "0d951f76798ba36dae61703d36e46ec2f0b659a79cf8d68ed3b32d134ca04ab2",
       "rows": 1
     },
     {
@@ -391,7 +433,7 @@
       "doi": "10.5281/zenodo.22295184",
       "doi_url": "https://doi.org/10.5281/zenodo.22295184",
       "files": 45,
-      "bytes": 710331
+      "bytes": 646133
     }
   ],
   "related": [
@@ -400,7 +442,31 @@
       "title": "The curve-fitting dataset (2026-07 sessions)",
       "description": "29 anchors, five cards: the FP16 absolute energies and quantization deltas the site's fitted crossover curves are built from. Not pooled with the later supplementary sessions - those are cited by their own DOIs.",
       "url": "https://quantenergy.tech/build/measured.csv",
-      "doi": "10.5281/zenodo.19647290"
+      "doi": "10.5281/zenodo.19647290",
+      "columns": [
+        "gpu",
+        "arch",
+        "vram_gb",
+        "model",
+        "params_b",
+        "precision",
+        "energy_fp16_j1k",
+        "energy_quant_j1k",
+        "n_runs",
+        "n_trials",
+        "energy_quant_std_j1k",
+        "note",
+        "measured_at",
+        "session_id",
+        "nvidia_driver",
+        "python",
+        "torch",
+        "torch_cuda",
+        "transformers",
+        "bitsandbytes",
+        "software_source",
+        "provenance_url"
+      ]
     },
     {
       "path": "curves.json",

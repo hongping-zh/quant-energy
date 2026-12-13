@@ -42,6 +42,34 @@ NON_DATA_FILES = {"README.md", "index.json"}
 # here exactly once, or the build fails. `path` is repo-relative.
 # ---------------------------------------------------------------------------
 FILES = [
+    # --- curve-fitting input --------------------------------------------------
+    {
+        "path": "data/measured.csv",
+        "title": "Curve-fitting dataset, with basis column",
+        "kind": "dataset",
+        "description": (
+            "build/measured.csv as published under data/, plus the basis column "
+            "(28 measured, 1 estimated: the 2026-08-06 INT8 row whose FP16 "
+            "baseline was back-derived). 29 rows, five cards, NF4 and INT8 from "
+            "0.5B to 14B; the anchoring rows are the 2026-07-24 RTX 4090 session. "
+            "These are the energies the fitted crossover curves are built from - "
+            "later sessions are not pooled in. Ten software/provenance columns "
+            "were appended on 2026-12-13; rows whose original report or dataset "
+            "note did not retain a version carry unknown, never a guess."
+        ),
+        "gpu": None,
+        "gpu_arch": None,
+        "session_date": "2026-07-24",
+        "measurement_window": "generation-only (all rows)",
+        "doi": "10.5281/zenodo.19647290",
+        "columns": [
+            "gpu", "arch", "vram_gb", "model", "params_b", "precision",
+            "energy_fp16_j1k", "energy_quant_j1k", "n_runs", "n_trials",
+            "energy_quant_std_j1k", "note", "basis", "measured_at", "session_id",
+            "nvidia_driver", "python", "torch", "torch_cuda", "transformers",
+            "bitsandbytes", "software_source", "provenance_url",
+        ],
+    },
     # --- derived roll-up -----------------------------------------------------
     {
         "path": "data/coverage_matrix.csv",
@@ -560,6 +588,13 @@ RELATED = [
         ),
         "url": SITE + "/build/measured.csv",
         "doi": "10.5281/zenodo.19647290",
+        "columns": [
+            "gpu", "arch", "vram_gb", "model", "params_b", "precision",
+            "energy_fp16_j1k", "energy_quant_j1k", "n_runs", "n_trials",
+            "energy_quant_std_j1k", "note", "measured_at", "session_id",
+            "nvidia_driver", "python", "torch", "torch_cuda", "transformers",
+            "bitsandbytes", "software_source", "provenance_url",
+        ],
     },
     {
         "path": "curves.json",
@@ -678,6 +713,8 @@ def index_entry(meta):
     }
     if meta.get("window_note"):
         entry["window_note"] = meta["window_note"]
+    if meta.get("columns"):
+        entry["columns"] = meta["columns"]
     if meta.get("doi"):
         entry["doi"] = meta["doi"]
         entry["doi_url"] = "https://doi.org/" + meta["doi"]
