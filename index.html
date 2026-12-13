@@ -1396,7 +1396,7 @@ document.getElementById("copyBrief").addEventListener("click",e=>{ const g=gpuSe
 `EcoCompute decision brief — ${DATA[g].label}, ${m.name} (${m.size}B)
 ${verdict}
 
-Basis: direct NVML GPU power measurement (10 Hz, 256 tokens/run, 10 iterations) — not TDP estimates.
+Basis: direct NVML GPU power measurement (batch 1, 10 Hz, 256 tokens/run, 10 iterations) — not TDP estimates.
 Source: Hongping Zhang, "Weight-Only Quantization Does Not Always Save Energy: An Empirical Study of LLM Inference Across NVIDIA GPU Platforms" (preprint, SSRN 6854700).
 Preprint: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6854700
 Main dataset (v1.2.0, 360+ configurations): https://doi.org/10.5281/zenodo.24709376${g==="RTX 4090"?"\nRTX 4090 (Ada) deep dive (direct NVML, raw reports): https://doi.org/10.5281/zenodo.22037483":""}
@@ -1492,7 +1492,7 @@ function renderEstimate(){
   document.getElementById("estHint").innerHTML = r.recommendation==="quantize"
     ? "This model is <b>above</b> the crossover this architecture–stack fit shows — NF4/INT8 already pays off on it."
     : r.recommendation==="do_not_quantize"
-      ? "This model is <b>below</b> the crossover — quantization likely <b>costs</b> energy here; keep FP16."
+      ? "This model is <b>below</b> the crossover — quantization likely <b>costs</b> energy at this size on this card class; keep FP16."
       : "You're <b>near the crossover</b> — the sign is uncertain. Measure on your own stack before deciding.";
 
   // Generate schema-compliant JSON report
@@ -1998,7 +1998,7 @@ function showRunResult(pt){
   if(pt.source){ document.getElementById("rrSrcLabel").style.display=""; document.getElementById("rrSrc").textContent=pt.source; }
   const v=document.getElementById("rrVerdict");
   if(pt.dE<-1){ v.className="verdict down"; v.style.marginTop="12px"; v.innerHTML="<span class=\"big\">↓</span> Quantization <b>saves</b> ~"+Math.abs(pt.dE).toFixed(0)+"% energy on this config — worth it."; }
-  else if(pt.dE>1){ v.className="verdict up"; v.style.marginTop="12px"; v.innerHTML="<span class=\"big\">↑</span> Quantization <b>costs</b> ~"+pt.dE.toFixed(0)+"% more energy here — keep FP16."; }
+  else if(pt.dE>1){ v.className="verdict up"; v.style.marginTop="12px"; v.innerHTML="<span class=\"big\">↑</span> Quantization <b>costs</b> ~"+pt.dE.toFixed(0)+"% more energy here — keep FP16 for this configuration."; }
   else { v.className="verdict"; v.style.cssText="margin-top:12px;background:rgba(56,189,248,.1);color:#7dd3fc;border:1px solid rgba(56,189,248,.3)"; v.innerHTML="<span class=\"big\">≈</span> Right at the <b>crossover</b> — essentially energy-neutral."; }
   drawRunCross();
 }
