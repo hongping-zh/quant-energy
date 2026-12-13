@@ -144,13 +144,15 @@ def estimate(N, arch, precision, data=None, batch=1, ctx=CTX_BASE):
     if modelled and factor < 0.5 and confidence == "medium":
         confidence = "low"
 
-    # recommendation from the band's relation to zero
+    # recommendation from the band's relation to zero. The recommendation is a
+    # property of this card class and the stack its anchors were measured on —
+    # never a verdict for an arbitrary card, so the wording carries the scope.
     if hi < 0:
         recommendation = "quantize"
-        verdict = f"{precision} ~ {delta:.0f}% energy — saves; worth quantizing."
+        verdict = f"{precision} ~ {delta:.0f}% energy — saves on this card class; worth quantizing."
     elif lo > 0:
         recommendation = "do_not_quantize"
-        verdict = f"{precision} ~ +{delta:.0f}% energy — costs more; keep FP16."
+        verdict = f"{precision} ~ +{delta:.0f}% energy — costs more at this size on this card class; keep FP16."
     else:
         recommendation = "depends"
         verdict = (f"{precision} ~ {delta:+.0f}% energy, but the range crosses zero — "
@@ -173,7 +175,36 @@ def estimate(N, arch, precision, data=None, batch=1, ctx=CTX_BASE):
         rng = f"{c['n_min']:g}-{c['n_max']:g}B"
         notes.append(f"Extrapolated beyond the measured range ({rng}); wider uncertainty.")
     if c.get("crossover_b") is None and basis != "measured":
-        notes.append("Crossover not pinned down within the measured range for this architecture.")
+        status = c.get("crossover_status")
+        if status == "underdetermined":
+            notes.append(f"Crossover unresolved: {c.get('n_distinct', 'only a few')} distinct model "
+                         f"sizes for 3 fitted parameters leave no degrees of freedom — the fit is "
+                         f"exact and its zero crossing is not statistically established, so no point "
+                         f"estimate is given.")
+        elif status == "not_crossed":
+            notes.append("This curve does not cross zero at any measured or extrapolated size: "
+                         "quantization costs energy at every model size on this architecture and precision.")
+        else:
+            notes.append("Crossover not pinned down within the measured range for this architecture.")
+    pc = (data.get("per_card") or {}).get(src_arch)
+    if pc and basis != "measured":
+        parts = []
+        for gpu in sorted(pc):
+            pe = pc[gpu].get(precision)
+            if not pe:
+                continue
+            if pe.get("crossover_b") is not None:
+                parts.append(f"{gpu} ≈{pe['crossover_b']:g}B")
+            elif pe.get("crossover_status") == "underdetermined":
+                parts.append(f"{gpu} unresolved")
+            elif pe.get("crossover_status") == "beyond_max":
+                parts.append(f"{gpu} crossing beyond {pe['n_max']:g}B")
+            else:
+                parts.append(f"{gpu} no crossing ≤{pe['n_max']:g}B")
+        if len(parts) > 1:
+            notes.append("Per-card fits split this class: " + ", ".join(parts) +
+                         " — the curve shown is the pooled class average, not a prediction "
+                         "for a specific card.")
     if modelled:
         notes.append(f"Batch/context effect is modelled (batch={batch}, context={ctx}) — "
                      f"not yet measured; treated as savings shrinking toward zero.")

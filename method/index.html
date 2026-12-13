@@ -238,7 +238,9 @@
       error refits the curve with each anchor withheld and measures how far it moves at that anchor — the honest
       answer to “how wrong is this curve about a point it has not seen”. Current values:
       Ada&nbsp;NF4 <b>16.1</b>, Ada&nbsp;INT8 <b>47.5</b>, Blackwell&nbsp;NF4 <b>4.8</b>, Turing&nbsp;NF4 <b>5.3</b> points
-      (Ampere has 3 anchors per precision, below the 4 needed for leave-one-out, so its residual spread is used).</li>
+      (Ampere has 3 anchors per precision — below the 4 needed for leave-one-out, and equal to the number of
+      fitted parameters, so its fit is exact, zero-residual and its <b>crossover is underdetermined</b>: residual
+      spread is used and no crossing is published for it).</li>
       <li><b>Extrapolation term</b>, growing with log-distance outside the measured size range.</li>
       <li><b>Borrowed-curve and batch/context terms</b> when the answer leans on another architecture or on the
       modelled batch effect.</li>
@@ -293,7 +295,7 @@ mlcube run --mlcube=. --task=energy_estimate --platform=docker</pre>
       <tr>
         <td><b>29</b></td>
         <td>Crossover-curve anchors: distinct (GPU × model × precision) points the fitted curves are calibrated on</td>
-        <td><code>build/measured.csv</code> — 29 rows: RTX 4090 ×11 · A800 ×6 · RTX 4090D ×4 · RTX 5090 ×4 · T4 ×4</td>
+        <td><code>build/measured.csv</code> — 29 rows: RTX 4090 ×11 · A800 ×6 · RTX 4090D ×4 · RTX 5090 ×4 · T4 ×4; each row carries its session and stack (<code>bnb</code> / <code>torch</code> / <code>cuda</code>)</td>
       </tr>
       <tr>
         <td><b>42</b></td>
@@ -320,7 +322,7 @@ mlcube run --mlcube=. --task=energy_estimate --platform=docker</pre>
     <ul>
       <li>NVML reports <b>GPU-package power</b>, not whole-system draw: CPU, DRAM, PSU losses and cooling are excluded.</li>
       <li>Single-stream generation only; batched serving with continuous batching has a different energy profile.</li>
-      <li>Curves are fitted per <b>architecture class</b>, not per card: the Ada class pools RTX 4090D and RTX 4090 measurements, which differ by roughly 20 percentage points at the same model size, so Ada bands are the widest of the four classes.</li>
+      <li>Curves are fitted per <b>architecture class</b>, not per card: the Ada class pools RTX 4090D and RTX 4090 measurements, which differ by roughly 20 percentage points at the same model size, so Ada bands are the widest of the four classes. Per-card fits are published alongside the pooled curve (<code>curves.json per_card</code>): the <b>RTX 4090 crosses at ≈2.7B</b>, the <b>RTX 4090D does not cross within its measured 0.5–3B range</b>, and the pooled ≈3.7B is a class average, not a card prediction. On <b>Ampere the crossing is unresolved</b>: its three 7–14B anchors equal the three fitted parameters, so no point estimate is published.</li>
       <li>The RTX 4090 (Ada) July&nbsp;2026 column is n&nbsp;=&nbsp;1 per configuration — a supplementary deep dive, not a replacement for the main dataset. Two single trials of the same configuration have landed <b>8.2 points apart</b> (see above), which is the resolution to read these points at.</li>
       <li>Results are <b>backend-specific</b>: NF4 and INT8 here mean bitsandbytes NF4 and LLM.int8() at the versions recorded in each report. GPTQ, AWQ, TensorRT-LLM, llama.cpp and newer bitsandbytes releases implement different kernels and can behave differently. "INT8 cost energy at every size we tested" is a claim about this backend on these cards — not about INT8 as a format.</li>
       <li><b>Thermal state is a measured confounder, not a hypothetical one.</b> Holding card, stack, model and workload fixed, a steady-state card (53–54&nbsp;°C plateau) cost <b>+4.1% more energy per token</b> than the same configuration launched cold (37–39&nbsp;°C), with per-arm CVs of 1.2–1.6% and a monotonic gradient across an intermediate 47&nbsp;°C arm (<a href="https://doi.org/10.5281/zenodo.24046432" target="_blank" rel="noopener">10.5281/zenodo.24046432</a>). That experiment ran on a different physical card than the main dataset's 4090D and with bitsandbytes 0.50.2 rather than the pinned 0.43.3, so its absolute values do not join the published curves — the finding is the <em>size of the thermal gap</em>, which is the same order as several effects charted on this site. Energy claims that do not disclose a thermal block are not comparable at the few-percent level.</li>

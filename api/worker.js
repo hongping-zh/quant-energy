@@ -104,9 +104,17 @@ function architectures() {
     out[arch] = {
       label: CURVES.arch_label[arch] || arch,
       precisions: Object.fromEntries(
-        Object.entries(byPrec).map(([p, c]) => [p, { measured_range_b: [c.n_min, c.n_max], crossover_b: c.crossover_b }])
+        Object.entries(byPrec).map(([p, c]) => [p, { measured_range_b: [c.n_min, c.n_max], crossover_b: c.crossover_b, crossover_status: c.crossover_status }])
       ),
     };
+    const pc = CURVES.per_card && CURVES.per_card[arch];
+    if (pc) {
+      out[arch].per_card = Object.fromEntries(
+        Object.entries(pc).map(([gpu, byPrecG]) => [gpu, Object.fromEntries(
+          Object.entries(byPrecG).map(([p, c]) => [p, { measured_range_b: [c.n_min, c.n_max], crossover_b: c.crossover_b, crossover_status: c.crossover_status }])
+        )])
+      );
+    }
   }
   for (const [arch, src] of Object.entries(CURVES.borrow || {})) {
     if (!out[arch]) out[arch] = { label: CURVES.arch_label[arch] || arch, borrows_from: src, precisions: {} };
@@ -206,7 +214,7 @@ const OPENAPI = {
  * as a tool. Four tools; every answer carries its own evidence boundaries, so
  * an AI assistant relaying the numbers cannot strip the caveats from them. */
 
-const MCP_VERSION = "1.1.0";
+const MCP_VERSION = "1.2.0";
 const SCOPE_NOTE =
   "Scope: GPU package power measured via NVML — not wall/host power (multiply by ~1.2–1.6 for the whole node). " +
   "RTX 4090 anchors are mostly single-run (n=1). Data: doi.org/10.5281/zenodo.19647290 (main, cross-arch) · " +
@@ -215,7 +223,9 @@ const SCOPE_NOTE =
   "Your card not covered? Measure it and submit: github.com/hongping-zh/ecocompute-mlcube (CC BY 4.0).";
 const CROSSOVER_NOTE =
   "A crossover belongs to a card + software-stack combination, not to an architecture: a September 2026 re-run on a newer " +
-  "stack moved the RTX 5090 NF4 crossing from ≈4.8B (fitted, v1.1.0 stack) to ≈1.8B (raw break-even of the re-measured 0.50.2 sessions; no fitted curve is published for that stack yet). Treat these as today's reading, not a constant.";
+  "stack moved the RTX 5090 NF4 crossing from ≈4.8B (fitted, v1.1.0 stack) to ≈1.8B (raw break-even of the re-measured 0.50.2 sessions; no fitted curve is published for that stack yet). " +
+  "The Ada NF4 class pools two cards whose separate fits disagree (RTX 4090 ≈2.7B; RTX 4090D does not cross within its 3B range), so the pooled ≈3.7B is a class average, not a card prediction. " +
+  "Treat these as today's reading, not a constant.";
 
 const mcpText = (text) => ({ type: "text", text });
 
@@ -250,15 +260,29 @@ function toolCrossover(args) {
       continue;
     }
     for (const [p, c] of Object.entries(byPrec)) {
-      const x = c.crossover_b == null
-        ? "none — quantization costs energy at every measured size"
-        : `≈${c.crossover_b}B (below it costs energy, above it saves)`;
-      lines.push(`${label} · ${p}: crossover ${x} · measured range ${c.n_min}–${c.n_max}B`);
+      let x;
+      if (c.crossover_b != null) x = `≈${c.crossover_b}B (below it costs energy, above it saves)`;
+      else if (c.crossover_status === "underdetermined") x = "unresolved — the fit has as many parameters as anchors, so no point estimate is given";
+      else if (c.crossover_status === "not_crossed") x = "none — quantization costs energy at every measured and extrapolated size";
+      else x = "not pinned down beyond the measured range";
+      let line = `${label} · ${p}: crossover ${x} · measured range ${c.n_min}–${c.n_max}B`;
+      const pc = CURVES.per_card && CURVES.per_card[arch];
+      const cards = [];
+      for (const [gpu, byPrecG] of Object.entries(pc || {})) {
+        const e = byPrecG[p];
+        if (!e) continue;
+        if (e.crossover_b != null) cards.push(`${gpu} ≈${e.crossover_b}B`);
+        else if (e.crossover_status === "underdetermined") cards.push(`${gpu} unresolved`);
+        else if (e.crossover_status === "beyond_max") cards.push(`${gpu} crossing beyond ${e.n_max}B`);
+        else cards.push(`${gpu} no crossing ≤${e.n_max}B`);
+      }
+      if (cards.length > 1) line += ` · per card: ${cards.join(", ")}`;
+      lines.push(line);
     }
   }
   const text = "Weight-only quantization crossover by architecture (ΔE vs FP16):\n  " + lines.join("\n  ") + "\n\n" +
     CROSSOVER_NOTE + "\n\n" + SCOPE_NOTE;
-  return { content: [mcpText(text)], structuredContent: { crossovers: lines, note: CROSSOVER_NOTE } };
+  return { content: [mcpText(text)], structuredContent: { crossovers: lines, per_card: CURVES.per_card || {}, note: CROSSOVER_NOTE } };
 }
 
 function toolCoverage() {

@@ -24,9 +24,17 @@ function architectures() {
     out[arch] = {
       label: CURVES.arch_label[arch] || arch,
       precisions: Object.fromEntries(
-        Object.entries(byPrec).map(([p, c]) => [p, { measured_range_b: [c.n_min, c.n_max], crossover_b: c.crossover_b }])
+        Object.entries(byPrec).map(([p, c]) => [p, { measured_range_b: [c.n_min, c.n_max], crossover_b: c.crossover_b, crossover_status: c.crossover_status }])
       ),
     };
+    const pc = CURVES.per_card && CURVES.per_card[arch];
+    if (pc) {
+      out[arch].per_card = Object.fromEntries(
+        Object.entries(pc).map(([gpu, byPrecG]) => [gpu, Object.fromEntries(
+          Object.entries(byPrecG).map(([p, c]) => [p, { measured_range_b: [c.n_min, c.n_max], crossover_b: c.crossover_b, crossover_status: c.crossover_status }])
+        )])
+      );
+    }
   }
   for (const [arch, src] of Object.entries(CURVES.borrow || {})) {
     if (!out[arch]) out[arch] = { label: CURVES.arch_label[arch] || arch, borrows_from: src, precisions: {} };

@@ -26,24 +26,40 @@
     "borrow": {"hopper": "ampere"},
     "curves": {
       "ada": {
-        "INT8": { "A": 291.8945, "S": 274.5289, "Nstar": 1.4423, "resid_std": 26.5949, "n_min": 0.5, "n_max": 7.0, "crossover_b": null, "loo_mae": 47.455,
+        "INT8": { "A": 291.8945, "S": 274.5289, "Nstar": 1.4423, "resid_std": 26.5949, "n_min": 0.5, "n_max": 7.0, "n_distinct": 5, "crossover_b": null, "crossover_status": "not_crossed", "loo_mae": 47.455,
           "anchors": [{"N": 0.5, "dE": 241.89, "model": "Qwen2-0.5B", "gpu": "RTX 4090", "n": 1}, {"N": 1.1, "dE": 146.11, "model": "TinyLlama-1.1B", "gpu": "RTX 4090", "n": 1}, {"N": 1.1, "dE": 137.9, "model": "TinyLlama-1.1B", "gpu": "RTX 4090", "n": 1}, {"N": 1.5, "dE": 180.73, "model": "Qwen2-1.5B", "gpu": "RTX 4090", "n": 1}, {"N": 3.0, "dE": 134.82, "model": "Qwen2.5-3B", "gpu": "RTX 4090", "n": 1}, {"N": 7.0, "dE": 49.54, "model": "Qwen2-7B", "gpu": "RTX 4090", "n": 1}] },
-        "NF4": { "A": 54.2295, "S": 131.0936, "Nstar": 5.2846, "resid_std": 11.4822, "n_min": 0.5, "n_max": 7.0, "crossover_b": 3.728, "loo_mae": 16.123,
+        "NF4": { "A": 54.2295, "S": 131.0936, "Nstar": 5.2846, "resid_std": 11.4822, "n_min": 0.5, "n_max": 7.0, "n_distinct": 5, "crossover_b": 3.728, "crossover_status": "bracketed", "loo_mae": 16.123,
           "anchors": [{"N": 0.5, "dE": 35.63, "model": "Qwen2-0.5B", "gpu": "RTX 4090", "n": 1}, {"N": 0.5, "dE": 56.09, "model": "Qwen2-0.5B", "gpu": "RTX 4090D", "n": 1}, {"N": 1.1, "dE": 16.31, "model": "TinyLlama-1.1B", "gpu": "RTX 4090", "n": 1}, {"N": 1.1, "dE": 33.35, "model": "TinyLlama-1.1B", "gpu": "RTX 4090D", "n": 2}, {"N": 1.5, "dE": 15.11, "model": "Qwen2-1.5B", "gpu": "RTX 4090", "n": 1}, {"N": 1.5, "dE": 38.6, "model": "Qwen2-1.5B", "gpu": "RTX 4090D", "n": 2}, {"N": 3.0, "dE": 0.76, "model": "Qwen2.5-3B", "gpu": "RTX 4090", "n": 1}, {"N": 3.0, "dE": 25.22, "model": "Qwen2.5-3B", "gpu": "RTX 4090D", "n": 2}, {"N": 7.0, "dE": -28.46, "model": "Qwen2-7B", "gpu": "RTX 4090", "n": 1}] }
       },
       "ampere": {
-        "INT8": { "A": 180.8252, "S": 127.9389, "Nstar": 10.082, "resid_std": 2.4297, "n_min": 7.0, "n_max": 14.0, "crossover_b": null, "loo_mae": null,
+        "INT8": { "A": 180.8252, "S": 127.9389, "Nstar": 10.082, "resid_std": 2.4297, "n_min": 7.0, "n_max": 14.0, "n_distinct": 3, "crossover_b": null, "crossover_status": "underdetermined", "loo_mae": null,
           "anchors": [{"N": 7.0, "dE": 130.83, "model": "Mistral-7B", "gpu": "A800", "n": 2}, {"N": 9.0, "dE": 117.18, "model": "Yi-1.5-9B", "gpu": "A800", "n": 2}, {"N": 14.0, "dE": 107.41, "model": "Qwen2.5-14B", "gpu": "A800", "n": 2}] },
-        "NF4": { "A": -1.0293, "S": 0.0, "Nstar": 89.9821, "resid_std": 2.7146, "n_min": 7.0, "n_max": 14.0, "crossover_b": null, "loo_mae": null,
+        "NF4": { "A": -1.0293, "S": 0.0, "Nstar": 200.0, "resid_std": 2.7146, "n_min": 7.0, "n_max": 14.0, "n_distinct": 3, "crossover_b": null, "crossover_status": "underdetermined", "loo_mae": null,
           "anchors": [{"N": 7.0, "dE": -4.09, "model": "Mistral-7B", "gpu": "A800", "n": 2}, {"N": 9.0, "dE": -1.51, "model": "Yi-1.5-9B", "gpu": "A800", "n": 2}, {"N": 14.0, "dE": 2.51, "model": "Qwen2.5-14B", "gpu": "A800", "n": 2}] }
       },
       "blackwell": {
-        "NF4": { "A": 45.8272, "S": 104.4224, "Nstar": 6.0749, "resid_std": 2.8022, "n_min": 1.1, "n_max": 7.0, "crossover_b": 4.751, "loo_mae": 4.846,
+        "NF4": { "A": 45.8272, "S": 104.4224, "Nstar": 6.0749, "resid_std": 2.8022, "n_min": 1.1, "n_max": 7.0, "n_distinct": 4, "crossover_b": 4.751, "crossover_status": "bracketed", "loo_mae": 4.846,
           "anchors": [{"N": 1.1, "dE": 26.49, "model": "TinyLlama-1.1B", "gpu": "RTX 5090", "n": 2}, {"N": 1.5, "dE": 29.42, "model": "Qwen2-1.5B", "gpu": "RTX 5090", "n": 2}, {"N": 3.0, "dE": 11.74, "model": "Qwen2.5-3B", "gpu": "RTX 5090", "n": 2}, {"N": 7.0, "dE": -11.45, "model": "Qwen2-7B", "gpu": "RTX 5090", "n": 2}] }
       },
       "turing": {
-        "NF4": { "A": 7.925, "S": 79.5646, "Nstar": 19.2186, "resid_std": 1.316, "n_min": 1.1, "n_max": 7.0, "crossover_b": 2.126, "loo_mae": 5.262,
+        "NF4": { "A": 7.925, "S": 79.5646, "Nstar": 19.2186, "resid_std": 1.316, "n_min": 1.1, "n_max": 7.0, "n_distinct": 4, "crossover_b": 2.126, "crossover_status": "bracketed", "loo_mae": 5.262,
           "anchors": [{"N": 1.1, "dE": 4.56, "model": "TinyLlama-1.1B", "gpu": "T4", "n": 2}, {"N": 1.5, "dE": 0.22, "model": "Qwen2-1.5B", "gpu": "T4", "n": 2}, {"N": 3.0, "dE": -1.38, "model": "Qwen2.5-3B", "gpu": "T4", "n": 2}, {"N": 7.0, "dE": -13.75, "model": "Qwen2-7B", "gpu": "T4", "n": 2}] }
+      }
+    },
+    // Per-card fits for classes that pool more than one physical card —
+    // a pooled class curve is an average, not a card prediction.
+    "per_card": {
+      "ada": {
+        "RTX 4090": {
+          "INT8": { "A": 291.8945, "S": 274.5289, "Nstar": 1.4423, "resid_std": 26.5949, "n_min": 0.5, "n_max": 7.0, "n_distinct": 5, "crossover_b": null, "crossover_status": "not_crossed", "loo_mae": 47.455,
+            "anchors": [{"N": 0.5, "dE": 241.89, "model": "Qwen2-0.5B", "gpu": "RTX 4090", "n": 1}, {"N": 1.1, "dE": 146.11, "model": "TinyLlama-1.1B", "gpu": "RTX 4090", "n": 1}, {"N": 1.1, "dE": 137.9, "model": "TinyLlama-1.1B", "gpu": "RTX 4090", "n": 1}, {"N": 1.5, "dE": 180.73, "model": "Qwen2-1.5B", "gpu": "RTX 4090", "n": 1}, {"N": 3.0, "dE": 134.82, "model": "Qwen2.5-3B", "gpu": "RTX 4090", "n": 1}, {"N": 7.0, "dE": 49.54, "model": "Qwen2-7B", "gpu": "RTX 4090", "n": 1}] },
+          "NF4": { "A": 46.3179, "S": 110.635, "Nstar": 3.7043, "resid_std": 3.1585, "n_min": 0.5, "n_max": 7.0, "n_distinct": 5, "crossover_b": 2.668, "crossover_status": "bracketed", "loo_mae": 8.878,
+            "anchors": [{"N": 0.5, "dE": 35.63, "model": "Qwen2-0.5B", "gpu": "RTX 4090", "n": 1}, {"N": 1.1, "dE": 16.31, "model": "TinyLlama-1.1B", "gpu": "RTX 4090", "n": 1}, {"N": 1.5, "dE": 15.11, "model": "Qwen2-1.5B", "gpu": "RTX 4090", "n": 1}, {"N": 3.0, "dE": 0.76, "model": "Qwen2.5-3B", "gpu": "RTX 4090", "n": 1}, {"N": 7.0, "dE": -28.46, "model": "Qwen2-7B", "gpu": "RTX 4090", "n": 1}] }
+        },
+        "RTX 4090D": {
+          "NF4": { "A": 106.0936, "S": 90.55, "Nstar": 0.381, "resid_std": 3.6947, "n_min": 0.5, "n_max": 3.0, "n_distinct": 4, "crossover_b": null, "crossover_status": "not_crossed", "loo_mae": 8.724,
+            "anchors": [{"N": 0.5, "dE": 56.09, "model": "Qwen2-0.5B", "gpu": "RTX 4090D", "n": 1}, {"N": 1.1, "dE": 33.35, "model": "TinyLlama-1.1B", "gpu": "RTX 4090D", "n": 2}, {"N": 1.5, "dE": 38.6, "model": "Qwen2-1.5B", "gpu": "RTX 4090D", "n": 2}, {"N": 3.0, "dE": 25.22, "model": "Qwen2.5-3B", "gpu": "RTX 4090D", "n": 2}] }
+        }
       }
     },
     // Measured FP16 absolute decode energy (J / 1k tokens), per arch — anchors the
@@ -194,8 +210,10 @@
     if (modelled && factor < 0.5 && confidence === "medium") confidence = "low";
 
     var rec, verdict;
-    if (hi < 0) { rec = "quantize"; verdict = precision + " ≈ " + delta.toFixed(0) + "% energy — saves; worth quantizing."; }
-    else if (lo > 0) { rec = "do_not_quantize"; verdict = precision + " ≈ +" + delta.toFixed(0) + "% energy — costs more; keep FP16."; }
+    // Scope, always: this card class on the stack its anchors were measured on —
+    // never a verdict for an arbitrary card.
+    if (hi < 0) { rec = "quantize"; verdict = precision + " ≈ " + delta.toFixed(0) + "% energy — saves on this card class; worth quantizing."; }
+    else if (lo > 0) { rec = "do_not_quantize"; verdict = precision + " ≈ +" + delta.toFixed(0) + "% energy — costs more at this size on this card class; keep FP16."; }
     else { rec = "depends"; verdict = precision + " ≈ " + (delta >= 0 ? "+" : "") + delta.toFixed(0) + "% energy, but the range crosses zero — near the crossover; verify on your stack."; }
 
     var notes = [];
@@ -210,7 +228,28 @@
     if (borrowedFrom) notes.push("No measurements for this architecture; curve shape borrowed from " + (CURVES.arch_label[borrowedFrom] || borrowedFrom) + " — treat as a rough estimate.");
     if (basis === "estimated" && !borrowedFrom) notes.push("Extrapolated beyond the measured range (" + fmtNum(c.n_min) + "–" + fmtNum(c.n_max) + "B); uncertainty is wider.");
     if (modelled) notes.push("Batch/context effect is modelled (batch=" + (opts.batch || 1) + ", context=" + (opts.ctx || CTX_BASE) + ") — not yet measured; treated as savings shrinking toward zero.");
-    if (c.crossover_b == null && basis !== "measured") notes.push("Crossover is not pinned down within the measured range for this architecture.");
+    if (c.crossover_b == null && basis !== "measured") {
+      if (c.crossover_status === "underdetermined")
+        notes.push("Crossover unresolved: " + c.n_distinct + " distinct model sizes for 3 fitted parameters leave no degrees of freedom — the fit is exact and its zero crossing is not statistically established, so no point estimate is given.");
+      else if (c.crossover_status === "not_crossed")
+        notes.push("This curve does not cross zero at any measured or extrapolated size: quantization costs energy at every model size on this architecture and precision.");
+      else
+        notes.push("Crossover is not pinned down within the measured range for this architecture.");
+    }
+    var pc = CURVES.per_card && CURVES.per_card[srcArch];
+    if (pc && basis !== "measured") {
+      var pcParts = [];
+      Object.keys(pc).sort().forEach(function (gpu) {
+        var pe = pc[gpu][precision];
+        if (!pe) return;
+        if (pe.crossover_b != null) pcParts.push(gpu + " ≈" + pe.crossover_b + "B");
+        else if (pe.crossover_status === "underdetermined") pcParts.push(gpu + " unresolved");
+        else if (pe.crossover_status === "beyond_max") pcParts.push(gpu + " crossing beyond " + fmtNum(pe.n_max) + "B");
+        else pcParts.push(gpu + " no crossing ≤" + fmtNum(pe.n_max) + "B");
+      });
+      if (pcParts.length > 1)
+        notes.push("Per-card fits split this class: " + pcParts.join(", ") + " — the curve shown is the pooled class average, not a prediction for a specific card.");
+    }
 
     return {
       delta_pct: +delta.toFixed(1), ci: [+lo.toFixed(1), +hi.toFixed(1)], basis: basis, confidence: confidence,

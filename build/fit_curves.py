@@ -139,6 +139,49 @@ def loo(pts):
     return float(np.mean(errs))
 
 
+def crossover_status(pts, A, S, Nstar):
+    """Classify what the fit's zero crossing is worth, before any rounding.
+
+    The 3-parameter model needs strictly more than 3 points to have a single
+    degree of freedom: with <= 3 points the fit is exact (zero residual) and the
+    crossing carries no uncertainty estimate. That is 'underdetermined', not a
+    finding — no point estimate is emitted for it. A crossing beyond the largest
+    anchor is an extrapolation ('beyond_max'); S <= A means the curve never
+    crosses zero ('not_crossed')."""
+    n_params = 3 if len(pts) >= 3 else 2
+    if len(pts) <= n_params:
+        return "underdetermined", None
+    if not (S > A > 0):
+        return "not_crossed", None
+    xover = Nstar * A / (S - A)
+    if xover > float(max(p["N"] for p in pts)):
+        return "beyond_max", None
+    return "bracketed", xover
+
+
+def fit_entry(pts):
+    """Fit one group and return its curves.json entry (anchors included)."""
+    popt, rstd, N, y = fit_group(pts)
+    A, S, Nstar = popt
+    status, xover = crossover_status(pts, A, S, Nstar)
+    # n = independent repeated trials behind the point; n=1 points are drawn
+    # hollow on the site so they are not read as v1.1.0-grade replicated data.
+    anchors = [{"N": p["N"], "dE": round(p["dE"], 2), "model": p["model"],
+                "gpu": p["gpu"], "n": p["n"]}
+               for p in sorted(pts, key=lambda p: (p["N"], p["gpu"]))]
+    loo_mae = loo(pts)
+    return {
+        "A": round(A, 4), "S": round(S, 4), "Nstar": round(Nstar, 4),
+        "resid_std": round(rstd, 4),
+        "n_min": round(float(min(N)), 3), "n_max": round(float(max(N)), 3),
+        "n_distinct": len(set(N)),
+        "crossover_b": (round(xover, 3) if xover and xover > 0 else None),
+        "crossover_status": status,
+        "anchors": anchors,
+        "loo_mae": (round(loo_mae, 3) if loo_mae is not None else None),
+    }
+
+
 def main():
     rows = load()
     groups = {}
@@ -148,32 +191,39 @@ def main():
     curves = {}
     print("=== per-(arch, precision) fits ===")
     for (arch, prec), pts in sorted(groups.items()):
-        popt, rstd, N, y = fit_group(pts)
-        A, S, Nstar = popt
-        # crossover where dE%=0  ->  A = S*g(N/Nstar)  ->  N = Nstar * A/(S-A)
-        xover = (Nstar * A / (S - A)) if (S > A > 0) else None
-        # Only report a crossover the data actually brackets: one sitting beyond the
-        # largest measured model is an extrapolation, not a finding.
-        if xover is not None and xover > float(max(N)):
-            xover = None
-        # n = independent repeated trials behind the point; n=1 points are drawn
-        # hollow on the site so they are not read as v1.1.0-grade replicated data.
-        anchors = [{"N": p["N"], "dE": round(p["dE"], 2), "model": p["model"],
-                    "gpu": p["gpu"], "n": p["n"]}
-                   for p in sorted(pts, key=lambda p: (p["N"], p["gpu"]))]
-        loo_mae = loo(pts)
-        curves.setdefault(arch, {})[prec] = {
-            "A": round(A, 4), "S": round(S, 4), "Nstar": round(Nstar, 4),
-            "resid_std": round(rstd, 4),
-            "n_min": round(float(min(N)), 3), "n_max": round(float(max(N)), 3),
-            "crossover_b": (round(xover, 3) if xover and xover > 0 else None),
-            "anchors": anchors,
-            "loo_mae": (round(loo_mae, 3) if loo_mae is not None else None),
-        }
-        xs = f"{xover:.2f}B" if (xover and xover > 0) else "n/a"
-        lm = f"{loo_mae:.2f}" if loo_mae is not None else "n/a"
-        print(f"  {arch:10s} {prec:4s}  A={A:7.2f} S={S:7.2f} Nstar={Nstar:6.2f} "
-              f"resid_std={rstd:5.2f} crossover={xs:>7s} LOO_MAE={lm}")
+        entry = fit_entry(pts)
+        curves.setdefault(arch, {})[prec] = entry
+        xover = entry["crossover_b"]
+        xs = f"{xover:.2f}B" if xover else entry["crossover_status"]
+        lm = f"{entry['loo_mae']:.2f}" if entry["loo_mae"] is not None else "n/a"
+        print(f"  {arch:10s} {prec:4s}  A={entry['A']:7.2f} S={entry['S']:7.2f} "
+              f"Nstar={entry['Nstar']:6.2f} resid_std={entry['resid_std']:5.2f} "
+              f"crossover={xs:>16s} LOO_MAE={lm}")
+
+    # Per-card fits for architecture classes that pool more than one physical
+    # card: a pooled class curve is an average, and on Ada the two cards fit
+    # differently enough that the class number alone is misleading.
+    per_card = {}
+    print("\n=== per-card fits (classes that pool >1 GPU model) ===")
+    for arch in sorted({r["arch"] for r in rows}):
+        gpus = sorted({r["gpu"] for r in rows if r["arch"] == arch})
+        if len(gpus) < 2:
+            continue
+        for gpu in gpus:
+            for prec in sorted({r["precision"] for r in rows
+                                if r["arch"] == arch and r["gpu"] == gpu}):
+                pts = [r for r in rows if r["arch"] == arch
+                       and r["gpu"] == gpu and r["precision"] == prec]
+                # a single point cannot constrain even the 2-parameter form
+                if len(pts) < 2:
+                    continue
+                entry = fit_entry(pts)
+                per_card.setdefault(arch, {}).setdefault(gpu, {})[prec] = entry
+                xover = entry["crossover_b"]
+                xs = f"{xover:.2f}B" if xover else entry["crossover_status"]
+                print(f"  {arch:10s} {gpu:10s} {prec:4s}  A={entry['A']:7.2f} "
+                      f"S={entry['S']:7.2f} Nstar={entry['Nstar']:6.2f} "
+                      f"crossover={xs:>16s}")
 
     out = {
         "model": "dE_pct(N) = A - S * (N/Nstar)/(1 + N/Nstar)",
@@ -181,6 +231,7 @@ def main():
         "arch_label": ARCH_LABEL,
         "borrow": BORROW,
         "curves": curves,
+        "per_card": per_card,
         "fp16_energy": fp16_baseline(rows),
         "hardware": HARDWARE,
     }

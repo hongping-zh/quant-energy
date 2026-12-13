@@ -697,7 +697,7 @@
         <p class="scope-mini-lead">Not a universal law: NVIDIA GPUs · single-stream decode · batch 1 · 256 tokens · n = 2 · GPU-package energy, not wall-plug. Beyond the fitted range the curve is <b>not</b> a measurement. <a href="/method/#limits">Full scope →</a></p>
       </div>
 
-      <p class="chartnote"><b>Hollow anchors were measured once</b> (n&nbsp;=&nbsp;1, the RTX 4090 deep dive) and filled anchors come from the replicated main dataset (n&nbsp;=&nbsp;2, CV&nbsp;&lt;&nbsp;2%); both feed the fit, but a hollow point carries no measured spread. The curve is a <b>fitted extrapolation</b> calibrated to the measured anchors (dots) — not new measurements. Beyond the largest measured anchor the slope is <b>not measurement-anchored</b>, and INT8 on non-A800 architectures is fitted. Treat large-model (≈≥7B) points as directional — see <a href="/about/">About → How we measure</a>. <b>Each fitted curve also inherits the software stack its anchors were measured on</b> — the crossover is sensitive to the stack as well as the architecture (on one unchanged RTX 5090, a newer stack moved it from ≈4.8B (fitted) to ≈1.8B (raw, re-measured); <a href="/measured/#rtx5090-2026-09">the re-test</a>), so treat the fitted crossing as card-plus-stack, not hardware destiny.<br><b>What each fitted curve rests on:</b> Ada NF4 9 anchors (RTX 4090 ×5, RTX 4090D ×4) · Ada INT8 6 (RTX 4090 only) · Blackwell NF4 4 · Turing NF4 4 · Ampere NF4 3 and INT8 3 (A800). <b>Ada is the only class that pools two different cards</b>, and they disagree by roughly 20 points at the same model size, so the Ada band is the widest of the four — see <a href="/method/">the methodology page</a> for the leave-one-out error per class.</p>
+      <p class="chartnote"><b>Hollow anchors were measured once</b> (n&nbsp;=&nbsp;1, the RTX 4090 deep dive) and filled anchors come from the replicated main dataset (n&nbsp;=&nbsp;2, CV&nbsp;&lt;&nbsp;2%); both feed the fit, but a hollow point carries no measured spread. The curve is a <b>fitted extrapolation</b> calibrated to the measured anchors (dots) — not new measurements. Beyond the largest measured anchor the slope is <b>not measurement-anchored</b>, and INT8 on non-A800 architectures is fitted. Treat large-model (≈≥7B) points as directional — see <a href="/about/">About → How we measure</a>. <b>Each fitted curve also inherits the software stack its anchors were measured on</b> — the crossover is sensitive to the stack as well as the architecture (on one unchanged RTX 5090, a newer stack moved it from ≈4.8B (fitted) to ≈1.8B (raw, re-measured); <a href="/measured/#rtx5090-2026-09">the re-test</a>), so treat the fitted crossing as card-plus-stack, not hardware destiny. The RTX 5090 anchors in the measured chart are that old (v1.1.0) stack — the 0.50.2 re-test supersedes them for “current stack” questions.<br><b>What each fitted curve rests on:</b> Ada NF4 9 anchors (RTX 4090 ×5, RTX 4090D ×4) · Ada INT8 6 (RTX 4090 only) · Blackwell NF4 4 · Turing NF4 4 · Ampere NF4 3 and INT8 3 (A800). <b>Ada is the only class that pools two different cards</b>, and they disagree by roughly 20 points at the same model size, so the Ada band is the widest of the four — and the pooled ≈3.7B crossover is a class average: <b>fitted per card, the RTX 4090 crosses at ≈2.7B</b> and the <b>RTX 4090D does not cross within its 0.5–3B range at all</b> (<code>curves.json per_card</code>). <b>Ampere's crossing is unresolved</b>: three 7–14B anchors for three fitted parameters is an exact, zero-residual fit with no degrees of freedom, so no point estimate is published — see <a href="/method/">the methodology page</a> for the leave-one-out error per class.</p>
     </div>
 
     <div class="hint" id="estHint"></div>
@@ -993,7 +993,7 @@ sha256sum -c SHA256SUMS && bash quickstart.sh</div>
 
       <details>
         <summary>Does “NF4 saves energy” hold for my model?</summary>
-        <p>It depends on your <b>model size and your GPU</b> — there is no unconditional answer. The fitted crossovers sit near <b>Turing 2.1B / Ada 3.7B / Blackwell 4.8B</b>: below the crossover quantization usually costs more energy, above it, it starts to save. And coverage is almost entirely bitsandbytes at batch 1, so <b>changing the runtime can flip the sign</b> — on the same card, llama.cpp <code>Q4_0</code> is −61.9% while bitsandbytes <code>LLM.int8()</code> is +106%. So: get a direction from the estimator, then verify on your own stack with the container.</p>
+        <p>It depends on your <b>model size and your GPU</b> — there is no unconditional answer. The fitted NF4 crossovers sit near <b>Turing 2.1B</b> and <b>Blackwell 4.8B</b>; the <b>Ada class is split by card</b> — fitted per card, the RTX 4090 crosses at <b>≈2.7B</b> while the RTX 4090D does not cross within its measured 0.5–3B range, so the pooled ≈3.7B is a class average; and on <b>Ampere the crossing is unresolved</b> (three 7–14B anchors, three fitted parameters — no point estimate). Below the crossover quantization usually costs more energy, above it, it starts to save. And coverage is almost entirely bitsandbytes at batch 1, so <b>changing the runtime can flip the sign</b> — on the same card, llama.cpp <code>Q4_0</code> is −61.9% while bitsandbytes <code>LLM.int8()</code> is +106%. So: get a direction from the estimator, then verify on your own stack with the container.</p>
       </details>
     </section>
 
@@ -1247,7 +1247,7 @@ function renderBars(m, ms){
   }
   else{
     v.className="verdict up";
-    v.innerHTML=`<span class="big">↑</span> NF4 adds ${dn.toFixed(0)}% energy — quantization actually costs more for this model.<br><span style="font-size:12px;color:var(--muted);margin-top:6px;display:block">Stick with FP16 — no quantization config needed.</span>`;
+    v.innerHTML=`<span class="big">↑</span> NF4 adds ${dn.toFixed(0)}% energy — quantization actually costs more for this model.<br><span style="font-size:12px;color:var(--muted);margin-top:6px;display:block">Stick with FP16 at this size on this card class — no quantization config needed.</span>`;
   }
 
   document.getElementById("barMeta").textContent =
@@ -1476,7 +1476,7 @@ function renderEstimate(){
   const quantizeNote=r.recommendation==="quantize"
     ? `<span style="font-size:12px;font-family:monospace;color:var(--muted);margin-top:8px;display:block">Ready to quantize? <code style="background:rgba(56,189,248,.12);padding:2px 6px;border-radius:4px">${cfgSnippet}</code></span>`
     : r.recommendation==="do_not_quantize"
-      ? `<span style="font-size:12px;color:var(--muted);margin-top:8px;display:block">Stick with FP16 — no quantization config needed.</span>`
+      ? `<span style="font-size:12px;color:var(--muted);margin-top:8px;display:block">Stick with FP16 at this size on this card class — no quantization config needed.</span>`
       : "";
   if(r.recommendation==="quantize"){ vEl.className="verdict down"; vEl.removeAttribute("style"); vEl.style.marginTop="14px"; }
   else if(r.recommendation==="do_not_quantize"){ vEl.className="verdict up"; vEl.removeAttribute("style"); vEl.style.marginTop="14px"; }

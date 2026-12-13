@@ -74,6 +74,34 @@
     reconstructed.</p>
 
     <div class="entry">
+      <div class="ehead"><span class="edate">2026-12-13</span><span class="etag data">data</span><span class="etag site">site</span><span class="etag api">api</span></div>
+      <h2>Per-card fits published: the pooled Ada ≈3.7B is demoted to a class average, and Ampere's crossing is unresolved</h2>
+      <p>An external review pushed on two fits that the data does not actually support, and both are fixed
+      by publishing less, not more. <b>Ada:</b> the RTX 4090 and RTX 4090D differ by 15–24 points at the same
+      model size — larger than the ≈3.7B pooled crossing signal itself — so a single welded Ada curve cannot
+      carry a headline number. <code>curves.json</code> now ships <code>per_card</code> fits alongside the pooled
+      curve: the <b>RTX 4090 crosses at ≈2.7B</b> (bracketed by its 0.5–7B anchors) while the <b>RTX 4090D,
+      whose anchors span only 0.5–3B, does not cross within that range at all</b> (its asymptote is a +16%
+      penalty). Every Ada mention of ≈3.7B now labels it a class average, not a card prediction. <b>Ampere:</b>
+      three anchors (7 / 9 / 14B) for three fitted parameters is an exact, zero-residual fit extrapolated to
+      0.5B, with a ΔE dynamic range of 6.6 points — smaller than the 8.2-point single-trial spread measured
+      elsewhere — so the crossing is not statistically established. Each curve now carries a
+      <code>crossover_status</code> (<code>bracketed</code> / <code>beyond_max</code> / <code>not_crossed</code> /
+      <code>underdetermined</code>); Ampere reports <code>underdetermined</code>, the estimator and MCP tools say
+      “crossover unresolved — no point estimate”, and the site copy states it where the crossing list is given.
+      <b>Data table:</b> <code>build/measured.csv</code> gained <code>session</code>, <code>bnb</code>,
+      <code>torch</code> and <code>cuda</code> columns. All 14 Ada anchors turn out to sit on one stack
+      (2026-07-24: bitsandbytes 0.45.5, torch 2.4.1+cu121, CUDA 12.1) — which is exactly what makes the per-card
+      gap readable as a card property — while the seed-v1.1.0 rows (T4 / 5090 / A800) leave the version cells
+      blank because their archives do not record them; a blank is a disclosure, not a gap to guess around.
+      The old-stack Blackwell anchors (3B +11.7%, 7B −11.4%, fitted crossing ≈4.8B) are now explicitly marked
+      superseded for “current stack” questions by the 0.50.2 re-test (raw crossing ≈1.8B). Estimator verdict
+      wording also gained its scope: “costs more at this size on this card class — keep FP16” rather than a bare
+      verdict. No fitted parameter changed for Turing, Blackwell, Ada pooled NF4 or Ada INT8 — this entry adds
+      statuses, per-card fits and scope labels around the same numbers.</p>
+    </div>
+
+    <div class="entry">
       <div class="ehead"><span class="edate">2026-12-11</span><span class="etag site">site</span><span class="etag api">api</span></div>
       <h2>Analytics wording made true, MCP tool surfaces corrected, one published 95% range fixed</h2>
       <p>An external audit pass closed four consistency issues. <b>Correction:</b> the /mcp/ example output

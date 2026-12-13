@@ -53,6 +53,26 @@ def main(argv):
             L.append('          "anchors": %s }%s' % (anchors_line(anchors), "" if pi == len(precs) - 1 else ","))
         L.append('      }%s' % ("" if ai == len(archs) - 1 else ","))
     L.append('    },')
+    if c.get("per_card"):
+        L.append('    // Per-card fits for classes that pool more than one physical card —')
+        L.append('    // a pooled class curve is an average, not a card prediction.')
+        L.append('    "per_card": {')
+        archs = list(c["per_card"])
+        for ai, arch in enumerate(archs):
+            L.append('      "%s": {' % arch)
+            gpus = list(c["per_card"][arch])
+            for gi, gpu in enumerate(gpus):
+                L.append('        "%s": {' % gpu)
+                precs = list(c["per_card"][arch][gpu])
+                for pi, prec in enumerate(precs):
+                    g = dict(c["per_card"][arch][gpu][prec])
+                    anchors = g.pop("anchors")
+                    head = ", ".join('"%s": %s' % (k, json.dumps(v)) for k, v in g.items())
+                    L.append('          "%s": { %s,' % (prec, head))
+                    L.append('            "anchors": %s }%s' % (anchors_line(anchors), "" if pi == len(precs) - 1 else ","))
+                L.append('        }%s' % ("" if gi == len(gpus) - 1 else ","))
+            L.append('      }%s' % ("" if ai == len(archs) - 1 else ","))
+        L.append('    },')
     L.append('    // Measured FP16 absolute decode energy (J / 1k tokens), per arch — anchors the')
     L.append("    // optimizer's absolute-energy numbers. Mirror of curves.json:fp16_energy.")
     L.append('    "fp16_energy": {')

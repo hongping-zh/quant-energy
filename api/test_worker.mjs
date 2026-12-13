@@ -102,7 +102,7 @@ console.log("mcp estimate missing params_b:", m3c.status, m3c.j.result.isError =
 
 const m4 = await hit("POST", "/mcp", { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "get_quantization_crossover", arguments: {} } });
 const t4 = m4.j.result.content[0].text;
-console.log("mcp crossover:", m4.status, "| ada 3.7:", t4.includes("3.7"), "| INT8 none:", t4.toLowerCase().includes("none"), "| stack note:", t4.includes("software-stack") || t4.includes("card + software"));
+console.log("mcp crossover:", m4.status, "| ada 3.7 pooled:", t4.includes("3.7"), "| per-card 2.7:", t4.includes("2.7"), "| 4090D:", t4.includes("4090D"), "| ampere unresolved:", t4.toLowerCase().includes("unresolved"), "| INT8 none:", t4.toLowerCase().includes("none"), "| stack note:", t4.includes("software-stack") || t4.includes("card + software"));
 
 const m5 = await hit("POST", "/mcp", { jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "list_data_coverage", arguments: {} } });
 const t5 = m5.j.result.content[0].text;
