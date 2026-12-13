@@ -121,7 +121,7 @@
       <tr><td>Qwen2-7B</td><td class="neg">−28.5%</td><td class="pos">+49.5%</td></tr>
     </table>
     <ul>
-      <li><b>NF4 在这张卡上 3B 就已打平</b>（+0.8%），7B 是 −28.5% 的净节省；3B→7B 插值得交叉点约 <b>3.1B</b>。首页拟合曲线给的是 <b>≈3.7B</b>，因为拟合里还包含惩罚更重的 RTX&nbsp;4090D 锚点。</li>
+      <li><b>NF4 在这张卡上 3B 就已打平</b>（+0.8%），7B 是 −28.5% 的净节省；3B→7B 插值得交叉点约 <b>3.1B</b>。首页合并拟合（v1.1.0 栈）给的是 <b>≈3.7B</b>，因为拟合里还包含惩罚更重的 RTX&nbsp;4090D 锚点。</li>
       <li><b>INT8（bitsandbytes LLM.int8()）在我们测过的每一个尺寸上都没能省电</b>（+50%…+242%，五个尺寸、一张卡、每个 n&nbsp;=&nbsp;1）：它确实降低瞬时功耗，但解码吞吐掉到 9–19 tok/s（FP16 为 39–62），每个 token 反而更贵。这是<b>「这个后端在这张卡上」</b>的结论，不是对 INT8 这个格式的判决——换 GPTQ/AWQ/TensorRT-LLM 或别的卡完全可能相反。</li>
       <li>原始 <code>energy.json</code>、汇总 CSV、环境元数据都存档在 Zenodo（DOI <a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">10.5281/zenodo.22037483</a>，CC BY 4.0）。</li>
     </ul>

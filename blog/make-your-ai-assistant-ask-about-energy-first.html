@@ -70,7 +70,7 @@
     <table>
       <tr><th>tool</th><th>answers</th><th>example</th></tr>
       <tr><td><code>estimate_quantization_energy</code></td><td>"should I quantize <em>this</em> model on <em>this</em> GPU?"</td><td>7B → NF4 on Ada: <span class="neg">−28.5%</span> (measured · medium confidence)</td></tr>
-      <tr><td><code>get_quantization_crossover</code></td><td>"from what size does quantizing start saving energy?"</td><td>Ada NF4: ≈3.7B — below it, quantization costs energy</td></tr>
+      <tr><td><code>get_quantization_crossover</code></td><td>"from what size does quantizing start saving energy?"</td><td>Ada NF4: ≈3.7B (pooled 4090+4090D, v1.1.0 stack) — below it, quantization costs energy</td></tr>
       <tr><td><code>list_data_coverage</code></td><td>"is my GPU actually measured, or a gap?"</td><td>measured / borrowed / gaps, in three honest columns</td></tr>
       <tr><td><code>search_measurements</code></td><td>"was TinyLlama ever run on a 4090?"</td><td>six anchors, ΔE each, run counts included</td></tr>
     </table>
@@ -100,7 +100,7 @@ assistant: (calls estimate_quantization_energy)
            ΔE vs FP16: +13.0% — pooled from 4090 (+0.8%) and 4090D (+25.2%)
            anchors: basis measured, confidence medium
            (calls get_quantization_crossover)
-           Ada NF4 crossover ≈3.7B — 3B is below it, where quantization
+           Ada NF4 crossover ≈3.7B (pooled 4090+4090D, v1.1.0 stack) — 3B is below it, where quantization
            tends to cost energy.
            Not recommended for energy: keep FP16, or if you need the VRAM,
            accept the energy cost knowingly. Check your exact card: the

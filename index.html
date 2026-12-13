@@ -993,7 +993,7 @@ sha256sum -c SHA256SUMS && bash quickstart.sh</div>
 
       <details>
         <summary>Does “NF4 saves energy” hold for my model?</summary>
-        <p>It depends on your <b>model size and your GPU</b> — there is no unconditional answer. The fitted crossovers sit near <b>Turing 2.1B / Ada 3.7B / Blackwell 4.8B</b>: below the crossover quantization usually costs more energy, above it, it starts to save. And coverage is almost entirely bitsandbytes at batch 1, so <b>changing the runtime can flip the sign</b> — on the same card, llama.cpp <code>Q4_0</code> is −61.9% while bitsandbytes <code>LLM.int8()</code> is +106%. So: get a direction from the estimator, then verify on your own stack with the container.</p>
+        <p>It depends on your <b>model size and your GPU</b> — there is no unconditional answer. The fitted crossovers — all on the <b>v1.1.0 stack</b>, and Ada is <b>pooled across RTX 4090 + 4090D</b> — sit near <b>Turing 2.1B / Ada 3.7B / Blackwell 4.8B</b>: below the crossover quantization usually costs more energy, above it, it starts to save. And coverage is almost entirely bitsandbytes at batch 1, so <b>changing the runtime can flip the sign</b> — on the same card, llama.cpp <code>Q4_0</code> is −61.9% while bitsandbytes <code>LLM.int8()</code> is +106%. So: get a direction from the estimator, then verify on your own stack with the container.</p>
       </details>
     </section>
 
