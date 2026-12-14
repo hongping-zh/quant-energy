@@ -24,16 +24,19 @@ import estimate as est  # noqa: E402
 JS = r"""
 const est = require(process.argv[1]);
 const q = JSON.parse(process.argv[2]);
-const r = est.estimate(q.N, q.arch, q.precision);
+const opts = q.card ? { card: q.card } : undefined;
+const r = est.estimate(q.N, q.arch, q.precision, opts);
 console.log(JSON.stringify({delta_pct: r.delta_pct, basis: r.basis,
-                            recommendation: r.recommendation}));
+                            recommendation: r.recommendation, card_used: r.card_used}));
 """
 
 
-def js_estimate(N, arch, precision):
+def js_estimate(N, arch, precision, card=None):
+    q = {"N": N, "arch": arch, "precision": precision}
+    if card:
+        q["card"] = card
     out = subprocess.check_output(
-        ["node", "-e", JS, os.path.join(ROOT, "estimate.js"),
-         json.dumps({"N": N, "arch": arch, "precision": precision})],
+        ["node", "-e", JS, os.path.join(ROOT, "estimate.js"), json.dumps(q)],
         text=True)
     return json.loads(out)
 
@@ -48,6 +51,16 @@ CLAIMS = [
     (3.0, "ada", "NF4", "measured", 0, "depends",
      "crossover cell: 3B on Ada is break-even for NF4 "
      "(July anchor stands; 2026-09-25 re-test mean +1.6%, not pooled by design)"),
+]
+
+# Per-card fits (curves.json per_card): a selected card must answer from its own
+# fit, not from the pooled class average.
+# (N, arch, precision, card, basis, sign (-1/+1), recommendation, why)
+CARD_CLAIMS = [
+    (7.0, "ada", "NF4", "RTX 4090", "measured", -1, "quantize",
+     "per-card: the RTX 4090 crosses at ≈2.7B, so 7B NF4 saves on this card"),
+    (3.0, "ada", "NF4", "RTX 4090D", "measured", +1, "do_not_quantize",
+     "per-card: the RTX 4090D never crosses ≤3B, so 3B NF4 costs on this card"),
 ]
 
 DRIFT_TOL = 0.05  # percentage points between estimate.py and estimate.js
@@ -76,15 +89,44 @@ def check(claim):
     return errs
 
 
+def check_card(claim):
+    N, arch, prec, card, basis_want, sign_want, rec_want, why = claim
+    py = est.estimate(N, arch, prec, card=card)
+    js = js_estimate(N, arch, prec, card)
+    errs = []
+    for name, r in (("estimate.py", py), ("estimate.js", js)):
+        if r.get("basis") != basis_want:
+            errs.append("%s basis=%r, want %r (%s)" % (name, r.get("basis"), basis_want, why))
+        if sign_want == -1 and not r["delta_pct"] < 0:
+            errs.append("%s delta_pct=%s but the per-card claim is a SAVING (%s)"
+                        % (name, r["delta_pct"], why))
+        if sign_want == +1 and not r["delta_pct"] > 0:
+            errs.append("%s delta_pct=%s but the per-card claim is a PENALTY (%s)"
+                        % (name, r["delta_pct"], why))
+        if r.get("recommendation") != rec_want:
+            errs.append("%s recommendation=%r, want %r (%s)"
+                        % (name, r.get("recommendation"), rec_want, why))
+        if r.get("card_used") != card:
+            errs.append("%s card_used=%r, want %r (%s)"
+                        % (name, r.get("card_used"), card, why))
+    if abs(py["delta_pct"] - js["delta_pct"]) > DRIFT_TOL:
+        errs.append("Python/JS drift (per-card): %s vs %s (%s)"
+                    % (py["delta_pct"], js["delta_pct"], why))
+    return errs
+
+
 def main():
     bad = []
     for claim in CLAIMS:
         bad += check(claim)
+    for claim in CARD_CLAIMS:
+        bad += check_card(claim)
     if bad:
         for e in bad:
             print("FAIL: %s" % e, file=sys.stderr)
         return 1
-    print("headline consistency: %d claims OK on estimate.py and estimate.js" % len(CLAIMS))
+    print("headline consistency: %d claims + %d per-card claims OK on estimate.py and estimate.js"
+          % (len(CLAIMS), len(CARD_CLAIMS)))
     return 0
 
 

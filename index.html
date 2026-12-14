@@ -620,11 +620,15 @@
     </div>
 
     <details class="adv" id="pAdv">
-      <summary>Advanced options · GPU, precision, batch &amp; context</summary>
+      <summary>Advanced options · GPU, card, precision, batch &amp; context</summary>
       <div class="advrow">
         <div class="field">
           <label for="pArch">GPU architecture</label>
           <select id="pArch"></select>
+        </div>
+        <div class="field" id="pCardField" style="display:none;flex:0 0 190px">
+          <label for="pCard">Card (per-card fits)</label>
+          <select id="pCard"></select>
         </div>
         <div class="field" style="flex:0 0 160px;min-width:140px">
           <label for="pPrec">Precision</label>
@@ -1407,6 +1411,7 @@ Interactive: ${permalink()}`;
 
 /* ----- estimator UI ----- */
 const pN=document.getElementById("pN"), pArch=document.getElementById("pArch"), pPrec=document.getElementById("pPrec");
+const pCard=document.getElementById("pCard"), pCardField=document.getElementById("pCardField");
 const pBatch=document.getElementById("pBatch"), pCtx=document.getElementById("pCtx"), pAdv=document.getElementById("pAdv");
 ["turing","ada","blackwell","ampere","hopper"].forEach(a=>{ const o=document.createElement("option"); o.value=a; o.textContent=CURVES.arch_label[a]||a; pArch.appendChild(o); });
 pArch.value="ampere"; // default: a 13B query lands as a high-confidence interpolation
@@ -1417,6 +1422,19 @@ function fillPrec(){
   const cur=pPrec.value; pPrec.innerHTML="";
   ["NF4","INT8"].filter(p=>present.has(p)).forEach(p=>{ const o=document.createElement("option"); o.value=p; o.textContent=p; pPrec.appendChild(o); });
   if([...pPrec.options].some(o=>o.value===cur)) pPrec.value=cur;
+  fillCard();
+}
+function fillCard(){
+  const a=pArch.value, p=pPrec.value, pc=CURVES.per_card&&CURVES.per_card[a];
+  const gpus=pc?Object.keys(pc).filter(g=>pc[g][p]):[];
+  const cur=pCard.value;
+  pCardField.style.display=gpus.length>1?"":"none";
+  pCard.innerHTML="";
+  if(gpus.length>1){
+    const o0=document.createElement("option"); o0.value=""; o0.textContent="Class average (pooled)"; pCard.appendChild(o0);
+    gpus.sort().forEach(g=>{ const o=document.createElement("option"); o.value=g; o.textContent=g; pCard.appendChild(o); });
+    if(gpus.indexOf(cur)>=0) pCard.value=cur;
+  }
 }
 
 function renderEstimate(){
@@ -1426,22 +1444,24 @@ function renderEstimate(){
   const vEl=document.getElementById("estVerdict"), nEl=document.getElementById("estNotes"), mEl=document.getElementById("estMeta");
   if(!(N>0)){ valEl.textContent="—"; ciEl.textContent="Enter a model size in billions of parameters."; bEl.textContent=""; cfEl.textContent=""; vEl.innerHTML=""; nEl.innerHTML=""; mEl.textContent=""; document.getElementById("estCross").innerHTML=""; return; }
   const batch=Math.max(1, parseInt(pBatch.value,10)||1), ctx=Math.max(128, parseInt(pCtx.value,10)||2048);
+  const card=pCard.value||"";
   const vramEl=document.getElementById("estVram");
-  const r=estimate(N, pArch.value, pPrec.value, {batch, ctx});
+  const r=estimate(N, pArch.value, pPrec.value, {batch, ctx, card});
   if(r.error){ valEl.textContent="—"; ciEl.textContent=r.error; bEl.textContent=""; cfEl.textContent=""; vEl.innerHTML=""; nEl.innerHTML=""; mEl.textContent=""; vramEl.textContent=""; document.getElementById("estCross").innerHTML=""; document.getElementById("ecoGate").style.display="none"; return; }
   document.getElementById("ecoGate").style.display="";
 
   // eco_gate (experimental): the threshold is the published NF4 crossing for the
-  // selected architecture — no verdict when the crossing is unresolved.
+  // selected architecture (or per-card fit) — no verdict when it is unresolved.
   const arch = pArch.value;
-  const gCurve = (CURVES.curves[arch] || {})["NF4"];
+  const cardGate = card && CURVES.per_card && CURVES.per_card[arch] && CURVES.per_card[arch][card] && CURVES.per_card[arch][card]["NF4"];
+  const gCurve = cardGate || (CURVES.curves[arch] || {})["NF4"];
   const thresh = gCurve ? gCurve.crossover_b : null;
   const gateEl=document.getElementById("ecoGate"), gateLabel=document.getElementById("ecoGateLabel");
   const gateFill=document.getElementById("ecoGateFill"), gateMarker=document.getElementById("ecoGateMarker");
   const gateThresh=document.getElementById("ecoGateThresh");
   const xMax=Math.max((thresh || 8)*2.5, N*1.5, 16);
   if(thresh){
-    gateThresh.textContent="experimental · fit-derived threshold: "+thresh+"B";
+    gateThresh.textContent="experimental · fit-derived threshold: "+thresh+"B"+(card?" ("+card+")":"");
     if(N < thresh){
       gateLabel.textContent="FP16 likely cheaper";
       gateLabel.style.color="var(--bad)";
@@ -1462,7 +1482,7 @@ function renderEstimate(){
     gateFill.className="ecogate-fill";
     gateFill.style.width="0%";
     gateFill.style.background="transparent";
-    gateThresh.textContent="experimental · " + (st === "not_crossed" ? "NF4 never crosses in the measured range" : "NF4 crossover unresolved — no threshold to compare against");
+    gateThresh.textContent="experimental · " + (st === "not_crossed" ? "NF4 never crosses in the measured range" : "NF4 crossover unresolved — no threshold to compare against") + (card ? " (" + card + ")" : "");
   }
   gateMarker.style.left=Math.min(N/xMax*100,100)+"%";
   valEl.textContent=(r.delta_pct>0?"+":"")+r.delta_pct+"%";
@@ -1487,7 +1507,7 @@ function renderEstimate(){
   const quantizeNote=r.recommendation==="quantize"
     ? `<span style="font-size:12px;font-family:monospace;color:var(--muted);margin-top:8px;display:block">Ready to quantize? <code style="background:rgba(56,189,248,.12);padding:2px 6px;border-radius:4px">${cfgSnippet}</code></span>`
     : r.recommendation==="do_not_quantize"
-      ? `<span style="font-size:12px;color:var(--muted);margin-top:8px;display:block">Stick with FP16 at this size on this card class — no quantization config needed.</span>`
+      ? `<span style="font-size:12px;color:var(--muted);margin-top:8px;display:block">Stick with FP16 at this size ${card?"on "+card:"on this card class"} — no quantization config needed.</span>`
       : "";
   if(r.recommendation==="quantize"){ vEl.className="verdict down"; vEl.removeAttribute("style"); vEl.style.marginTop="14px"; }
   else if(r.recommendation==="do_not_quantize"){ vEl.className="verdict up"; vEl.removeAttribute("style"); vEl.style.marginTop="14px"; }
@@ -1499,18 +1519,20 @@ function renderEstimate(){
       ? '<li><b>Quality is the other axis:</b> INT8 cost almost no perplexity (<b>+0.5–1.2%</b>, one outlier at +3.8%) in the same measured runs — but at small sizes it <b>costs</b> energy instead of saving it.</li>'
       : '');
   nEl.innerHTML=r.notes.map(n=>"<li>"+n+"</li>").join("")+qNote;
-  mEl.textContent="Architecture used: "+(CURVES.arch_label[r.arch_used]||r.arch_used)+(r.arch_used!==pArch.value?" (borrowed)":"")+" · estimates are calibrated to measured anchors, not new measurements. The fitted crossover reflects the dataset's software stack too — a newer stack can move it (see the 5090 re-test on /measured/).";
+  mEl.textContent="Architecture used: "+(CURVES.arch_label[r.arch_used]||r.arch_used)+(r.arch_used!==pArch.value?" (borrowed)":"")+(card?" · Per-card fit: "+card+" (pooled figure is a class average)":"")+" · estimates are calibrated to measured anchors, not new measurements. The fitted crossover reflects the dataset's software stack too — a newer stack can move it (see the 5090 re-test on /measured/).";
   document.getElementById("estHint").innerHTML = r.recommendation==="quantize"
     ? "This model is <b>above</b> the crossover this architecture–stack fit shows — NF4/INT8 already pays off on it."
     : r.recommendation==="do_not_quantize"
-      ? "This model is <b>below</b> the crossover — quantization likely <b>costs</b> energy at this size on this card class; keep FP16."
+      ? (r.crossover_b
+          ? "This model is <b>below</b> the crossover — quantization likely <b>costs</b> energy at this size "+(card?"on "+card:"on this card class")+"; keep FP16."
+          : "No fitted crossing within the measured range — quantization likely <b>costs</b> energy at this size "+(card?"on "+card:"on this card class")+"; keep FP16.")
       : "You're <b>near the crossover</b> — the sign is uncertain. Measure on your own stack before deciding.";
 
   // Generate schema-compliant JSON report
   const gpuModelMap = { ada:"RTX 4090D", blackwell:"RTX 5090", turing:"T4", ampere:"A800", hopper:"H100" };
   const schemaReport = {
     gpu_arch: pArch.value,
-    gpu_model: gpuModelMap[pArch.value] || pArch.value.toUpperCase(),
+    gpu_model: card || gpuModelMap[pArch.value] || pArch.value.toUpperCase(),
     model_name: "custom-model",
     params_b: N,
     precision: pPrec.value,
@@ -1527,8 +1549,8 @@ function renderEstimate(){
     dataset_version: DATASET_VERSION
   };
   document.getElementById("schemaJson").textContent = JSON.stringify(schemaReport, null, 2);
-  renderEstCurve(pArch.value, pPrec.value, N, r);
-  track("estimate",{ params_b:N, arch:pArch.value, precision:pPrec.value, batch, ctx, delta_pct:r.delta_pct, basis:r.basis });
+  renderEstCurve(pArch.value, pPrec.value, N, r, card);
+  track("estimate",{ params_b:N, arch:pArch.value, precision:pPrec.value, card, batch, ctx, delta_pct:r.delta_pct, basis:r.basis });
 }
 
 /* Independently contributed runs, loaded from the replications gallery. They are drawn on the
@@ -1557,10 +1579,11 @@ function anchorDot(a, X, Y){
     : `<circle cx="${X(a.N).toFixed(1)}" cy="${Y(a.dE).toFixed(1)}" r="4" fill="var(--nf4)">${t}</circle>`;
 }
 
-function renderEstCurve(arch, precision, N, r){
+function renderEstCurve(arch, precision, N, r, card){
   const curves=CURVES.curves; let src=arch;
   if(!curves[arch]||!curves[arch][precision]){ if(CURVES.borrow[arch]) src=CURVES.borrow[arch]; }
-  const c=curves[src][precision], sCap=(CURVES.s_cap[precision]||75);
+  const cardCurve=card&&CURVES.per_card&&CURVES.per_card[src]&&CURVES.per_card[src][card];
+  const c=(cardCurve&&cardCurve[precision])||curves[src][precision], sCap=(CURVES.s_cap[precision]||75);
   const W=700,H=300,pad={l:54,r:18,t:18,b:42};
   const iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
   const anchorXs=c.anchors.map(a=>a.N);
@@ -1573,7 +1596,7 @@ function renderEstCurve(arch, precision, N, r){
     const v=Math.exp(lg(xmin)+(i/steps)*(lg(xmax)-lg(xmin)));
     let d=modelCurve(v,c); d=Math.max(d,-sCap);
     // band from the same function the API uses, so the shading cannot drift from the numbers
-    const b=curveBand(src,precision,v);
+    const b=curveBand(src,precision,v,card);
     samples.push({x:v,d,lo:b?b.lo:d,hi:b?b.hi:d});
   }
   const repls=replFor(src,precision);
@@ -1723,7 +1746,8 @@ document.querySelectorAll(".hero-btn[data-view],.anchornav a[data-view],#testedC
   document.getElementById("modetabs").scrollIntoView({behavior:"smooth",block:"start"});
 }));
 pArch.addEventListener("change",()=>{ fillPrec(); renderEstimate(); });
-pPrec.addEventListener("change",renderEstimate);
+pPrec.addEventListener("change",()=>{ fillCard(); renderEstimate(); });
+pCard.addEventListener("change",renderEstimate);
 pN.addEventListener("input",renderEstimate);
 pBatch.addEventListener("input",renderEstimate);
 pCtx.addEventListener("input",renderEstimate);
@@ -1912,6 +1936,7 @@ if(zen) zen.addEventListener("click",()=>track("cta_zenodo_click",ctx()));
 function estPermalink(){ const u=new URL(location.origin+location.pathname);
   u.searchParams.set("tab","estimate"); u.searchParams.set("size",pN.value);
   u.searchParams.set("arch",pArch.value); u.searchParams.set("prec",pPrec.value);
+  if(pCard.value) u.searchParams.set("card",pCard.value);
   if(+pBatch.value>1) u.searchParams.set("batch",pBatch.value);
   if(+pCtx.value!==2048) u.searchParams.set("ctx",pCtx.value); return u.toString(); }
 document.getElementById("copyLinkEst").addEventListener("click",e=>{ const url=estPermalink();
@@ -2211,6 +2236,8 @@ function loadOverlayFromURL(q){
     if(q.get("arch")&&has(pArch,q.get("arch"))) pArch.value=q.get("arch");
     fillPrec();
     if(q.get("prec")&&has(pPrec,q.get("prec"))) pPrec.value=q.get("prec");
+    fillCard();
+    if(q.get("card")&&has(pCard,q.get("card"))) pCard.value=q.get("card");
     if(q.get("size")) pN.value=q.get("size");
     if(q.get("batch")) pBatch.value=q.get("batch");
     if(q.get("ctx")) pCtx.value=q.get("ctx");

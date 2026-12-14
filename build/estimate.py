@@ -2,12 +2,14 @@
 """
 Reference estimator (Python). ../estimate.js in the demo mirrors this logic 1:1.
 
-estimate(N, arch, precision, data=None, batch=1, ctx=2048) -> dict with:
+estimate(N, arch, precision, data=None, batch=1, ctx=2048, card=None) -> dict with:
   delta_pct, ci=[lo,hi], basis (measured|interpolated|estimated),
   confidence (high|medium|low), anchors, recommendation, verdict, notes,
   modelled (bool), weight_gb, weight_gb_fp16
 
 batch/ctx default to the measurement baseline (=> identical to the pure curve).
+card selects one card's per-card fit (data["per_card"]) instead of the pooled
+class curve; the default (None) answers from the pooled curve.
 When they deviate they apply a transparent, conservative MODEL (not measurements):
 savings shrink toward zero, never turning into a penalty. Output is flagged
 modelled with lower confidence and a wider band.
@@ -56,7 +58,7 @@ def savings_factor(batch=1, ctx=CTX_BASE):
     return f_batch * f_ctx
 
 
-def estimate(N, arch, precision, data=None, batch=1, ctx=CTX_BASE):
+def estimate(N, arch, precision, data=None, batch=1, ctx=CTX_BASE, card=None):
     data = data or _load()
     curves = data["curves"]
     s_cap = data["s_cap"].get(precision, 75.0)
@@ -76,6 +78,14 @@ def estimate(N, arch, precision, data=None, batch=1, ctx=CTX_BASE):
                     "supported_archs": list(curves.keys())}
 
     c = curves[src_arch][precision]
+    # optional per-card fit: the pooled curve is a class average, card selects
+    # the fit that applies to one physical card (data["per_card"]).
+    card_used = None
+    if card and borrowed_from is None:
+        pcv = ((data.get("per_card") or {}).get(src_arch) or {}).get(card, {}).get(precision)
+        if pcv:
+            c = pcv
+            card_used = card
     delta = _model(N, c)
     delta = max(delta, -s_cap)  # never promise more savings than the weight-byte bound
 
@@ -145,14 +155,15 @@ def estimate(N, arch, precision, data=None, batch=1, ctx=CTX_BASE):
         confidence = "low"
 
     # recommendation from the band's relation to zero. The recommendation is a
-    # property of this card class and the stack its anchors were measured on —
+    # property of this card (class) and the stack its anchors were measured on —
     # never a verdict for an arbitrary card, so the wording carries the scope.
+    scope = f"on {card_used}" if card_used else "on this card class"
     if hi < 0:
         recommendation = "quantize"
-        verdict = f"{precision} ~ {delta:.0f}% energy — saves on this card class; worth quantizing."
+        verdict = f"{precision} ~ {delta:.0f}% energy — saves {scope}; worth quantizing."
     elif lo > 0:
         recommendation = "do_not_quantize"
-        verdict = f"{precision} ~ +{delta:.0f}% energy — costs more at this size on this card class; keep FP16."
+        verdict = f"{precision} ~ +{delta:.0f}% energy — costs more at this size {scope}; keep FP16."
     else:
         recommendation = "depends"
         verdict = (f"{precision} ~ {delta:+.0f}% energy, but the range crosses zero — "
@@ -189,7 +200,7 @@ def estimate(N, arch, precision, data=None, batch=1, ctx=CTX_BASE):
         else:
             notes.append("Crossover not pinned down within the measured range for this architecture.")
     pc = (data.get("per_card") or {}).get(src_arch)
-    if pc and basis != "measured":
+    if pc and card_used is None and basis != "measured":
         parts = []
         for gpu in sorted(pc):
             pe = pc[gpu].get(precision)
@@ -207,11 +218,15 @@ def estimate(N, arch, precision, data=None, batch=1, ctx=CTX_BASE):
             notes.append("Per-card fits split this class: " + ", ".join(parts) +
                          " — the curve shown is the pooled class average, not a prediction "
                          "for a specific card.")
+    if card_used:
+        notes.append(f"Per-card fit selected: {card_used} ({c['n_distinct']} distinct sizes, "
+                     f"{c['n_min']:g}-{c['n_max']:g}B). The pooled class figure is a class "
+                     f"average, not a card prediction.")
     if modelled:
         notes.append(f"Batch/context effect is modelled (batch={batch}, context={ctx}) — "
                      f"not yet measured; treated as savings shrinking toward zero.")
 
-    return {
+    out = {
         "delta_pct": round(delta, 1),
         "ci": [round(lo, 1), round(hi, 1)],
         "basis": basis,
@@ -226,6 +241,9 @@ def estimate(N, arch, precision, data=None, batch=1, ctx=CTX_BASE):
         "weight_gb_fp16": weight_gb(N, "FP16"),
         "notes": notes,
     }
+    if card_used:
+        out["card_used"] = card_used
+    return out
 
 
 if __name__ == "__main__":

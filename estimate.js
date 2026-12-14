@@ -5,6 +5,7 @@
  *
  *   estimate(N, arch, precision, opts?) -> { delta_pct, ci, basis, confidence,
  *                                            recommendation, verdict, anchors, ... }
+ *   opts.card picks a per-card fit (CURVES.per_card) over the pooled class curve.
  *
  * CURVES is calibrated OFFLINE by build/fit_curves.py from build/measured.csv
  * (the ecocompute-ai dataset). The base curve ΔE%(N)=A−S·g(N/N*) is measured.
@@ -103,10 +104,12 @@
   }
   // Band around the fitted curve itself (no measured-anchor or batch/context special
   // cases), so a chart can shade exactly the uncertainty the API reports.
-  function curveBand(arch, precision, N) {
+  function curveBand(arch, precision, N, card) {
     var curves = CURVES.curves, src = arch;
     if (!curves[arch] || !curves[arch][precision]) { src = CURVES.borrow[arch]; }
     var c = curves[src] && curves[src][precision];
+    var pcc = card && CURVES.per_card && CURVES.per_card[src] && CURVES.per_card[src][card];
+    if (pcc && pcc[precision]) c = pcc[precision];
     if (!c) return null;
     var sCap = CURVES.s_cap[precision] || 75;
     var b = baseSigma(c), e = extrapTerm(c, N);
@@ -165,6 +168,14 @@
       else { return { error: "no curve for this architecture" }; }
     }
     var c = curves[srcArch][precision];
+    // optional per-card fit: the pooled curve is a class average, card selects
+    // the fit that applies to one physical card (CURVES.per_card).
+    var cardUsed = null;
+    if (opts.card && !borrowedFrom) {
+      var pcs = CURVES.per_card && CURVES.per_card[srcArch];
+      var pcv = pcs && pcs[opts.card] && pcs[opts.card][precision];
+      if (pcv) { c = pcv; cardUsed = opts.card; }
+    }
 
     var delta = Math.max(modelCurve(N, c), -sCap);
     var exact = [];
@@ -209,11 +220,11 @@
     if (modelled && confidence === "high") confidence = "medium";
     if (modelled && factor < 0.5 && confidence === "medium") confidence = "low";
 
-    var rec, verdict;
-    // Scope, always: this card class on the stack its anchors were measured on —
+    var rec, verdict, scope = cardUsed ? "on this card" : "on this card class";
+    // Scope, always: this card (class) on the stack its anchors were measured on —
     // never a verdict for an arbitrary card.
-    if (hi < 0) { rec = "quantize"; verdict = precision + " ≈ " + delta.toFixed(0) + "% energy — saves on this card class; worth quantizing."; }
-    else if (lo > 0) { rec = "do_not_quantize"; verdict = precision + " ≈ +" + delta.toFixed(0) + "% energy — costs more at this size on this card class; keep FP16."; }
+    if (hi < 0) { rec = "quantize"; verdict = precision + " ≈ " + delta.toFixed(0) + "% energy — saves " + scope + "; worth quantizing."; }
+    else if (lo > 0) { rec = "do_not_quantize"; verdict = precision + " ≈ +" + delta.toFixed(0) + "% energy — costs more at this size " + scope + "; keep FP16."; }
     else { rec = "depends"; verdict = precision + " ≈ " + (delta >= 0 ? "+" : "") + delta.toFixed(0) + "% energy, but the range crosses zero — near the crossover; verify on your stack."; }
 
     var notes = [];
@@ -237,7 +248,7 @@
         notes.push("Crossover is not pinned down within the measured range for this architecture.");
     }
     var pc = CURVES.per_card && CURVES.per_card[srcArch];
-    if (pc && basis !== "measured") {
+    if (pc && !cardUsed && basis !== "measured") {
       var pcParts = [];
       Object.keys(pc).sort().forEach(function (gpu) {
         var pe = pc[gpu][precision];
@@ -250,12 +261,17 @@
       if (pcParts.length > 1)
         notes.push("Per-card fits split this class: " + pcParts.join(", ") + " — the curve shown is the pooled class average, not a prediction for a specific card.");
     }
+    if (cardUsed) {
+      notes.push("Per-card fit selected: " + cardUsed + " (" + c.n_distinct + " distinct sizes, " + fmtNum(c.n_min) + "–" + fmtNum(c.n_max) + "B). The pooled class figure is a class average, not a card prediction.");
+    }
 
-    return {
+    var out = {
       delta_pct: +delta.toFixed(1), ci: [+lo.toFixed(1), +hi.toFixed(1)], basis: basis, confidence: confidence,
       recommendation: rec, verdict: verdict, crossover_b: c.crossover_b, anchors: c.anchors, arch_used: srcArch,
       modelled: modelled, weight_gb: weightGB(N, precision), weight_gb_fp16: weightGB(N, "FP16"), notes: notes
     };
+    if (cardUsed) out.card_used = cardUsed;
+    return out;
   }
 
   // ---- lightweight rules-based parser (a no-LLM "agent" entry point) -------------

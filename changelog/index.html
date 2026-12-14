@@ -75,8 +75,8 @@
 
     <div class="entry">
       <div class="ehead"><span class="edate">2026-12-14</span><span class="etag site">site</span><span class="etag api">api</span><span class="etag container">container</span></div>
-      <h2>Pre-implementation cleanup: honest Ampere wording, an experimental ecoGate, per-card-safe copy — and the container's drift mirror resynced</h2>
-      <p>Four fixes from the same review round, none of them a number change. <b>Correction — Ampere fit wording:</b>
+      <h2>Pre-implementation cleanup: honest Ampere wording, an experimental ecoGate, a per-card selector — and the container's drift mirror resynced</h2>
+      <p>Four fixes from the same review round — none of them a number change — plus the per-card switching the review&#8217;s tail item asked for. <b>Correction — Ampere fit wording:</b>
       the 3-anchor fit was described as “exact, zero-residual”. That was wrong: 3 points for 3 parameters means
       <i>no residual degrees of freedom</i>, and the constrained fit still lands with a residual of
       <b>≈2.7 pts (NF4) / ≈2.4 pts (INT8)</b> while pinning S=0 and N*=200 at the parameter bounds. The estimator
@@ -90,7 +90,12 @@
       published <code>200.0</code> (S=0 — ΔE unaffected), so the weekly live-drift check is green again.
       <b>Copy:</b> /bench/&#8217;s diagram note, the method page&#8217;s row-29 description and USAGE_GUIDE&#8217;s
       Ampere 13B scenario now match the unresolved-crossing and per-row-stack facts, and the 4090D&#8217;s
-      bound-pinned intercept A is explicitly flagged as unidentifiable rather than a physical level.</p>
+      bound-pinned intercept A is explicitly flagged as unidentifiable rather than a physical level.
+      <b>Per-card switching:</b> the <em>Your model</em> tab now exposes the published per-card fits — where a
+      class pools more than one card (Ada NF4), a selector offers the class average, <b>RTX 4090 (≈2.7B)</b> and
+      <b>RTX 4090D (never crosses ≤3B)</b>; the estimate, its band, the chart, the JSON report&#8217;s
+      <code>gpu_model</code> and the ecoGate threshold all follow the selected card&#8217;s fit. The pooled curve
+      remains the default, still labelled a class average.</p>
     </div>
 
     <div class="entry">
@@ -119,8 +124,9 @@
       curve: the <b>RTX 4090 crosses at ≈2.7B</b> (bracketed by its 0.5–7B anchors) while the <b>RTX 4090D,
       whose anchors span only 0.5–3B, does not cross within that range at all</b> (its asymptote is a +16%
       penalty). Every Ada mention of ≈3.7B now labels it a class average, not a card prediction. <b>Ampere:</b>
-      three anchors (7 / 9 / 14B) for three fitted parameters is an exact, zero-residual fit extrapolated to
-      0.5B, with a ΔE dynamic range of 6.6 points — smaller than the 8.2-point single-trial spread measured
+      three anchors (7 / 9 / 14B) for three fitted parameters is an exact, zero-residual fit
+      <em>(corrected 2026-12-14: the constrained fit keeps a ≈2.7&nbsp;pts residual — see the 2026-12-14
+      entry)</em> extrapolated to 0.5B, with a ΔE dynamic range of 6.6 points — smaller than the 8.2-point single-trial spread measured
       elsewhere — so the crossing is not statistically established. Each curve now carries a
       <code>crossover_status</code> (<code>bracketed</code> / <code>beyond_max</code> / <code>not_crossed</code> /
       <code>underdetermined</code>); Ampere reports <code>underdetermined</code>, the estimator and MCP tools say
