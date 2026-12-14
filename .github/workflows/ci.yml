@@ -39,6 +39,12 @@ jobs:
       - name: coverage page is current
         run: python3 build/make_coverage_page.py --check
 
+      # data/index.json carries bytes/sha256 for every published data file.
+      # The checker hashes the published (committed, LF) bytes, so a stale
+      # index or a file edited without regenerating it fails here.
+      - name: data index matches the published bytes
+        run: python3 build/make_data_index.py --check
+
       - name: optimizer parity (Python vs JS)
         run: python3 build/test_optimize.py
 

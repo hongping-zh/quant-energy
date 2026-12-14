@@ -135,7 +135,19 @@ def fit_group(pts):
         S, Nstar = 0.0, None
     resid = y - model(N, A, S, Nstar)
     rstd = float(np.sqrt(np.mean(resid**2)))
-    return [A, S, Nstar], rstd, N, y, degenerate
+    # Report which parameters the constrained optimum pinned to a bound: the
+    # point estimate is still the best available, but the bound - not the data
+    # - determined it (e.g. the 4090D NF4 A lands exactly on max(dE)+50).
+    def hit(v, b):
+        return abs(v - b) <= 1e-6 * max(1.0, abs(b))
+    at_bound = []
+    if hit(A, lo[0]) or hit(A, a_hi):
+        at_bound.append("A")
+    if not degenerate and (hit(S, lo[1]) or hit(S, s_hi)):
+        at_bound.append("S")
+    if Nstar is not None and (hit(Nstar, lo[2]) or hit(Nstar, hi[2])):
+        at_bound.append("Nstar")
+    return [A, S, Nstar], rstd, N, y, degenerate, at_bound
 
 
 def loo(pts):
@@ -146,7 +158,7 @@ def loo(pts):
     for i in range(len(pts)):
         sub = pts[:i] + pts[i+1:]
         try:
-            popt, _, _, _, _ = fit_group(sub)
+            popt, _, _, _, _, _ = fit_group(sub)
         except Exception:
             return None
         pred = model(pts[i]["N"], *popt)
@@ -202,7 +214,7 @@ def stack_info(pts):
 
 def fit_entry(pts):
     """Fit one group and return its curves.json entry (anchors included)."""
-    popt, rstd, N, y, degenerate = fit_group(pts)
+    popt, rstd, N, y, degenerate, at_bound = fit_group(pts)
     A, S, Nstar = popt
     stack, stack_detail = stack_info(pts)
     status, xover = crossover_status(pts, A, S, Nstar)
@@ -216,6 +228,7 @@ def fit_entry(pts):
         "A": round(A, 4), "S": round(S, 4),
         "Nstar": (None if Nstar is None else round(Nstar, 4)),
         "degenerate": degenerate,
+        "at_bound": at_bound,
         "resid_std": round(rstd, 4),
         "n_min": round(float(min(N)), 3), "n_max": round(float(max(N)), 3),
         "n_distinct": len(set(N)),

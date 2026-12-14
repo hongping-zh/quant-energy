@@ -21,6 +21,9 @@
         "S": 274.5289,
         "Nstar": 1.4423,
         "degenerate": false,
+        "at_bound": [
+          "A"
+        ],
         "resid_std": 26.5949,
         "n_min": 0.5,
         "n_max": 7.0,
@@ -80,6 +83,9 @@
         "S": 131.0936,
         "Nstar": 5.2846,
         "degenerate": false,
+        "at_bound": [
+          "S"
+        ],
         "resid_std": 11.4822,
         "n_min": 0.5,
         "n_max": 7.0,
@@ -162,6 +168,9 @@
         "S": 127.9389,
         "Nstar": 10.082,
         "degenerate": false,
+        "at_bound": [
+          "A"
+        ],
         "resid_std": 2.4297,
         "n_min": 7.0,
         "n_max": 14.0,
@@ -200,6 +209,7 @@
         "S": 0.0,
         "Nstar": null,
         "degenerate": true,
+        "at_bound": [],
         "resid_std": 2.7146,
         "n_min": 7.0,
         "n_max": 14.0,
@@ -240,6 +250,9 @@
         "S": 104.4224,
         "Nstar": 6.0749,
         "degenerate": false,
+        "at_bound": [
+          "S"
+        ],
         "resid_std": 2.8022,
         "n_min": 1.1,
         "n_max": 7.0,
@@ -287,6 +300,9 @@
         "S": 79.5646,
         "Nstar": 19.2186,
         "degenerate": false,
+        "at_bound": [
+          "S"
+        ],
         "resid_std": 1.316,
         "n_min": 1.1,
         "n_max": 7.0,
@@ -337,6 +353,9 @@
           "S": 274.5289,
           "Nstar": 1.4423,
           "degenerate": false,
+          "at_bound": [
+            "A"
+          ],
           "resid_std": 26.5949,
           "n_min": 0.5,
           "n_max": 7.0,
@@ -396,6 +415,9 @@
           "S": 110.635,
           "Nstar": 3.7043,
           "degenerate": false,
+          "at_bound": [
+            "S"
+          ],
           "resid_std": 3.1585,
           "n_min": 0.5,
           "n_max": 7.0,
@@ -450,6 +472,9 @@
           "S": 90.55,
           "Nstar": 0.381,
           "degenerate": false,
+          "at_bound": [
+            "A"
+          ],
           "resid_std": 3.6947,
           "n_min": 0.5,
           "n_max": 3.0,

@@ -10,8 +10,15 @@ creates or updates that comment on the pull request via gh (CI only).
     PR_NUMBER=123 GH_TOKEN=... python3 build/check_measurement_pr.py \
         --base origin/main --post
 
-Exit codes: 0 = data parses and loads, 1 = malformed rows/reports (the comment
-lists them). Residuals and sign mismatches are informational, never failures.
+New reports are graded by the vendored ecocompute-mlcube validator
+(build/vendor/mlcube/, from release schema-1.3-r10): schema-invalid reports
+and Protocol v1.1 violations fail the check the same way a malformed row does.
+The check is blocking; a maintainer who decides to accept a non-conformant
+report must override the CI result explicitly.
+
+Exit codes: 0 = data parses and loads, 1 = malformed rows/reports or a report
+that fails the schema/validator (the comment lists them). Residuals and sign
+mismatches are informational, never failures.
 """
 import argparse
 import csv
@@ -31,6 +38,30 @@ CSV_PATH = "build/measured.csv"
 REP_DIR = "data/replications/"
 REQUIRED_COLS = ("gpu", "arch", "model", "params_b", "precision",
                  "energy_fp16_j1k", "energy_quant_j1k")
+VENDOR = os.path.join(HERE, "vendor", "mlcube")
+# Conformance is defined against schema 1.2+ (the validator's own floor);
+# older archived reports stay on the structural checks only.
+REPORT_VERSIONS = ("ecocompute-energy/1.2", "ecocompute-energy/1.3")
+
+_validator = None
+_schema = None
+
+
+def load_validator():
+    """The vendored mlcube validator module + schema (loaded once)."""
+    global _validator, _schema
+    if _validator is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "vendored_mlcube_validate",
+            os.path.join(VENDOR, "tools", "validate.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with open(os.path.join(VENDOR, "schema", "energy.schema.json"),
+                  encoding="utf-8") as fh:
+            _schema = json.load(fh)
+        _validator = mod
+    return _validator, _schema
 
 
 def git_show(ref, path):
@@ -147,6 +178,28 @@ def check_reports(base):
         if prec not in ("NF4", "INT8"):
             problems.append("`%s`: workload.precision must be NF4 or INT8, got %r"
                             % (name, prec))
+        if ver in REPORT_VERSIONS:
+            # Full schema + protocol validation with the same checker the
+            # project asks contributors to run. report_dir is omitted: the
+            # report's L0 sidecars may live outside the repository.
+            try:
+                validator, schema = load_validator()
+                verdict, violations, _ = validator.validate_report(
+                    d, schema, "v1.1-core")
+            except SystemExit:
+                problems.append(
+                    "`%s`: vendored validator unavailable (install jsonschema: "
+                    "pip install jsonschema)" % name)
+            except Exception as exc:
+                problems.append("`%s`: validator error (%s)" % (name, exc))
+            else:
+                if verdict != "protocol-conformant":
+                    detail = "; ".join(violations[:5]) or "no detail"
+                    if len(violations) > 5:
+                        detail += "; (+%d more)" % (len(violations) - 5)
+                    problems.append(
+                        "`%s`: %s with the vendored validator - %s"
+                        % (name, verdict, detail))
         measured, fit_cell, resid = None, "—", "—"
         stack_txt = "—"
         res = d.get("results") if isinstance(d.get("results"), dict) else {}
@@ -212,7 +265,8 @@ def build_comment(base, n_csv, csv_problems, old_rows, rows_md,
         parts += ["**Verdict: FAIL — %d problem(s)**" % len(bad), ""]
         parts += ["- %s" % p for p in bad]
     else:
-        parts.append("**Verdict: OK — every new row and report parses.**")
+        parts.append("**Verdict: OK — every new row parses and every new report "
+                     "passes the vendored schema + validator.**")
     return "\n".join(parts) + "\n"
 
 

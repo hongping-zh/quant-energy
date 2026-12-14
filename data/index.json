@@ -1,6 +1,6 @@
 {
   "schema": "quantenergy/data-index/1.0",
-  "generated_utc": "2026-12-14T05:43:17Z",
+  "generated_utc": "2026-12-14T11:51:07Z",
   "site": "https://quantenergy.tech",
   "license": "CC BY 4.0",
   "files": [
@@ -17,8 +17,8 @@
       "license": "CC BY 4.0",
       "window_note": "Every cell is on the generation window (the file name keeps its original date): the bitsandbytes rows are the container window (sampling starts after load, quantization and warm-up), and since 2026-09-24 the llama.cpp row is re-cut from its archived 100 Hz power traces (see rtx4090_llamacpp_window_comparison_2026-09-24). The llama.cpp row is still listed separately because it is a different runtime and workload shape (1x576 tokens vs 10x256), not a different denominator.",
       "regenerate": "python3 build/make_coverage_matrix.py",
-      "bytes": 4085,
-      "sha256": "cf07197775462f3f49a68eca7c5d4c17e55cbc61b3dae74b2cc4efb2747eafd5",
+      "bytes": 4052,
+      "sha256": "99eee7845b5527d927de0e7d2c883108cfed89476778ec1224e96cc26e03dd58",
       "rows": 32
     },
     {
@@ -34,8 +34,8 @@
       "license": "CC BY 4.0",
       "doi": "10.5281/zenodo.24709376",
       "doi_url": "https://doi.org/10.5281/zenodo.24709376",
-      "bytes": 3606,
-      "sha256": "3b13d86b37a17bb4ffaa3bea5d6115721e221d142c6f148188a1c661712df8ef",
+      "bytes": 3576,
+      "sha256": "a8efd3a094bff9dbea03b75910d4c54454a79ee49760a70eb1d3937009df499e",
       "rows": 29
     },
     {
@@ -54,8 +54,8 @@
       "doi_url": "https://doi.org/10.5281/zenodo.22295184",
       "companion_of": "data/rtx4090_llamacpp_window_comparison_2026-09-24.summary.csv",
       "regenerate": "python3 build/make_window_comparison.py",
-      "bytes": 4564,
-      "sha256": "292156bd12cd9b64f68dda0e0bb473e723c04db434e7bbf4853ac4a5ef43da0a",
+      "bytes": 4518,
+      "sha256": "19e0280161f33a053dedcf27a3982df99eb92f1dc24688aae0f0014b014e6af1",
       "rows": 45
     },
     {
@@ -71,8 +71,8 @@
       "license": "CC BY 4.0",
       "doi": "10.5281/zenodo.22295184",
       "doi_url": "https://doi.org/10.5281/zenodo.22295184",
-      "bytes": 1389,
-      "sha256": "22bc2e8224b01512842575a7fab0454a84c295ef5d0b5c00495332055b84bf18",
+      "bytes": 1379,
+      "sha256": "748539d44baed58f50a79558117415287ec7dff3b0d9df542a78d8d092aa40b3",
       "rows": 9
     },
     {
@@ -89,8 +89,8 @@
       "window_note": "NVML sampling starts after load, quantization and warm-up; idle not subtracted. Whole-run power-trace sidecars exist for all six arms (3 trials x NF4+FP16), so any window can be re-cut post hoc. Trial B's nvidia-smi power-state log was captured post hoc on the same card (the pre-run capture was skipped by mistake); clocks and power caps are card-level defaults either way, not session-tuned.",
       "companion_of": "data/rtx4090_bnb_2026-09-25.summary.csv",
       "regenerate": "python3 build/make_rtx4090_bnb_csv.py <unpacked_bundle_dir> data",
-      "bytes": 1227,
-      "sha256": "b543379a2080ad4bf9f711ea7216653bf286bc75cd43089dba71ec6ebb919988",
+      "bytes": 1223,
+      "sha256": "e672244142af91d0ff8f9c50009efd1c142e13688bb243d6695237b19331e5c9",
       "rows": 3
     },
     {
@@ -104,8 +104,8 @@
       "session_date": "2026-09-25",
       "measurement_window": "generation-only (container)",
       "license": "CC BY 4.0",
-      "bytes": 346,
-      "sha256": "807acfd5ae720ef3f9a56bfb89091970c23d0f839ba8f1ace1b9581431d69893",
+      "bytes": 342,
+      "sha256": "5f23d14d1bfaa98e4d1e524b635614d70fdc3e3f6f27447d1c77b1aea8fc1b2f",
       "rows": 3
     },
     {
@@ -120,8 +120,8 @@
       "measurement_window": "generation-only (all rows)",
       "license": "CC BY 4.0",
       "regenerate": "python3 build/make_uncertainty_report.py",
-      "bytes": 8419,
-      "sha256": "260a3044bdd8bebbd199349cb3669f6eecedd8acb593b190fdef34e0b7cc277c",
+      "bytes": 8373,
+      "sha256": "ae916691b0cbcc9b96ee668841b975f4c56cdc8037aafbc66a75d562defb4358",
       "rows": 45
     },
     {
@@ -138,8 +138,8 @@
       "window_note": "NVML sampling starts after load, quantization and warm-up. No power-trace sidecar exists for these runs, so unlike the 2026-09-24 window-comparison session this window cannot be re-cut post hoc.",
       "companion_of": "data/rtx4090_anchor_2026-09-30.summary.csv",
       "regenerate": "python3 build/make_rtx4090_anchor_csv.py <unpacked_bundle_dir> data",
-      "bytes": 6984,
-      "sha256": "3485465e94a5e4f953d3d39be72526eef88b3e9905b166cf0906f6f455bc7a98",
+      "bytes": 6971,
+      "sha256": "5f3630b6d9a4d7c1da942900618eed5a4425a111756a3fed01408e16a5447b49",
       "rows": 12
     },
     {
@@ -153,8 +153,8 @@
       "session_date": "2026-09-30",
       "measurement_window": "generation-only (container)",
       "license": "CC BY 4.0",
-      "bytes": 593,
-      "sha256": "30d1eff00274fafd84f717d077775c6355ce79b4e540be78d00382d1c5d4c04a",
+      "bytes": 588,
+      "sha256": "3a90ff10d61e38cbc209e88bd86578bda4f95e7ec0b7b3c9373df71335fcf3dc",
       "rows": 4
     },
     {
@@ -173,8 +173,8 @@
       "doi_url": "https://doi.org/10.5281/zenodo.22855133",
       "companion_of": "data/rtx5090_bnb_2026-09-20.summary.csv",
       "regenerate": "python3 build/make_rtx5090_csv.py <unpacked_reports_dir> data",
-      "bytes": 5564,
-      "sha256": "a15002dfe21c31de69e4580206aba3eb261a1a8f3c808c971ed4f1ab30a11ca0",
+      "bytes": 5541,
+      "sha256": "fc10d1d14ac36f7376eeb5c79cfd315096ae94fbed0cab8986621f7907a1fd35",
       "rows": 22
     },
     {
@@ -190,8 +190,8 @@
       "license": "CC BY 4.0",
       "doi": "10.5281/zenodo.22855133",
       "doi_url": "https://doi.org/10.5281/zenodo.22855133",
-      "bytes": 914,
-      "sha256": "96abdfca0f7efda2803a218775b4f7db127a474857a914cd5935116771ef0512",
+      "bytes": 903,
+      "sha256": "532ec747a1c14843b444f4f4f0a75ab3e6d84023fda738940324ba74b299988c",
       "rows": 10
     },
     {
@@ -208,8 +208,8 @@
       "window_note": "Energy measured over generation only, with model load and quantize_() excluded and idle power not subtracted. Its percentages are comparable inside this file and nowhere else - including against the bitsandbytes rows of the same date, whose window shape differs (10x256 tokens with per-iteration prefill).",
       "doi": "10.5281/zenodo.22855133",
       "doi_url": "https://doi.org/10.5281/zenodo.22855133",
-      "bytes": 3092,
-      "sha256": "f3e3d4ea8122282ea3571016b3635adaa5d1f614ba18294a473c71230c818e7a",
+      "bytes": 3076,
+      "sha256": "16d28363d3b7e8ba165b5b0cd968dbd63ddc296aa1934eea154df8f5ca482da7",
       "rows": 15
     },
     {
@@ -228,8 +228,8 @@
       "doi_url": "https://doi.org/10.5281/zenodo.22295184",
       "companion_of": "data/rtx4090_llamacpp_gguf_v2_2026-09-03.summary.csv",
       "regenerate": "python3 build/make_llamacpp_v2_csv.py <archive_dir> data",
-      "bytes": 17421,
-      "sha256": "ab217e63508520f6c2365f73579fc908eb6f7e91410e362255690c42a10aaeed",
+      "bytes": 17375,
+      "sha256": "586a20a81025170225c85ed422f4c5973aabcddf2a82f948204d730d360da17e",
       "rows": 45
     },
     {
@@ -245,8 +245,8 @@
       "license": "CC BY 4.0",
       "doi": "10.5281/zenodo.22295184",
       "doi_url": "https://doi.org/10.5281/zenodo.22295184",
-      "bytes": 1707,
-      "sha256": "841223271384c0c27871d4190226bf6c917ac94b8e7b399ca9e29081949e5a2b",
+      "bytes": 1703,
+      "sha256": "36b7327b4d0c53deeec99572de3c7550fb2405839dbfd2be6327831c243df428",
       "rows": 3
     },
     {
@@ -261,8 +261,8 @@
       "measurement_window": "decode-only (differenced E(576)-E(64))",
       "license": "CC BY 4.0",
       "superseded_by": "data/rtx4090_llamacpp_gguf_v2_2026-09-03.csv",
-      "bytes": 6023,
-      "sha256": "b4cc3b1367886d56929a427e80bc2d6bb4917864bbd64792ef0df07550d10b8a",
+      "bytes": 6004,
+      "sha256": "fe8c02d89ad84f62ca659319e63c3c2b335f0b742c9b9e281ba17d632d05463e",
       "rows": 18
     },
     {
@@ -277,8 +277,8 @@
       "measurement_window": "decode-only (differenced E(576)-E(64))",
       "license": "CC BY 4.0",
       "superseded_by": "data/rtx4090_llamacpp_gguf_v2_2026-09-03.summary.csv",
-      "bytes": 1232,
-      "sha256": "d32d1a38f01e7721745e6a20d3c78d77b2e262e7622db9f223cca8d93e0d7e31",
+      "bytes": 1228,
+      "sha256": "00c7ad097872bea6400c47c9a0128ac7958d945f6df84ac68e23772d08664609",
       "rows": 3
     },
     {
@@ -295,8 +295,8 @@
       "window_note": "NVML sampling starts after load, quantization and warm-up; each of the 10 iterations re-runs the ~10-token prompt prefill; idle not subtracted. Earlier site prose called this whole-process; the container source shows otherwise.",
       "doi": "10.5281/zenodo.22037483",
       "doi_url": "https://doi.org/10.5281/zenodo.22037483",
-      "bytes": 4820,
-      "sha256": "507d5471ccf080881d233cdd1ef66698bf28035d69739043f29fdad316e5d707",
+      "bytes": 4809,
+      "sha256": "93a8f12feb462d95d0364bb64218baaa1ed7a33ff538b5b4866611beaf41884e",
       "rows": 10
     },
     {
@@ -313,8 +313,8 @@
       "doi": "10.5281/zenodo.22037483",
       "doi_url": "https://doi.org/10.5281/zenodo.22037483",
       "companion_of": "data/rtx4090_int8_repeats_2026-08-20.summary.csv",
-      "bytes": 7220,
-      "sha256": "f4d230c6f02904ce1afea0e1cf69c1f8b3b7ba5eca3af6a9c3d764c08bed4125",
+      "bytes": 7204,
+      "sha256": "33cb1bcab5f043d88ad6817cc7a4f501c34d0b10ae2fe3c91469f5198e2fa2ca",
       "rows": 15
     },
     {
@@ -330,8 +330,8 @@
       "license": "CC BY 4.0",
       "doi": "10.5281/zenodo.22037483",
       "doi_url": "https://doi.org/10.5281/zenodo.22037483",
-      "bytes": 989,
-      "sha256": "c3065b98a40fd340090cba7fc468e5d8fbe884a72702c56840e83995d3858445",
+      "bytes": 983,
+      "sha256": "b6f8a77b2d9a7753d3a8f5fd9d7f1fceaf16ccfc40849a26fa7264e49607cbc4",
       "rows": 5
     },
     {
@@ -345,8 +345,8 @@
       "session_date": "2026-08-23",
       "measurement_window": "generation-only (container, per its own report)",
       "license": "CC BY 4.0",
-      "bytes": 3751,
-      "sha256": "22b80ab62e87c54a0f0b92677d92968e6ea0b02d711565bb8c3f67015b653d07",
+      "bytes": 3663,
+      "sha256": "0d951f76798ba36dae61703d36e46ec2f0b659a79cf8d68ed3b32d134ca04ab2",
       "rows": 1
     },
     {
@@ -360,8 +360,8 @@
       "session_date": "2026-11-10",
       "measurement_window": "generation-only (container, per its own report)",
       "license": "CC BY 4.0",
-      "bytes": 4916,
-      "sha256": "0a790f2c2a742015e626a6080c349509de8ff842b6f1ad02088e87a5a828ec99",
+      "bytes": 4811,
+      "sha256": "db4dd6fde931ecdb82b97e591ef73aff496fc9ad691a412d5f91d39804ccd0aa",
       "rows": 1
     },
     {
@@ -375,8 +375,8 @@
       "session_date": "2026-11-10",
       "measurement_window": "generation-only (container, per its own report)",
       "license": "CC BY 4.0",
-      "bytes": 4872,
-      "sha256": "706aac6fff69be51cb95810a4c9e4a1d0e2e7398cceff99f976f444cac9a61a1",
+      "bytes": 4767,
+      "sha256": "9169f6bb201530d7d1d63365e32fbd968aadf761340ec5995dcfa67e15a9c1c2",
       "rows": 1
     },
     {
@@ -390,8 +390,8 @@
       "session_date": "2026-11-10",
       "measurement_window": "generation-only (container, per its own report)",
       "license": "CC BY 4.0",
-      "bytes": 4875,
-      "sha256": "9e2b522dc92f6f5cee03ed02bef94350d3c9f7638c4c7d4ddd4aa98f59e949f5",
+      "bytes": 4770,
+      "sha256": "6c537cf6ecf6e336b1939b0d2c5661fa9368bc0de39e8a6b218d4a05c06c2e46",
       "rows": 1
     },
     {
@@ -408,7 +408,7 @@
       "doi": "10.5281/zenodo.22295184",
       "doi_url": "https://doi.org/10.5281/zenodo.22295184",
       "files": 45,
-      "bytes": 710331
+      "bytes": 646133
     }
   ],
   "related": [

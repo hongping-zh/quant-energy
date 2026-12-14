@@ -676,9 +676,23 @@ NOTES = [
 ]
 
 
+# Text files are served from the committed (LF) blobs. A Windows checkout has
+# CRLF bytes locally, so the stats below hash the normalized content - the
+# bytes a reader actually downloads - not whatever line endings this machine
+# happens to have checked out.
+TEXT_EXTENSIONS = (".csv", ".json", ".md", ".yaml", ".yml")
+
+
+def published_bytes(path, raw):
+    if path.endswith(TEXT_EXTENSIONS):
+        return raw.replace(b"\r\n", b"\n")
+    return raw
+
+
 def file_stats(path):
     with open(path, "rb") as f:
         raw = f.read()
+    raw = published_bytes(path, raw)
     rows = 0
     if path.endswith(".csv"):
         # data rows = lines minus header, ignoring a trailing newline
@@ -729,8 +743,9 @@ def dir_stats(path):
     names = sorted(os.listdir(path))
     total = 0
     for name in names:
-        with open(os.path.join(path, name), "rb") as f:
-            total += len(f.read())
+        full = os.path.join(path, name)
+        with open(full, "rb") as f:
+            total += len(published_bytes(name, f.read()))
     return {"files": len(names), "bytes": total}
 
 
@@ -787,8 +802,7 @@ def check_complete_coverage():
             + "\n  ".join(stale))
 
 
-def main():
-    check_complete_coverage()
+def render():
     import datetime
     index = {
         "schema": "quantenergy/data-index/1.0",
@@ -801,10 +815,31 @@ def main():
         "archives": ARCHIVES,
         "notes": NOTES,
     }
+    return index, json.dumps(index, indent=2, ensure_ascii=False) + "\n"
+
+
+def main(argv=None):
+    argv = argv if argv is not None else sys.argv[1:]
+    check = "--check" in argv
+    check_complete_coverage()
+    index, blob = render()
     out = os.path.join(ROOT, "data", "index.json")
+    if check:
+        import re
+        strip = lambda t: re.sub(r'"generated_utc": "[^"]*"',
+                                 '"generated_utc": ""', t)
+        current = ""
+        if os.path.exists(out):
+            with open(out, encoding="utf-8", newline="") as f:
+                current = f.read()
+        if strip(current) != strip(blob):
+            raise SystemExit(
+                "data/index.json is stale (its stats/entries differ from the "
+                "files on disk); regenerate with: python3 build/make_data_index.py")
+        print("data/index.json is up to date")
+        return
     with open(out, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(index, f, indent=2, ensure_ascii=False)
-        f.write("\n")
+        f.write(blob)
     n_files = len(index["files"])
     n_bytes = sum(e["bytes"] for e in index["files"])
     print("wrote %s: %d files, %d related, %d archives, %.1f kB of data indexed"
