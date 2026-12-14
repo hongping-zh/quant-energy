@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""Measurement check for PRs touching build/measured.csv or data/replications/.
+
+Diffs the measurement data against a base ref, validates every new CSV row and
+replication report, and compares each new measurement with the published fitted
+curve (build/estimate.py). Prints a sticky markdown comment; with --post it
+creates or updates that comment on the pull request via gh (CI only).
+
+    python3 build/check_measurement_pr.py --base origin/main
+    PR_NUMBER=123 GH_TOKEN=... python3 build/check_measurement_pr.py \
+        --base origin/main --post
+
+Exit codes: 0 = data parses and loads, 1 = malformed rows/reports (the comment
+lists them). Residuals and sign mismatches are informational, never failures.
+"""
+import argparse
+import csv
+import io
+import json
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import estimate  # noqa: E402
+
+MARKER = "<!-- measurement-check -->"
+CSV_PATH = "build/measured.csv"
+REP_DIR = "data/replications/"
+REQUIRED_COLS = ("gpu", "arch", "model", "params_b", "precision",
+                 "energy_fp16_j1k", "energy_quant_j1k")
+
+
+def git_show(ref, path):
+    try:
+        out = subprocess.run(["git", "show", "%s:%s" % (ref, path)],
+                             capture_output=True, text=True, check=True)
+        return out.stdout
+    except (subprocess.CalledProcessError, OSError):
+        return None
+
+
+def read_csv(text):
+    lines = [l for l in text.splitlines()
+             if l.strip() and not l.lstrip('"').startswith("#")]
+    return list(csv.DictReader(io.StringIO("\n".join(lines))))
+
+
+def row_key(row):
+    return tuple(row.get(c, "") for c in REQUIRED_COLS) + (row.get("session", ""),)
+
+
+def check_csv_row(row, where):
+    problems = []
+    for c in REQUIRED_COLS:
+        if not (row.get(c) or "").strip():
+            problems.append("%s: empty column %r" % (where, c))
+    if problems:
+        return problems
+    try:
+        fp16, quant = float(row["energy_fp16_j1k"]), float(row["energy_quant_j1k"])
+        float(row["params_b"])
+    except ValueError:
+        return ["%s: non-numeric energy/params value" % where]
+    if fp16 <= 0 or quant <= 0:
+        problems.append("%s: energy values must be positive" % where)
+    if row["precision"] not in ("NF4", "INT8"):
+        problems.append("%s: precision must be NF4 or INT8, got %r"
+                        % (where, row["precision"]))
+    return problems
+
+
+def fitted(params_b, arch, precision):
+    """(delta_pct, note): fitted curve value, or the estimator's note."""
+    try:
+        est = estimate.estimate(float(params_b), arch, precision)
+    except Exception as exc:  # estimator must never crash the check
+        return None, "estimator error: %s" % exc
+    if "error" in est:
+        return None, est["error"]
+    return est.get("delta_pct"), None
+
+
+def pct(v):
+    return "%+.1f%%" % v
+
+
+def residual_cell(measured, fit, note):
+    if fit is None:
+        return "— (%s)" % note if note else "—"
+    r = measured - fit
+    flag = "" if (measured < 0) == (fit < 0) else " ⚠️ sign"
+    return "%+.1f pp%s" % (r, flag)
+
+
+def check_reports(base):
+    problems, rows = [], []
+    out = subprocess.run(["git", "diff", "--name-status", base, "--", REP_DIR],
+                         capture_output=True, text=True)
+    changed = []
+    for line in out.stdout.splitlines():
+        parts = line.split("\t")
+        if len(parts) == 2 and parts[0] in ("A", "M") and parts[1].endswith(".json"):
+            changed.append(parts[1])
+    for path in sorted(changed):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                d = json.load(fh)
+        except (OSError, ValueError) as exc:
+            problems.append("`%s`: does not parse (%s)" % (path, exc))
+            continue
+        name = os.path.basename(path)
+        ver = str(d.get("schema_version", ""))
+        if not ver.startswith("ecocompute-energy/"):
+            problems.append("`%s`: schema_version %r" % (name, ver))
+        sut = d.get("system_under_test") or {}
+        wl = d.get("workload") or {}
+        gpu = sut.get("gpu") if isinstance(sut, dict) else None
+        model = wl.get("model_name") if isinstance(wl, dict) else None
+        prec = wl.get("precision") if isinstance(wl, dict) else None
+        params = wl.get("params_b") if isinstance(wl, dict) else None
+        if not gpu:
+            problems.append("`%s`: missing system_under_test.gpu" % name)
+        if not model or not isinstance(params, (int, float)) or params <= 0:
+            problems.append("`%s`: missing/invalid workload.model_name or params_b" % name)
+        if prec not in ("NF4", "INT8"):
+            problems.append("`%s`: workload.precision must be NF4 or INT8, got %r"
+                            % (name, prec))
+        measured, fit_cell, resid = None, "—", "—"
+        res = d.get("results") if isinstance(d.get("results"), dict) else {}
+        vs = res.get("vs_fp16_energy_pct")
+        arch = sut.get("gpu_arch") if isinstance(sut, dict) else None
+        if isinstance(vs, (int, float)) and arch and isinstance(params, (int, float)):
+            measured = float(vs)
+            fit, note = fitted(params, arch, prec)
+            fit_cell = pct(fit) if fit is not None else "—"
+            resid = residual_cell(measured, fit, note)
+        rows.append({
+            "file": name, "gpu": gpu or "?", "model": model or "?",
+            "prec": prec or "?", "measured": pct(measured) if measured is not None else "—",
+            "fit": fit_cell, "resid": resid,
+        })
+    return len(changed), problems, rows
+
+
+def build_comment(base, n_csv, csv_problems, old_rows, rows_md,
+                  n_rep, rep_problems, rep_rows):
+    bad = csv_problems + rep_problems
+    parts = [MARKER, "## Measurement check", ""]
+    if not n_csv and not n_rep and not bad:
+        parts.append("No measurement-data changes against `%s`." % base)
+        return "\n".join(parts) + "\n"
+    parts.append("Changes against `%s`: **%d new row(s)** in `%s`, **%d new/updated "
+                 "replication report(s)** in `%s`."
+                 % (base, n_csv, CSV_PATH, n_rep, REP_DIR))
+    if rows_md:
+        parts += ["", "### New rows in `%s`" % CSV_PATH, "",
+                  "| GPU | Arch | Model | Params | Prec | ΔE measured | ΔE fitted | Residual |",
+                  "| --- | --- | --- | ---: | --- | ---: | ---: | ---: |"]
+        for r in rows_md:
+            parts.append("| %s | %s | %s | %s | %s | %s | %s | %s |" % (
+                r["gpu"], r["arch"], r["model"], r["params"], r["prec"],
+                r["measured"], r["fit"], r["resid"]))
+        parts += ["", "ΔE is energy per token vs the FP16 baseline on the same card; "
+                  "fitted values come from `build/estimate.py` (published curves, "
+                  "batch 1, ctx 2048). Residuals are informational — a large residual "
+                  "is a signal worth a look, not a failed check."]
+    if rep_rows:
+        parts += ["", "### New / updated replication reports", "",
+                  "| Report | GPU | Model | Prec | ΔE measured | ΔE fitted | Residual |",
+                  "| --- | --- | --- | --- | ---: | ---: | ---: |"]
+        for r in rep_rows:
+            parts.append("| `%s` | %s | %s | %s | %s | %s | %s |" % (
+                r["file"], r["gpu"], r["model"], r["prec"],
+                r["measured"], r["fit"], r["resid"]))
+    if old_rows:
+        parts += ["", "%d row(s) in `%s` were removed or edited in place — "
+                  "`data/coverage_matrix.csv` and the grid regenerate downstream."
+                  % (len(old_rows), CSV_PATH)]
+    parts.append("")
+    if bad:
+        parts += ["**Verdict: FAIL — %d problem(s)**" % len(bad), ""]
+        parts += ["- %s" % p for p in bad]
+    else:
+        parts.append("**Verdict: OK — every new row and report parses.**")
+    return "\n".join(parts) + "\n"
+
+
+def post_comment(markdown):
+    pr = os.environ.get("PR_NUMBER")
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not (pr and repo):
+        print("not posting (PR_NUMBER/GITHUB_REPOSITORY unset)", file=sys.stderr)
+        return
+    try:
+        found = subprocess.run(
+            ["gh", "api", "--paginate",
+             "repos/%s/issues/%s/comments" % (repo, pr),
+             "--jq", '.[] | select(.body | contains("%s")) | .id' % MARKER],
+            capture_output=True, text=True, check=True).stdout.split()
+        payload = json.dumps({"body": markdown})
+        if found:
+            url = "repos/%s/issues/comments/%s" % (repo, found[0])
+            method = "PATCH"
+        else:
+            url = "repos/%s/issues/%s/comments" % (repo, pr)
+            method = "POST"
+        subprocess.run(["gh", "api", "--method", method, url, "--input", "-"],
+                       input=payload, text=True, capture_output=True, check=True)
+        print("comment %s on PR #%s" % ("updated" if found else "created", pr))
+    except (subprocess.CalledProcessError, OSError) as exc:
+        # Fork PRs get a read-only token; never fail the check over the comment.
+        print("WARN: could not post comment: %s" % exc, file=sys.stderr)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default="origin/main",
+                    help="git ref to diff against (default: origin/main)")
+    ap.add_argument("--post", action="store_true",
+                    help="create/update the sticky PR comment via gh")
+    args = ap.parse_args()
+
+    with open(os.path.join(ROOT, CSV_PATH), encoding="utf-8-sig") as fh:
+        current = read_csv(fh.read())
+    base_text = git_show(args.base, CSV_PATH)
+    base_rows = read_csv(base_text) if base_text else []
+    base_keys = {row_key(r) for r in base_rows}
+    new_rows = [r for r in current if row_key(r) not in base_keys]
+    current_keys = {row_key(r) for r in current}
+    old_rows = [r for r in base_rows if row_key(r) not in current_keys]
+
+    csv_problems, rows_md = [], []
+    for i, row in enumerate(new_rows, 1):
+        where = "`%s` new row %d (%s %sB %s)" % (
+            CSV_PATH, i, row.get("gpu", "?"), row.get("params_b", "?"),
+            row.get("precision", "?"))
+        row_problems = check_csv_row(row, where)
+        csv_problems += row_problems
+        if row_problems:
+            continue
+        fp16, quant = float(row["energy_fp16_j1k"]), float(row["energy_quant_j1k"])
+        measured = (quant - fp16) / fp16 * 100.0
+        fit, note = fitted(row["params_b"], row["arch"], row["precision"])
+        rows_md.append({
+            "gpu": row["gpu"], "arch": row["arch"], "model": row["model"],
+            "params": row["params_b"], "prec": row["precision"],
+            "measured": pct(measured),
+            "fit": pct(fit) if fit is not None else "—",
+            "resid": residual_cell(measured, fit, note),
+        })
+
+    n_rep, rep_problems, rep_rows = check_reports(args.base)
+    comment = build_comment(args.base, len(new_rows), csv_problems, old_rows,
+                            rows_md, n_rep, rep_problems, rep_rows)
+    print(comment)
+    if args.post:
+        post_comment(comment)
+    return 1 if (csv_problems or rep_problems) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

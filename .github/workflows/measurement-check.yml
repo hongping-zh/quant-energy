@@ -1,0 +1,37 @@
+name: measurement-check
+
+# External measurement data arrives through PRs: rows in build/measured.csv and
+# reports in data/replications/. This job validates what the PR adds, compares
+# each new measurement with the published fitted curve, and keeps one sticky
+# comment with the numbers a reviewer needs. Malformed rows/reports fail the
+# job; residuals are informational. The comment covers exactly the paths this
+# workflow triggers on, so no other PR traffic is affected.
+
+on:
+  pull_request:
+    paths:
+      - build/measured.csv
+      - data/replications/**
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: fetch base branch
+        run: git fetch --no-tags origin "+refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
+      - name: measurement check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python3 build/check_measurement_pr.py --base "origin/${{ github.base_ref }}" --post
