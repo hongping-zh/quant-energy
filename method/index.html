@@ -116,15 +116,18 @@
       measurements have no <code>thermal</code> block at all, because it did not exist when they were taken — their
       thermal state is <em>unknown</em>, not cold, which is the honest reason the default stayed <code>cold</code>.</li>
       <li><b>Cold and steady are two different measurements.</b> The container defaults to
-      <code>--thermal_mode cold</code>: cool to idle, fixed warmup, measure. <code>--thermal_mode steady</code>
-      instead keeps warming, one pass per second, until three consecutive readings fall within 2&nbsp;°C, then
-      measures a hot card — which clocks lower and reports <em>more</em> energy per token: <b>measured at
-      +4.1%</b> (n&nbsp;=&nbsp;3 per arm on one RTX 4090, TinyLlama-1.1B NF4, batch 1 — cold arms launched at
-      37–39&nbsp;°C, steady arms at a 53–54&nbsp;°C plateau confirmed by an external temperature log;
+      <code>--thermal_mode cold</code>: an enforced cooldown back to the pre-session idle before every arm, a
+      fixed warmup, measure. It has <em>no steady-plateau detector</em>: <code>--thermal_mode steady</code> is
+      an operator label for a state you established and verified yourself (the experiment below warmed one
+      pass per second until three consecutive readings fell within 2&nbsp;°C, confirmed by an external
+      temperature log), and the container still cools to idle before every arm and records
+      <code>steady_state_reached: false</code> — a "steady" label asserts that <em>you</em> verified the
+      plateau, not that the container did. A hot card clocks lower and reports <em>more</em> energy per
+      token: <b>measured at +4.1%</b> (n&nbsp;=&nbsp;3 per arm on one RTX 4090, TinyLlama-1.1B NF4, batch 1 —
+      cold arms launched at 37–39&nbsp;°C, steady arms at a 53–54&nbsp;°C plateau;
       <a href="https://doi.org/10.5281/zenodo.24046432" target="_blank" rel="noopener">10.5281/zenodo.24046432</a>).
-      Compare within a mode, not across one. A run that never settles says <code>steady_state_reached: false</code> rather than pretending
-      it did, and a card with no temperature sensor says <code>basis: "unavailable"</code> rather than inventing a
-      number.</li>
+      Compare within a mode, not across one, and a card with no temperature sensor says
+      <code>basis: "unavailable"</code> rather than inventing a number.</li>
     </ul>
 
     <h2 id="contribute">2 · Contributing a measurement · the flow</h2>

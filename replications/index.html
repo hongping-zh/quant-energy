@@ -372,7 +372,11 @@
     <li>“Consistent” / “outside the band” is computed here from the same 95% band the estimator uses — the fit's own
       instability (residual spread and leave-one-out error, <code>curves.json</code>), widened outside the fitted size
       range — not from anyone's judgement, and it is a statement about <em>our</em> fit, not about whose measurement is
-      right. Where that band is very wide, the entry says so instead of claiming a confirmation.</li>
+      right. Where that band is very wide, the entry says so instead of claiming a confirmation. <b>Magnitude is
+      graded only when the run's bitsandbytes version equals the curve's fit stack</b>; a point from another stack —
+      or one that does not record its stack — gets a <b>direction-only</b> statement (cheaper/costlier in the run vs
+      in the fit, flips flagged) and is never scored against the band. The same rule runs in the container's
+      <code>check_regression.py</code> and the PR measurement check.</li>
     <li>A contributed point is <b>drawn on the charts but never fitted</b>: the published curves move only after review,
       and never silently. Nothing in <code>curves.json</code> or <code>build/measured.csv</code> changes when a
       replication is published.</li>
@@ -421,6 +425,9 @@ function sigmaAt(c, N){
   var extrap = (base + 4) * dd * 1.2;
   return Math.sqrt(base * base + extrap * extrap);
 }
+/* Same rule as the run tab and tools/check_regression.py: magnitude is graded only
+   when the run's bitsandbytes equals the curve's fit stack; anything else gets a
+   direction-only statement (cheaper/costlier in run vs fit) and is never scored. */
 function classify(p){
   var f = curveFor(p.arch, p.precision);
   if(!f || !num(p.N) || !num(p.dE)) return null;
@@ -428,14 +435,26 @@ function classify(p){
   var band = Math.max(1.96 * sigmaAt(f.c, p.N), 5);
   var diff = p.dE - pred;
   var outRange = p.N < f.c.n_min || p.N > f.c.n_max;
+  var curveStack = String(f.c.stack || "unknown");
+  var runStack = String(p.bnb || "");
+  var sameStack = !!runStack && curveStack !== "unknown" && runStack === curveStack;
   return { arch:f.arch, pred:pred, band:band, diff:diff, agrees:Math.abs(diff) <= band,
            outside:Math.max(0, Math.abs(diff) - band), extrapolated:outRange,
-           n_min:f.c.n_min, n_max:f.c.n_max };
+           n_min:f.c.n_min, n_max:f.c.n_max,
+           curveStack:curveStack, runStack:runStack, sameStack:sameStack,
+           sameDir:(p.dE < 0) === (pred < 0) };
 }
 
-/* A point outside the fitted size range sits under a band so wide that "consistent" would
-   overstate the test. Say which of the three it is. */
 function flagFor(cls){
+  if(!cls.sameStack){
+    var why = (cls.curveStack === "unknown")
+      ? "fit stack not recorded"
+      : (cls.runStack ? "bnb " + esc(cls.runStack) + " vs fit " + esc(cls.curveStack) : "run stack not recorded");
+    return '<span class="flag ' + (cls.sameDir ? "untested" : "dispute") + '">direction ' +
+      (cls.sameDir ? "agrees" : "FLIPS") + ' — ' + why + ', not scored</span>';
+  }
+  /* A point outside the fitted size range sits under a band so wide that "consistent" would
+     overstate the test. Say which of the three it is. */
   if(cls.extrapolated && cls.agrees)
     return '<span class="flag untested">within the band, but the band is ±' + cls.band.toFixed(0) + ' pts here</span>';
   return '<span class="flag ' + (cls.agrees ? 'confirm">consistent with the curve' : 'dispute">outside the band') + '</span>';
@@ -455,9 +474,13 @@ function parseReport(txt){
   if(!sut.gpu) missing.push("system_under_test.gpu");
   if(!wl.model_name) missing.push("workload.model_name");
   if(!wl.precision) missing.push("workload.precision");
+  var pkgs = ((o.software && o.software.packages) || {});
+  var bnb = String(pkgs.bitsandbytes || (o.software && o.software.bitsandbytes) || "");
+  var torch = String(pkgs.torch || (o.software && o.software.torch) || "");
   return { ok:true, point:{
     gpu: sut.gpu || "", arch: (sut.gpu_arch || "").toLowerCase(), model: wl.model_name || "",
     N: wl.params_b != null ? +wl.params_b : NaN, precision: wl.precision || "", dE: dE, basis: basis,
+    bnb: bnb, torch: torch,
     iterations: ms.iterations != null ? +ms.iterations : null,
     sample_rate_hz: ms.sample_rate_hz != null ? +ms.sample_rate_hz : null,
     method: ms.method || "", schema_version: o.schema_version || "",
@@ -480,6 +503,7 @@ function showParsed(p, missing){
     chip("model", p.model + (num(p.N) ? " · " + p.N + "B" : "")) +
     chip("precision", p.precision) +
     chip("ΔE vs FP16", (p.dE > 0 ? "+" : "") + p.dE.toFixed(1) + "%") +
+    chip("stack", p.bnb ? "bnb " + p.bnb : "not recorded", p.bnb ? "ok" : "bad") +
     chip("basis", p.basis, p.basis === "measured" ? "ok" : "bad") +
     chip("schema", schemaOk ? "required fields present" : "missing " + missing.join(", "), schemaOk ? "ok" : "bad") +
     chip("iterations", p.iterations == null ? "not reported" : p.iterations);
@@ -516,7 +540,8 @@ function drawPreview(p){
       ? '<circle cx="' + X(a.N).toFixed(1) + '" cy="' + Y(a.dE).toFixed(1) + '" r="4.5" fill="var(--bg)" fill-opacity=".9" stroke="var(--nf4)" stroke-width="2">' + t + '</circle>'
       : '<circle cx="' + X(a.N).toFixed(1) + '" cy="' + Y(a.dE).toFixed(1) + '" r="4" fill="var(--nf4)">' + t + '</circle>';
   }).join("");
-  var yours = '<circle cx="' + X(p.N).toFixed(1) + '" cy="' + Y(p.dE).toFixed(1) + '" r="6" fill="none" stroke="#ef4444" stroke-width="2.5"><title>your run</title></circle>';
+  var yours = '<circle cx="' + X(p.N).toFixed(1) + '" cy="' + Y(p.dE).toFixed(1) + '" r="6" fill="none" stroke="#ef4444" stroke-width="2.5"><title>your run</title></circle>' +
+    (cls.sameStack ? "" : '<circle cx="' + X(p.N).toFixed(1) + '" cy="' + Y(p.dE).toFixed(1) + '" r="9.5" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 2"><title>cross-stack: direction only, not scored</title></circle>');
   var ticks = "", step = (hi - lo) / 4, k;
   for(k = 0; k <= 4; k++){
     var tv = lo + step * k, ty = Y(tv);
@@ -535,22 +560,39 @@ function drawPreview(p){
     '<text x="' + (W - R) + '" y="' + (H - 10) + '" fill="#93a0c4" font-size="11" text-anchor="end">' + xs[1].toFixed(1) + 'B</text>' +
     '</svg>' +
     '<div class="parsed" style="margin-top:6px">' +
-      '<span class="chip">— fitted ' + esc(p.precision) + ' curve</span>' +
-      '<span class="chip">shaded = ±' + cls.band.toFixed(1) + ' pt 95% band' + (cls.extrapolated ? ', extrapolated' : '') + '</span>' +
+      '<span class="chip">— fitted ' + esc(p.precision) + ' curve' + (cls.curveStack !== "unknown" ? ' (bnb ' + esc(cls.curveStack) + ')' : '') + '</span>' +
+      (cls.sameStack
+        ? '<span class="chip">shaded = ±' + cls.band.toFixed(1) + ' pt 95% band' + (cls.extrapolated ? ', extrapolated' : '') + '</span>'
+        : '<span class="chip" style="border-color:#fbbf24;color:#fbbf24">band not applied — ' +
+          (cls.runStack ? 'run bnb ' + esc(cls.runStack) + ' vs fit ' + esc(cls.curveStack) : 'run stack not recorded') + '</span>') +
       '<span class="chip">● / ○ our anchors (n ≥ 2 / n = 1)</span>' +
       '<span class="chip" style="border-color:#ef4444;color:#ef4444">○ your run</span>' +
     '</div>';
-  document.getElementById("verdict").innerHTML =
-    "Fitted " + esc(p.precision) + " curve for <b>" + esc(CURVES.arch_label[cls.arch] || cls.arch) + "</b> predicts " +
-    (cls.pred > 0 ? "+" : "") + cls.pred.toFixed(1) + "% at " + p.N + "B, with a ±" + cls.band.toFixed(1) +
-    " pt residual band (shaded). Your run reads " + (p.dE > 0 ? "+" : "") + p.dE.toFixed(1) + "% — " +
-    (cls.agrees
-      ? (cls.extrapolated
-        ? "<b>inside the band</b> — but only because at " + p.N + "B this curve is extrapolated outside its measured range (" +
-          cls.n_min + "–" + cls.n_max + "B) and the band is ±" + cls.band.toFixed(0) + " pts wide. Your run is the measurement there, not a test of ours: please submit it."
-        : "<b>consistent with the published curve</b>.")
-      : "<b>outside the band by " + cls.outside.toFixed(1) + " pts</b>. That is the interesting case: please submit it.") +
-    (p.arch && cls.arch !== p.arch ? " (No fitted curve for <code>" + esc(p.arch) + "</code> yet — compared against the borrowed <code>" + esc(cls.arch) + "</code> curve.)" : "");
+  var cmpNote = (p.arch && cls.arch !== p.arch ? " (No fitted curve for <code>" + esc(p.arch) + "</code> yet — compared against the borrowed <code>" + esc(cls.arch) + "</code> curve.)" : "");
+  if(cls.sameStack){
+    document.getElementById("verdict").innerHTML =
+      "Fitted " + esc(p.precision) + " curve for <b>" + esc(CURVES.arch_label[cls.arch] || cls.arch) + "</b> predicts " +
+      (cls.pred > 0 ? "+" : "") + cls.pred.toFixed(1) + "% at " + p.N + "B, with a ±" + cls.band.toFixed(1) +
+      " pt residual band (shaded). Your run reads " + (p.dE > 0 ? "+" : "") + p.dE.toFixed(1) + "% — " +
+      (cls.agrees
+        ? (cls.extrapolated
+          ? "<b>inside the band</b> — but only because at " + p.N + "B this curve is extrapolated outside its measured range (" +
+            cls.n_min + "–" + cls.n_max + "B) and the band is ±" + cls.band.toFixed(0) + " pts wide. Your run is the measurement there, not a test of ours: please submit it."
+          : "<b>consistent with the published curve</b>.")
+        : "<b>outside the band by " + cls.outside.toFixed(1) + " pts</b>. That is the interesting case: please submit it.") +
+      cmpNote;
+  } else {
+    var fitTxt = (cls.curveStack === "unknown")
+      ? "The curve does not record its fit stack"
+      : "The curve was fit on <b>bitsandbytes " + esc(cls.curveStack) + "</b>";
+    var runTxt = cls.runStack ? "this run used <b>" + esc(cls.runStack) + "</b>" : "this run does not record its stack";
+    document.getElementById("verdict").innerHTML =
+      fitTxt + "; " + runTxt + ". Your run reads " + (p.dE > 0 ? "+" : "") + p.dE.toFixed(1) + "% — quantization is <b>" +
+      (p.dE < 0 ? "cheaper" : "costlier") + "</b> than FP16 here and <b>" + (cls.pred < 0 ? "cheaper" : "costlier") +
+      "</b> in the fit — direction " + (cls.sameDir ? "<b>agrees</b>" : "<b>FLIPS</b> &#9888;") +
+      ". Magnitude is not attributable across stacks and is <b>not scored</b> here (see the stack rule on <a href=\"/method/\">the methodology page</a>); the point is still published as provided." +
+      cmpNote;
+  }
   box.style.display = "";
 }
 
@@ -585,11 +627,17 @@ function issueText(){
   L.push("| captured at | " + (p.timestamp || "—") + " |");
   if(link) L.push("| link | " + link + " |");
   L.push("");
-  if(cls){
+  if(cls && cls.sameStack){
     L.push("Compared against the fitted " + p.precision + " curve for " + (CURVES.arch_label[cls.arch] || cls.arch) +
-      ": predicted " + cls.pred.toFixed(1) + "%, 95% band ±" + cls.band.toFixed(1) + " pts" +
+      " (same stack, bnb " + cls.curveStack + "): predicted " + cls.pred.toFixed(1) + "%, 95% band ±" + cls.band.toFixed(1) + " pts" +
       (cls.extrapolated ? " (extrapolated outside the fitted range " + cls.n_min + "-" + cls.n_max + "B)" : "") + " → " +
       (cls.agrees ? "inside the band." : "outside the band by " + cls.outside.toFixed(1) + " pts."));
+    L.push("");
+  } else if(cls){
+    L.push("Direction-only comparison against the fitted " + p.precision + " curve for " + (CURVES.arch_label[cls.arch] || cls.arch) +
+      " (curve fit stack: " + cls.curveStack + "; this run: " + (cls.runStack || "not recorded") + "): quantization is " +
+      (p.dE < 0 ? "cheaper" : "costlier") + " than FP16 here and " + (cls.pred < 0 ? "cheaper" : "costlier") + " in the fit — direction " +
+      (cls.sameDir ? "agrees." : "FLIPS.") + " Magnitude is not graded across stacks.");
     L.push("");
   }
   L.push("- [x] This is a real run on the hardware named above.");
@@ -711,7 +759,7 @@ function deepValidate(j){
   else if(hz < 10) out.push(["fail", "Sample rate", hz + " Hz is below the 10 Hz floor - not comparable."]);
   else out.push(["pass", "Sample rate", hz + " Hz (\u2265 10 Hz)"]);
 
-  if(!th) out.push(["warn", "Thermal state", "No <b>thermal</b> block. The container does not emit one yet, so this run cannot be sorted into a thermal mode."]);
+  if(!th) out.push(["warn", "Thermal state", "No <b>thermal</b> block. Pre-v1.1 sessions and non-container tools do not emit one, so this run cannot be sorted into a thermal mode."]);
   else if(th.basis === "unavailable") out.push(["warn", "Thermal state", "Reported honestly as <b>unavailable</b> - comparable within that mode only."]);
   else out.push(["pass", "Thermal state", esc(th.mode) + " \u00b7 start " + esc(th.temperature_start_c) + "\u00b0C \u00b7 peak " + esc(th.temperature_peak_c) + "\u00b0C"]);
 
@@ -858,11 +906,11 @@ function renderGallery(){
   var rows = GALLERY.filter(function(e){
     if(FILTER === "all") return true;
     if(FILTER === "NF4" || FILTER === "INT8") return e.precision === FILTER;
-    var cls = classify({ arch:e.arch, precision:e.precision, N:e.params_b, dE:e.dE });
+    var cls = classify({ arch:e.arch, precision:e.precision, N:e.params_b, dE:e.dE, bnb:e.bnb });
     if(!cls) return false;
-    if(FILTER === "untested") return cls.agrees && cls.extrapolated;
-    if(FILTER === "confirm") return cls.agrees && !cls.extrapolated;
-    return !cls.agrees;
+    if(FILTER === "untested") return !cls.sameStack || (cls.agrees && cls.extrapolated);
+    if(FILTER === "confirm") return cls.sameStack && cls.agrees && !cls.extrapolated;
+    return cls.sameStack && !cls.agrees;
   });
   if(!GALLERY.length){
     document.getElementById("filters").style.display = "none";
@@ -874,7 +922,7 @@ function renderGallery(){
   }
   document.getElementById("filters").style.display = "";
   host.innerHTML = rows.map(function(e){
-    var cls = classify({ arch:e.arch, precision:e.precision, N:e.params_b, dE:e.dE });
+    var cls = classify({ arch:e.arch, precision:e.precision, N:e.params_b, dE:e.dE, bnb:e.bnb });
     var n = e.n == null ? 1 : e.n;
     return '<div class="entry">' +
       '<div class="who">' + esc(e.handle) + (e.affiliation ? ' · <span class="meta">' + esc(e.affiliation) + '</span>' : '') + '</div>' +
@@ -925,20 +973,24 @@ function renderGoal(){
 }
 
 function renderStats(){
-  var archs = {}, conf = 0, disp = 0, untested = 0;
+  var archs = {}, conf = 0, disp = 0, untested = 0, unscored = 0;
   GALLERY.forEach(function(e){
     if(e.arch) archs[e.arch] = 1;
-    var cls = classify({ arch:e.arch, precision:e.precision, N:e.params_b, dE:e.dE });
+    var cls = classify({ arch:e.arch, precision:e.precision, N:e.params_b, dE:e.dE, bnb:e.bnb });
     /* A point where our curve is extrapolating is neither a confirmation nor a refutation:
-       counting it as "consistent" would let a wide band buy us credit. */
-    if(cls){ if(!cls.agrees) disp++; else if(cls.extrapolated) untested++; else conf++; }
+       counting it as "consistent" would let a wide band buy us credit. A point from another
+       stack (or without a recorded stack) is not scored at all — direction only. */
+    if(!cls) return;
+    if(!cls.sameStack){ unscored++; return; }
+    if(!cls.agrees) disp++; else if(cls.extrapolated) untested++; else conf++;
   });
   var n = GALLERY.length;
   var cards = [
     [n, "independent replication" + (n === 1 ? "" : "s")],
     [Object.keys(archs).length, "GPU architecture" + (Object.keys(archs).length === 1 ? "" : "s")],
     [conf + " / " + disp, "consistent / outside band"],
-    [untested, "in untested territory"]
+    [untested, "in untested territory"],
+    [unscored, "direction-only, not scored"]
   ];
   var html = cards.map(function(c){
     return '<div class="stat"><div class="v">' + c[0] + '</div><div class="k">' + c[1] + '</div></div>';
@@ -947,7 +999,7 @@ function renderStats(){
   document.getElementById("heroStats").innerHTML = html;
   renderGoal();
   document.getElementById("statsNote").innerHTML = GALLERY.length
-    ? "Counted from <code>replications.json</code>; a point is compared with the fitted curve's own 95% band (<a href=\"/method/#band\">how it is built</a>). “In untested territory” means the point sits outside the model sizes that curve was fitted on, where the band is too wide for the comparison to mean anything."
+    ? "Counted from <code>replications.json</code>; a point is compared with the fitted curve's own 95% band (<a href=\"/method/#band\">how it is built</a>) — only when its bitsandbytes version matches the curve's fit stack. “In untested territory” means the point sits outside the model sizes that curve was fitted on, where the band is too wide for the comparison to mean anything. “Direction-only” means the stack differs or is not recorded: cheaper/costlier is compared, the distance is not scored."
     : "Nothing here is a placeholder: these counters read <code>replications.json</code>, which is empty until the first real submission lands. Submit one that breaks our curve and it will be published just as prominently — disagreement is the mechanism, not the enemy.";
 }
 

@@ -888,15 +888,17 @@ sha256sum -c SHA256SUMS && bash quickstart.sh</div>
           <span class="tag" id="rrBasis"></span>
           <span class="k" id="rrSrcLabel" style="display:none">source</span><span class="v" id="rrSrc" style="font-weight:500;color:var(--muted)"></span></div>
         <div id="rrVerdict" class="verdict" style="margin-top:12px"></div>
+        <div id="rrStack" class="chartnote" style="display:none;margin-top:8px"></div>
         <div class="legend" style="margin-top:14px">
           <span><i class="swatch" style="background:var(--accent)"></i>Fitted curve (your GPU arch)</span>
           <span><i class="swatch" style="background:var(--accent);opacity:.28;width:14px;height:10px;border-radius:2px"></i>95% band (fit instability)</span>
           <span><i class="swatch" style="background:var(--nf4);width:10px;height:10px;border-radius:50%"></i>Measured anchors (n&nbsp;≥&nbsp;2)</span>
           <span><i class="swatch" style="background:transparent;border:2px dashed var(--nf4);opacity:.6;width:10px;height:10px;border-radius:50%"></i>Anchors measured once (n&nbsp;=&nbsp;1, provisional)</span>
+          <span><i class="swatch" style="background:transparent;border:1.5px dashed #fbbf24;width:10px;height:10px;border-radius:50%"></i>Cross-stack / stack not recorded — direction only, not scored</span>
           <span><i class="swatch" style="background:#fbbf24;width:10px;height:10px;border-radius:2px;transform:rotate(45deg);display:inline-block"></i>Your energy.json</span>
         </div>
         <div id="runCross"></div>
-        <p class="chartnote">Your point is placed at (model size, ΔE%) from the uploaded report and coloured by its <code>basis</code>. The fitted curve is calibrated to measured anchors for the report's GPU architecture — filled dots are replicated (n&nbsp;=&nbsp;2), hollow dots were measured once (n&nbsp;=&nbsp;1) — and beyond the largest anchor it is extrapolated. Nothing is uploaded to a server; parsing is 100% in your browser.</p>
+        <p class="chartnote">Your point is placed at (model size, ΔE%) from the uploaded report and coloured by its <code>basis</code>. The fitted curve is calibrated to measured anchors for the report's GPU architecture — filled dots are replicated (n&nbsp;=&nbsp;2), hollow dots were measured once (n&nbsp;=&nbsp;1) — and beyond the largest anchor it is extrapolated. The overlay also carries the report's <code>bitsandbytes</code> version: only a run on the curve's own fit stack is compared with the band; other stacks (including the container image's own pins when they differ) are shown for <b>direction only, not scored</b>. Nothing is uploaded to a server; parsing is 100% in your browser.</p>
         <div class="cta" style="margin-top:8px">
           <button id="runIssueCopy" class="ghost" type="button">Copy issue-ready summary</button>
           <button id="runClear" class="ghost" type="button">Clear</button>
@@ -2042,6 +2044,7 @@ const EXAMPLE_ENERGY_JSON = {
   system_under_test:{ gpu:"RTX 5090", gpu_arch:"blackwell", accelerator_count:1 },
   workload:{ model_name:"Qwen/Qwen2.5-3B-Instruct", params_b:3.0, precision:"NF4", batch_size:1, context_length:2048 },
   measurement:{ method:"NVML on-device power sampling", sample_rate_hz:10, tokens_per_run:256, iterations:10 },
+  software:{ python:"3.10.12", packages:{ torch:"2.13.0+cu121", transformers:"4.57.6", bitsandbytes:"0.43.3", accelerate:"1.14.0" } },
   measurement_source:"ILLUSTRATIVE (synthetic) — shows the shape of the on-GPU measured output; NOT a real measurement",
   results:{ total_energy_joules:9638.4, tokens_generated:2560, energy_per_token_mj:3765.0, fp16_energy_per_token_mj:3382.6, vs_fp16_energy_pct:11.3, avg_power_watts:421.0, throughput_tokens_per_s:111.8, basis:"measured" }
 };
@@ -2078,8 +2081,15 @@ function parseEnergyReport(obj){
   const basis = res.basis || "unavailable";
   if(!(N>0)) return {ok:false,error:"Could not find model size — set workload.params_b (or a size like \"7B\" in model_name)."};
   if(!isFinite(dE)) return {ok:false,error:"Missing results.vs_fp16_energy_pct (the ΔE% vs FP16)."};
+  /* Stack identity travels with the report (software.packages). A fitted curve
+     is only a magnitude reference for the bnb release it was fit on; anything
+     else is compared for direction only. Older reports have no software block. */
+  const pkgs=((obj.software&&obj.software.packages)||{});
+  const bnb=String(pkgs.bitsandbytes||(obj.software&&obj.software.bitsandbytes)||"");
+  const torch=String(pkgs.torch||(obj.software&&obj.software.torch)||"");
   return {ok:true, N, dE, arch, precision:(w.precision||"NF4"), basis, model:(w.model_name||"your model"),
           gpu:(sut.gpu||sut.gpu_arch||"—"), source:(obj.measurement_source||""),
+          bnb, torch,
           iterations:(ms.iterations!=null?+ms.iterations:null),
           sample_rate_hz:(ms.sample_rate_hz!=null?+ms.sample_rate_hz:null),
           method:(ms.method||""),
@@ -2096,6 +2106,29 @@ function basisClass(b){ b=String(b||"").toLowerCase();
 function basisColor(b){ b=String(b||"").toLowerCase();
   if(b==="measured") return "#34d399"; if(b==="interpolated") return "#38bdf8";
   if(b==="extrapolated"||b==="estimated") return "#fbbf24"; return "#94a3b8"; }
+/* Same-stack rule: a fitted curve is a magnitude reference only for runs on
+   the bitsandbytes release it was fit on. Cross-stack and unrecorded-stack
+   points are compared for direction (sign of the quantization effect) only. */
+function curveStackOf(src, prec){
+  const c=src&&CURVES.curves[src]&&CURVES.curves[src][prec];
+  return (c&&c.stack)||"unknown";
+}
+function stackRelation(pt){
+  const rc=runCurveFor(pt);
+  const cs=curveStackOf(rc.src, pt.precision);
+  const rs=String((pt&&pt.bnb)||"");
+  if(!rc.c) return {rel:"no-curve", curve:cs, run:rs, src:rc.src};
+  if(cs==="unknown") return {rel:"unknown-curve", curve:cs, run:rs, src:rc.src};
+  if(!rs) return {rel:"unknown-run", curve:cs, run:rs, src:rc.src};
+  return {rel:(rs===cs?"same":"cross"), curve:cs, run:rs, src:rc.src};
+}
+function stackGateHTML(st){
+  if(st.rel==="no-curve") return "";
+  if(st.rel==="same") return `<span class="stacktag" title="Fit and run share the bitsandbytes release">stack: bnb ${esc(st.curve)} \u2014 same-stack</span> <span style="color:var(--muted);font-weight:500">The band comparison is valid: this run is on the release the curve was fit on.</span>`;
+  if(st.rel==="cross") return `<span class="stacktag" title="Fit and run stacks differ">stack: bnb ${esc(st.run)} vs fit ${esc(st.curve)}</span> <span style="color:#fbbf24">Cross-stack \u2014 <b>direction only</b>: whether quantization is cheaper or costlier travels; this point\u2019s distance from the band is not attributable to the GPU and is <b>not scored</b>.</span>`;
+  if(st.rel==="unknown-run") return `<span class="stacktag">stack: run not recorded</span> <span style="color:#fbbf24">This report does not record its bitsandbytes version, so it cannot be attributed to the curve\u2019s fit stack${st.curve!=="unknown"?" (bnb "+esc(st.curve)+")":""} \u2014 <b>direction only, not scored</b>.</span>`;
+  return `<span class="stacktag">stack: fit not recorded</span> <span style="color:#fbbf24">The fitted curve records no software stack \u2014 <b>direction only, not scored</b>.</span>`;
+}
 function showRunResult(pt){
   lastRunPoint=pt;
   document.getElementById("runError").style.display="none";
@@ -2112,6 +2145,10 @@ function showRunResult(pt){
   if(pt.dE<-1){ v.className="verdict down"; v.style.marginTop="12px"; v.innerHTML="<span class=\"big\">↓</span> Quantization <b>saves</b> ~"+Math.abs(pt.dE).toFixed(0)+"% energy on this config — worth it."; }
   else if(pt.dE>1){ v.className="verdict up"; v.style.marginTop="12px"; v.innerHTML="<span class=\"big\">↑</span> Quantization <b>costs</b> ~"+pt.dE.toFixed(0)+"% more energy here — keep FP16 for this configuration."; }
   else { v.className="verdict"; v.style.cssText="margin-top:12px;background:rgba(56,189,248,.1);color:#7dd3fc;border:1px solid rgba(56,189,248,.3)"; v.innerHTML="<span class=\"big\">≈</span> Right at the <b>crossover</b> — essentially energy-neutral."; }
+  const st=stackRelation(pt);
+  const stEl=document.getElementById("rrStack");
+  stEl.style.display=st.rel==="no-curve"?"none":"";
+  stEl.innerHTML=stackGateHTML(st);
   drawRunCross();
 }
 function drawRunCross(){
@@ -2143,9 +2180,11 @@ function drawRunCross(){
       <line x1="${zx.toFixed(1)}" x2="${zx.toFixed(1)}" y1="${pad.t}" y2="${(pad.t+ih).toFixed(1)}" stroke="#64748b" stroke-width="1" stroke-dasharray="2 3"/>
       <text x="${(zx+6).toFixed(1)}" y="${(pad.t+13).toFixed(1)}" fill="#94a3b8" font-size="10">extrapolated (fitted) →</text>`; }
   const marks=uploadedPoints.map(p=>{ const x=X(p.N), y=Y(p.dE), col=basisColor(p.basis), s=6;
+    const st=stackRelation(p), gated=!!c&&st.rel!=="same";
     const diamond=`M ${x.toFixed(1)} ${(y-s).toFixed(1)} L ${(x+s).toFixed(1)} ${y.toFixed(1)} L ${x.toFixed(1)} ${(y+s).toFixed(1)} L ${(x-s).toFixed(1)} ${y.toFixed(1)} Z`;
     const mism=(p.arch&&src&&p.arch!==src)?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="none" stroke="${col}" stroke-width="1" stroke-dasharray="2 2"/>`:"";
-    return mism+`<path d="${diamond}" fill="${col}" stroke="#0b1020" stroke-width="1.5"/>`; }).join("");
+    const gate=gated?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 2"><title>cross-stack: direction only, not scored</title></circle>`:"";
+    return mism+gate+`<path d="${diamond}" fill="${col}" ${gated?'fill-opacity=".45"':""} stroke="#0b1020" stroke-width="1.5"/>`; }).join("");
   let yticks=[]; const step=niceStep((ymax-ymin)/5);
   for(let t=Math.ceil(ymin/step)*step;t<=ymax;t+=step) yticks.push(Math.round(t));
   const ylabels=yticks.map(t=>`<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="#1c2742" stroke-width="1"/><text x="${pad.l-8}" y="${Y(t)+4}" fill="var(--muted)" font-size="11" text-anchor="end">${t>0?"+":""}${t}%</text>`).join("");
@@ -2154,6 +2193,9 @@ function drawRunCross(){
   const bandPath=c?samples.map((s,i)=>(i?"L":"M")+X(s.x).toFixed(1)+" "+Y(s.hi).toFixed(1)).join(" ")+" "+
     samples.slice().reverse().map(s=>"L"+X(s.x).toFixed(1)+" "+Y(s.lo).toFixed(1)).join(" ")+" Z":"";
   const curveEls=c?`<path d="${bandPath}" fill="var(--accent)" fill-opacity=".13" stroke="none"/><path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>${dots}`:`<text x="${pad.l+iw/2}" y="${pad.t+ih/2}" fill="var(--muted)" font-size="12" text-anchor="middle">No fitted curve for ${ref.arch||"this GPU arch"} · ${prec} — point(s) shown on the ΔE% axis</text>`;
+  const stRef=stackRelation(ref);
+  const gateNote=(c&&stRef.rel!=="same")
+    ?`<p class="chartnote" style="color:#fbbf24;margin-top:4px">${stackGateHTML(stRef)}</p>`:"";
   document.getElementById("runCross").innerHTML=`
   <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="your energy.json on the crossover chart">
     <rect x="${pad.l}" y="${pad.t}" width="${iw}" height="${(y0-pad.t).toFixed(1)}" fill="rgba(244,63,94,.07)"/>
@@ -2165,7 +2207,7 @@ function drawRunCross(){
     ${curveEls}${marks}${xlabels}
     <text x="${pad.l+iw/2}" y="${H-4}" fill="var(--muted)" font-size="11" text-anchor="middle">Model size (parameters, B, log scale)</text>
   </svg>
-  ${c?`<p class="meta" style="margin:6px 0 0;line-height:1.55">${fitCaption(c)}</p>`:""}`;
+  ${c?`<p class="meta" style="margin:6px 0 0;line-height:1.55">${fitCaption(c)}</p>`:""}${gateNote}`;
 }
 function ingestEnergyJson(text){
   let obj; try{ obj=JSON.parse(text); }catch(_){ return runUploadError("That file isn't valid JSON."); }
@@ -2201,6 +2243,7 @@ function runIssueText(pt){
   L.push("| basis | "+pt.basis+" |");
   if(pt.iterations!=null) L.push("| decode iterations per run | "+pt.iterations+" |");
   if(pt.sample_rate_hz!=null||pt.method) L.push("| sampling | "+(pt.sample_rate_hz!=null?pt.sample_rate_hz+" Hz":"rate not reported")+(pt.method?" · "+pt.method:"")+" |");
+  if(pt.bnb) L.push("| bitsandbytes | "+pt.bnb+(pt.torch?" · torch "+pt.torch:"")+" |");
   if(pt.energy_per_token_mj!=null) L.push("| energy per token | "+pt.energy_per_token_mj+" mJ ("+(pt.energy_per_token_mj>0?(1000/pt.energy_per_token_mj).toPrecision(3):"—")+" tokens/J, GPU package — not comparable to a wall-power figure) |");
   if(pt.fp16_energy_per_token_mj!=null) L.push("| FP16 baseline | "+pt.fp16_energy_per_token_mj+" mJ/token |");
   if(pt.throughput!=null) L.push("| decode throughput | "+pt.throughput+" tok/s |");
@@ -2209,16 +2252,30 @@ function runIssueText(pt){
   L.push("");
   const rc=runCurveFor(pt), c=rc.c, src=rc.src;
   if(c){
+    const st=stackRelation(pt);
     const pred=modelCurve(pt.N,c);
     const bb=curveBand(src,pt.precision,pt.N);
     const Ns=c.anchors.map(a=>a.N), nMin=Math.min(...Ns), nMax=Math.max(...Ns);
     const inRange=isFinite(pt.N)&&pt.N>=nMin&&pt.N<=nMax;
-    const agree=!!bb&&pt.dE>=bb.lo&&pt.dE<=bb.hi;
-    L.push("Compared against the fitted "+pt.precision+" curve for "+(CURVES.arch_label[src]||src)+
-      ": predicted "+(isFinite(pred)?pred.toFixed(1)+"%":"—")+
-      ", 95% band "+(bb?bb.lo.toFixed(1)+"% to "+bb.hi.toFixed(1)+"%":"not defined at this size")+
-      (inRange?"":" (extrapolated outside the fitted range "+nMin+"–"+nMax+"B)")+" → "+
-      (agree?"inside the band.":"outside the band."));
+    const archLabel=(CURVES.arch_label[src]||src);
+    if(st.rel==="same"){
+      const agree=!!bb&&pt.dE>=bb.lo&&pt.dE<=bb.hi;
+      L.push("Compared against the fitted "+pt.precision+" curve for "+archLabel+
+        " (same stack, bnb "+st.curve+"): predicted "+(isFinite(pred)?pred.toFixed(1)+"%":"—")+
+        ", 95% band "+(bb?bb.lo.toFixed(1)+"% to "+bb.hi.toFixed(1)+"%":"not defined at this size")+
+        (inRange?"":" (extrapolated outside the fitted range "+nMin+"–"+nMax+"B)")+" → "+
+        (agree?"inside the band.":"outside the band."));
+    } else {
+      const dirAgree = !!(isFinite(pred)) && ((pt.dE<0)===(pred<0));
+      L.push("Compared against the fitted "+pt.precision+" curve for "+archLabel+
+        " for **direction only**: the curve was fit on bitsandbytes "+
+        (st.curve==="unknown"?"(not recorded)":"`"+st.curve+"`")+", this run "+
+        (st.run?"used `"+st.run+"`":"does not record its bitsandbytes version")+". "+
+        "Quantization is "+(pt.dE<0?"cheaper":"costlier")+" in the run and "+
+        (isFinite(pred)?(pred<0?"cheaper":"costlier")+" in the fit — direction "+(dirAgree?"agrees.":"**FLIPS**."):"not defined at this size.")+
+        " Magnitude is not attributable across stacks and is not scored here."+
+        (inRange?"":" (Fit range "+nMin+"–"+nMax+"B; this size extrapolates.)"));
+    }
   } else {
     L.push("No fitted "+pt.precision+" curve for "+(CURVES.arch_label[pt.arch]||pt.arch||pt.gpu||"this arch")+" yet — this point would fill exactly that gap.");
   }
@@ -2273,6 +2330,8 @@ function overlayToPoint(o){
   return {ok:true, N, dE, arch:normArchKey(o.a||o.arch||o.gpu_arch),
           precision:(o.p||o.precision||"NF4"), basis:(o.b||o.basis||"unavailable"),
           model:(o.m||o.model||"shared config"), gpu:(o.g||o.gpu||o.a||"—"),
+          bnb:String(o.bnb||(o.software&&o.software.bitsandbytes)||""),
+          torch:String(o.torch||(o.software&&o.software.torch)||""),
           source:(o.s||o.source||"shared via link (?overlay=) — decoded in your browser")}; }
 function loadOverlayFromURL(q){
   const blobs=q.getAll("overlay"); let n=0;

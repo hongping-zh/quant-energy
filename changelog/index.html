@@ -74,6 +74,37 @@
     reconstructed.</p>
 
     <div class="entry">
+      <div class="ehead"><span class="edate">2026-12-14</span><span class="etag site">site</span><span class="etag api">api</span><span class="etag container">container</span></div>
+      <h2>Overlay verdicts are now stack-aware, and the container actually runs §4.6.2 — randomized arm order behind an enforced cooldown</h2>
+      <p>Two structural gaps from one review pass. <b>1 · A measured point was scored against a curve
+      fit on someone else&#8217;s stack.</b> The overlay and the regression check graded every point
+      against the fitted band, but the container pins bitsandbytes 0.43.3 while the Ada curves were fit
+      on 0.45.5 and the 5090 re-measurement ran 0.50.2 — and the AutoDL path upgrades to &#8805;0.45
+      (itself a third stack). The standard path therefore landed users on a stack the curve was never
+      fit on, and their point was scored as if it were. Now magnitude is compared <b>only when the
+      run&#8217;s bitsandbytes version equals the curve&#8217;s fit stack</b>; everything else gets a
+      <b>direction-only verdict</b> (quantized cheaper/costlier than FP16 in the run vs in the fit,
+      flips flagged) and is <b>not scored</b> — amber dashed ring on the chart, a <code>stack</code>
+      line under the verdict, the same rule in <code>tools/check_regression.py</code> (exit 2,
+      cross-stack) and <code>build/check_measurement_pr.py</code> (direction-only residual column).
+      The <code>--share</code> overlay link now carries <code>bnb</code>/<code>torch</code>, so an
+      older link without them is treated as stack-unknown rather than scoring. Per-stack curves v2
+      remain unpublished on purpose: only Ada has &#8805;4 anchors on one stack — more would be fitted
+      noise; <a href="/coverage/">the coverage matrix</a> shows where new anchors would unlock them.
+      <b>2 · The reference implementation now satisfies the §4.6.2 it defines.</b> The container used
+      to run a fixed order (target, then FP16) with <code>cooldown_s: 0</code>, so its own default
+      report graded rung-2. <code>run</code> now draws the arm order from a recorded seed
+      (<code>--arm_seed</code> replays a session), samples the card&#8217;s idle reference before the
+      first arm, and before <b>every</b> arm polls power/temperature back to that reference (margins
+      6&nbsp;W / 5&nbsp;°C, 2&nbsp;s polls, capped by <code>--cooldown_max_s</code>, default 240&nbsp;s).
+      The thermal block records the outcome: actual <code>cooldown_s</code>, the new
+      <code>cooldown_converged</code> (a timed-out wait is <code>false</code>, not hidden), and
+      <code>arm_order: randomized</code> with the seed and sequence in <code>thermal.note</code>.
+      <code>--arm_order fixed</code> keeps the old order as an explicitly disclosed deviation, and
+      steady state is still never claimed (<code>steady_state_reached: false</code>, §4.6.4).</p>
+    </div>
+
+    <div class="entry">
       <div class="ehead"><span class="edate">2026-12-14</span><span class="etag site">site</span><span class="etag api">api</span><span class="etag data">data</span><span class="etag container">container</span></div>
       <h2>Verdicts are now stack-attributed, the Ampere dead parameter is gone, and the drift check compares answers instead of parameters</h2>
       <p>Three fixes from one review pass, each closing a way the site could mislead while looking consistent.

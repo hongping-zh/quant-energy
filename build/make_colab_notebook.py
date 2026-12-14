@@ -710,9 +710,11 @@ report = {
         "thermal_mode": "cold",
         "thermal_mode_note": (
             "cold: each arm starts from a cooled-to-idle card and a fixed warmup. The "
-            "container's --thermal_mode steady instead warms until the temperature stops "
-            "rising; the two report different energy per token on the same card and are "
-            "comparable within a mode, not across one."
+            "container's --thermal_mode is an operator label for the state you established, "
+            "not a different warm-up program: it likewise cools to idle before every arm and "
+            "always records steady_state_reached: false (a 'steady' label only asserts that "
+            "you verified a plateau externally). The two report different energy per token on "
+            "the same card and are comparable within a mode, not across one."
         ),
         "achieved_sample_rate_hz": _q["sample_rate_hz_achieved"],
         "iterations_note": "Decode iterations within one run; this is n=1.",
@@ -769,6 +771,7 @@ print("\nSaved: ecocompute-out/energy.json")
 if vs_fp16 is not None:
     import base64
 
+    _sw_pkgs = (report["software"].get("packages") or {})
     _payload = {
         "N": PARAMS_B,
         "e": vs_fp16,
@@ -778,6 +781,10 @@ if vs_fp16 is not None:
         "m": MODEL_NAME,
         "g": _gpu_name,
         "s": "Colab notebook, n=1",
+        # Stack identity: the site only compares magnitude on the curve's own
+        # fit stack; everything else is direction-only.
+        "bnb": _sw_pkgs.get("bitsandbytes") or "",
+        "torch": _sw_pkgs.get("torch") or "",
     }
     _b64 = base64.urlsafe_b64encode(json.dumps(_payload, separators=(",", ":")).encode()).decode().rstrip("=")
     print(f"Overlay your point on the curve: https://quantenergy.tech/?tab=run&overlay={_b64}")

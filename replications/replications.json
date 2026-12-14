@@ -8,6 +8,8 @@
     "model": "workload.model_name",
     "params_b": "number, workload.params_b",
     "precision": "FP16 | NF4 | INT8",
+    "bnb": "number as a string, software.packages.bitsandbytes, or null - the stack identity; magnitude is only compared with a curve fit on the same version",
+    "torch": "string, software.packages.torch, or null",
     "dE": "number, results.vs_fp16_energy_pct (signed, negative = saves energy)",
     "basis": "measured | interpolated | extrapolated",
     "n": "independent trials, integer >= 1 (declared by the contributor; the container's iterations are not trials)",

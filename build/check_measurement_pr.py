@@ -73,26 +73,45 @@ def check_csv_row(row, where):
 
 
 def fitted(params_b, arch, precision):
-    """(delta_pct, note): fitted curve value, or the estimator's note."""
+    """(delta_pct, note, est): fitted curve value, or the estimator's note."""
     try:
         est = estimate.estimate(float(params_b), arch, precision)
     except Exception as exc:  # estimator must never crash the check
-        return None, "estimator error: %s" % exc
+        return None, "estimator error: %s" % exc, None
     if "error" in est:
-        return None, est["error"]
-    return est.get("delta_pct"), None
+        return None, est["error"], None
+    return est.get("delta_pct"), None, est
 
 
 def pct(v):
     return "%+.1f%%" % v
 
 
-def residual_cell(measured, fit, note):
+def stack_relation(run_bnb, est):
+    """(relation, curve_stack): same-stack residuals get a magnitude; anything
+    else is direction-only, because quantization kernels move between bnb
+    releases and the residual would not be attributable to the GPU."""
+    curve_stack = (est or {}).get("stack") or "unknown"
+    if curve_stack == "unknown":
+        return "unknown-curve", curve_stack
+    if not run_bnb:
+        return "unknown-run", curve_stack
+    return ("same" if str(run_bnb) == str(curve_stack) else "cross"), curve_stack
+
+
+def residual_cell(measured, fit, note, relation="same", curve_stack=""):
     if fit is None:
         return "— (%s)" % note if note else "—"
     r = measured - fit
-    flag = "" if (measured < 0) == (fit < 0) else " ⚠️ sign"
-    return "%+.1f pp%s" % (r, flag)
+    sign_flip = (measured < 0) != (fit < 0)
+    if relation == "same":
+        flag = " ⚠️ sign" if sign_flip else ""
+        return "%+.1f pp%s" % (r, flag)
+    if relation == "cross":
+        return ("cross-stack: direction %s" % ("FLIPS ⚠️" if sign_flip else "agrees"))
+    if relation == "unknown-run":
+        return "not attributable (run stack not recorded)"
+    return "not attributable (fit stack not recorded)"
 
 
 def check_reports(base):
@@ -129,17 +148,23 @@ def check_reports(base):
             problems.append("`%s`: workload.precision must be NF4 or INT8, got %r"
                             % (name, prec))
         measured, fit_cell, resid = None, "—", "—"
+        stack_txt = "—"
         res = d.get("results") if isinstance(d.get("results"), dict) else {}
         vs = res.get("vs_fp16_energy_pct")
         arch = sut.get("gpu_arch") if isinstance(sut, dict) else None
+        pkgs = ((d.get("software") or {}).get("packages") or {})
+        run_bnb = pkgs.get("bitsandbytes") or ""
         if isinstance(vs, (int, float)) and arch and isinstance(params, (int, float)):
             measured = float(vs)
-            fit, note = fitted(params, arch, prec)
+            fit, note, est = fitted(params, arch, prec)
+            rel, curve_stack = stack_relation(run_bnb, est)
+            stack_txt = "bnb %s / fit %s" % (run_bnb or "not recorded", curve_stack)
             fit_cell = pct(fit) if fit is not None else "—"
-            resid = residual_cell(measured, fit, note)
+            resid = residual_cell(measured, fit, note, rel, curve_stack)
         rows.append({
             "file": name, "gpu": gpu or "?", "model": model or "?",
-            "prec": prec or "?", "measured": pct(measured) if measured is not None else "—",
+            "prec": prec or "?", "stack": stack_txt,
+            "measured": pct(measured) if measured is not None else "—",
             "fit": fit_cell, "resid": resid,
         })
     return len(changed), problems, rows
@@ -157,23 +182,26 @@ def build_comment(base, n_csv, csv_problems, old_rows, rows_md,
                  % (base, n_csv, CSV_PATH, n_rep, REP_DIR))
     if rows_md:
         parts += ["", "### New rows in `%s`" % CSV_PATH, "",
-                  "| GPU | Arch | Model | Params | Prec | ΔE measured | ΔE fitted | Residual |",
-                  "| --- | --- | --- | ---: | --- | ---: | ---: | ---: |"]
+                  "| GPU | Arch | Model | Params | Prec | Stack | ΔE measured | ΔE fitted | Residual |",
+                  "| --- | --- | --- | ---: | --- | --- | ---: | ---: | ---: |"]
         for r in rows_md:
-            parts.append("| %s | %s | %s | %s | %s | %s | %s | %s |" % (
+            parts.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
                 r["gpu"], r["arch"], r["model"], r["params"], r["prec"],
-                r["measured"], r["fit"], r["resid"]))
+                r["stack"], r["measured"], r["fit"], r["resid"]))
         parts += ["", "ΔE is energy per token vs the FP16 baseline on the same card; "
                   "fitted values come from `build/estimate.py` (published curves, "
-                  "batch 1, ctx 2048). Residuals are informational — a large residual "
-                  "is a signal worth a look, not a failed check."]
+                  "batch 1, ctx 2048). A magnitude residual (pp) is only shown when the "
+                  "row's bitsandbytes version matches the curve's fit stack; rows from "
+                  "another stack, or with either stack unrecorded, get a direction-only "
+                  "cell instead — their distance from the curve is not attributable to "
+                  "the GPU. Residuals are informational, not a failed check."]
     if rep_rows:
         parts += ["", "### New / updated replication reports", "",
-                  "| Report | GPU | Model | Prec | ΔE measured | ΔE fitted | Residual |",
-                  "| --- | --- | --- | --- | ---: | ---: | ---: |"]
+                  "| Report | GPU | Model | Prec | Stack | ΔE measured | ΔE fitted | Residual |",
+                  "| --- | --- | --- | --- | --- | ---: | ---: | ---: |"]
         for r in rep_rows:
-            parts.append("| `%s` | %s | %s | %s | %s | %s | %s |" % (
-                r["file"], r["gpu"], r["model"], r["prec"],
+            parts.append("| `%s` | %s | %s | %s | %s | %s | %s | %s |" % (
+                r["file"], r["gpu"], r["model"], r["prec"], r["stack"],
                 r["measured"], r["fit"], r["resid"]))
     if old_rows:
         parts += ["", "%d row(s) in `%s` were removed or edited in place — "
@@ -243,13 +271,15 @@ def main():
             continue
         fp16, quant = float(row["energy_fp16_j1k"]), float(row["energy_quant_j1k"])
         measured = (quant - fp16) / fp16 * 100.0
-        fit, note = fitted(row["params_b"], row["arch"], row["precision"])
+        fit, note, est = fitted(row["params_b"], row["arch"], row["precision"])
+        rel, curve_stack = stack_relation((row.get("bnb") or "").strip(), est)
         rows_md.append({
             "gpu": row["gpu"], "arch": row["arch"], "model": row["model"],
             "params": row["params_b"], "prec": row["precision"],
+            "stack": "bnb %s / fit %s" % (row.get("bnb") or "not recorded", curve_stack),
             "measured": pct(measured),
             "fit": pct(fit) if fit is not None else "—",
-            "resid": residual_cell(measured, fit, note),
+            "resid": residual_cell(measured, fit, note, rel, curve_stack),
         })
 
     n_rep, rep_problems, rep_rows = check_reports(args.base)
