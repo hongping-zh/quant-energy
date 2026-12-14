@@ -30,7 +30,7 @@ def main():
         errs = []
         for i in range(len(pts)):
             sub = pts[:i] + pts[i+1:]
-            popt, _, _, _ = fit_group(sub)
+            popt, _, _, _, _ = fit_group(sub)
             pred = model(pts[i]["N"], *popt)
             errs.append(abs(pred - pts[i]["dE"]))
             all_abs.append(abs(pred - pts[i]["dE"]))

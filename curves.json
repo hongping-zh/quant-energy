@@ -20,6 +20,7 @@
         "A": 291.8945,
         "S": 274.5289,
         "Nstar": 1.4423,
+        "degenerate": false,
         "resid_std": 26.5949,
         "n_min": 0.5,
         "n_max": 7.0,
@@ -70,12 +71,15 @@
             "n": 1
           }
         ],
-        "loo_mae": 47.455
+        "loo_mae": 47.455,
+        "stack": "0.45.5",
+        "stack_detail": "bnb 0.45.5 \u00b7 torch 2.4.1+cu121 \u00b7 CUDA 12.1 (1 of 6 rows record bnb only)"
       },
       "NF4": {
         "A": 54.2295,
         "S": 131.0936,
         "Nstar": 5.2846,
+        "degenerate": false,
         "resid_std": 11.4822,
         "n_min": 0.5,
         "n_max": 7.0,
@@ -147,7 +151,9 @@
             "n": 1
           }
         ],
-        "loo_mae": 16.123
+        "loo_mae": 16.123,
+        "stack": "0.45.5",
+        "stack_detail": "bnb 0.45.5 \u00b7 torch 2.4.1+cu121 \u00b7 CUDA 12.1"
       }
     },
     "ampere": {
@@ -155,6 +161,7 @@
         "A": 180.8252,
         "S": 127.9389,
         "Nstar": 10.082,
+        "degenerate": false,
         "resid_std": 2.4297,
         "n_min": 7.0,
         "n_max": 14.0,
@@ -184,12 +191,15 @@
             "n": 2
           }
         ],
-        "loo_mae": null
+        "loo_mae": null,
+        "stack": "unknown",
+        "stack_detail": "seed-v1.1.0 session \u2014 bnb/torch/cuda not recorded for these anchors"
       },
       "NF4": {
         "A": -1.0293,
         "S": 0.0,
-        "Nstar": 200.0,
+        "Nstar": null,
+        "degenerate": true,
         "resid_std": 2.7146,
         "n_min": 7.0,
         "n_max": 14.0,
@@ -219,7 +229,9 @@
             "n": 2
           }
         ],
-        "loo_mae": null
+        "loo_mae": null,
+        "stack": "unknown",
+        "stack_detail": "seed-v1.1.0 session \u2014 bnb/torch/cuda not recorded for these anchors"
       }
     },
     "blackwell": {
@@ -227,6 +239,7 @@
         "A": 45.8272,
         "S": 104.4224,
         "Nstar": 6.0749,
+        "degenerate": false,
         "resid_std": 2.8022,
         "n_min": 1.1,
         "n_max": 7.0,
@@ -263,7 +276,9 @@
             "n": 2
           }
         ],
-        "loo_mae": 4.846
+        "loo_mae": 4.846,
+        "stack": "unknown",
+        "stack_detail": "seed-v1.1.0 session \u2014 bnb/torch/cuda not recorded for these anchors"
       }
     },
     "turing": {
@@ -271,6 +286,7 @@
         "A": 7.925,
         "S": 79.5646,
         "Nstar": 19.2186,
+        "degenerate": false,
         "resid_std": 1.316,
         "n_min": 1.1,
         "n_max": 7.0,
@@ -307,7 +323,9 @@
             "n": 2
           }
         ],
-        "loo_mae": 5.262
+        "loo_mae": 5.262,
+        "stack": "unknown",
+        "stack_detail": "seed-v1.1.0 session \u2014 bnb/torch/cuda not recorded for these anchors"
       }
     }
   },
@@ -318,6 +336,7 @@
           "A": 291.8945,
           "S": 274.5289,
           "Nstar": 1.4423,
+          "degenerate": false,
           "resid_std": 26.5949,
           "n_min": 0.5,
           "n_max": 7.0,
@@ -368,12 +387,15 @@
               "n": 1
             }
           ],
-          "loo_mae": 47.455
+          "loo_mae": 47.455,
+          "stack": "0.45.5",
+          "stack_detail": "bnb 0.45.5 \u00b7 torch 2.4.1+cu121 \u00b7 CUDA 12.1 (1 of 6 rows record bnb only)"
         },
         "NF4": {
           "A": 46.3179,
           "S": 110.635,
           "Nstar": 3.7043,
+          "degenerate": false,
           "resid_std": 3.1585,
           "n_min": 0.5,
           "n_max": 7.0,
@@ -417,7 +439,9 @@
               "n": 1
             }
           ],
-          "loo_mae": 8.878
+          "loo_mae": 8.878,
+          "stack": "0.45.5",
+          "stack_detail": "bnb 0.45.5 \u00b7 torch 2.4.1+cu121 \u00b7 CUDA 12.1"
         }
       },
       "RTX 4090D": {
@@ -425,6 +449,7 @@
           "A": 106.0936,
           "S": 90.55,
           "Nstar": 0.381,
+          "degenerate": false,
           "resid_std": 3.6947,
           "n_min": 0.5,
           "n_max": 3.0,
@@ -461,9 +486,217 @@
               "n": 2
             }
           ],
-          "loo_mae": 8.724
+          "loo_mae": 8.724,
+          "stack": "0.45.5",
+          "stack_detail": "bnb 0.45.5 \u00b7 torch 2.4.1+cu121 \u00b7 CUDA 12.1"
         }
       }
+    }
+  },
+  "cross_stack": {
+    "blackwell": {
+      "INT8": [
+        {
+          "N": 0.5,
+          "dE": 256.4,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "A",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 0.5,
+          "dE": 259.4,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "B",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 1.1,
+          "dE": 124.9,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "A",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 1.1,
+          "dE": 123.7,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "B",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 1.5,
+          "dE": 189.5,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "A",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 1.5,
+          "dE": 188.1,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "B",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 3.0,
+          "dE": 155.0,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "A",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 3.0,
+          "dE": 149.8,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "B",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 7.0,
+          "dE": 54.8,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "A",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 7.0,
+          "dE": 59.4,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "B",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        }
+      ],
+      "NF4": [
+        {
+          "N": 0.5,
+          "dE": 15.5,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "A",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 0.5,
+          "dE": 16.1,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "B",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 1.1,
+          "dE": -0.4,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "A",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 1.1,
+          "dE": 1.5,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "B",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 1.1,
+          "dE": -0.3,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "smoke",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 1.5,
+          "dE": 1.0,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "A",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 1.5,
+          "dE": 2.7,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "B",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 3.0,
+          "dE": -8.0,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "A",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 3.0,
+          "dE": -7.4,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "B",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 7.0,
+          "dE": -31.4,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "A",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 7.0,
+          "dE": -31.7,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "A_retry",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        },
+        {
+          "N": 7.0,
+          "dE": -32.3,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "session": "B",
+          "bnb": "0.50.2",
+          "torch": "2.14.0",
+          "cuda": "13.0"
+        }
+      ]
     }
   },
   "fp16_energy": {

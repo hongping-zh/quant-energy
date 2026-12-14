@@ -73,6 +73,10 @@ def main(argv):
                 L.append('        }%s' % ("" if gi == len(gpus) - 1 else ","))
             L.append('      }%s' % ("" if ai == len(archs) - 1 else ","))
         L.append('    },')
+    if c.get("cross_stack"):
+        L.append('    // Same cells re-measured on a different software stack')
+        L.append('    // (data/rtx5090_bnb_2026-09-20.csv); shown for cross-stack spread, never fitted.')
+        L.append('    "cross_stack": %s,' % json.dumps(c["cross_stack"], separators=(",", ":")))
     L.append('    // Measured FP16 absolute decode energy (J / 1k tokens), per arch — anchors the')
     L.append("    // optimizer's absolute-energy numbers. Mirror of curves.json:fp16_energy.")
     L.append('    "fp16_energy": {')

@@ -240,11 +240,15 @@ function toolEstimate(args) {
   if (r.error)
     return { isError: true, content: [mcpText("No answer: " + r.error + "\n\n" + SCOPE_NOTE)] };
   const band = Array.isArray(r.ci) ? ` (95% band ${r.ci[0]}% … ${r.ci[1]}%)` : "";
+  const stackLine = r.stack === "unknown"
+    ? `  stack: not recorded for this fit's anchors${r.stack_range ? `; recorded values at ${a.N}B span ${r.stack_range[0]}% … ${r.stack_range[1]}%` : ""} — sign not attributable to one stack, so no quantize/stay-FP16 call\n`
+    : `  stack: ${r.stack_detail || r.stack}\n`;
   const text =
     `Quantize ${a.N}B → ${a.precision || "NF4"} on ${CURVES.arch_label[a.arch] || a.arch}:\n` +
     `  task-level ΔE vs FP16: ${r.delta_pct}%${band}\n` +
     `  recommendation: ${r.recommendation}\n` +
-    `  basis: ${r.basis} · confidence: ${r.confidence}\n\n` +
+    `  basis: ${r.basis} · confidence: ${r.confidence}\n` +
+    stackLine + `\n` +
     SCOPE_NOTE;
   return { content: [mcpText(text)], structuredContent: { input, ...r } };
 }

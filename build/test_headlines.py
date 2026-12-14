@@ -27,7 +27,9 @@ const q = JSON.parse(process.argv[2]);
 const opts = q.card ? { card: q.card } : undefined;
 const r = est.estimate(q.N, q.arch, q.precision, opts);
 console.log(JSON.stringify({delta_pct: r.delta_pct, basis: r.basis,
-                            recommendation: r.recommendation, card_used: r.card_used}));
+                            recommendation: r.recommendation, card_used: r.card_used,
+                            stack: r.stack, directional: r.directional,
+                            stack_range: r.stack_range}));
 """
 
 
@@ -65,6 +67,73 @@ CARD_CLAIMS = [
 
 DRIFT_TOL = 0.05  # percentage points between estimate.py and estimate.js
 
+# Cells whose anchors carry no recorded software stack. The estimator must not
+# issue a directional verb for these; where the same size was re-measured on a
+# newer stack, it must report the cross-stack span instead.
+# (N, arch, precision, stack, directional, stack_range, why)
+STACK_CLAIMS = [
+    (3.0, "blackwell", "NF4", "unknown", False, [-8.0, 11.7],
+     "homepage default cell: seed-v1.1.0 anchor (+11.7%) vs bnb 0.50.2 "
+     "re-tests (−8.0%/−7.4%) at RTX 5090 3B NF4 — sign not attributable"),
+    (13.0, "ampere", "NF4", "unknown", False, None,
+     "Ampere NF4 anchors come from the seed session with blank stack columns"),
+]
+
+
+def _parity(why, py, js, errs):
+    if abs(py["delta_pct"] - js["delta_pct"]) > DRIFT_TOL:
+        errs.append("Python/JS drift: %s vs %s (%s)"
+                    % (py["delta_pct"], js["delta_pct"], why))
+    for field in ("stack", "directional", "stack_range"):
+        if py.get(field) != js.get(field):
+            errs.append("Python/JS drift in %s: %r vs %r (%s)"
+                        % (field, py.get(field), js.get(field), why))
+
+
+def check_stack(claim):
+    N, arch, prec, stack_want, directional_want, range_want, why = claim
+    py = est.estimate(N, arch, prec)
+    js = js_estimate(N, arch, prec)
+    errs = []
+    for name, r in (("estimate.py", py), ("estimate.js", js)):
+        if r.get("stack") != stack_want:
+            errs.append("%s stack=%r, want %r (%s)"
+                        % (name, r.get("stack"), stack_want, why))
+        if r.get("directional") is not directional_want:
+            errs.append("%s directional=%r, want %r (%s)"
+                        % (name, r.get("directional"), directional_want, why))
+        if r.get("stack_range") != range_want:
+            errs.append("%s stack_range=%r, want %r (%s)"
+                        % (name, r.get("stack_range"), range_want, why))
+        if not directional_want and r.get("recommendation") != "depends":
+            errs.append("%s recommendation=%r but a stack-unknown cell must be "
+                        "'depends' (%s)" % (name, r.get("recommendation"), why))
+    _parity(why, py, js, errs)
+    return errs
+
+
+def check_data_invariants():
+    """curves.json shape: a dead parameter must be unrepresentable downstream."""
+    with open(os.path.join(ROOT, "curves.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    errs = []
+    for arch, byprec in data["curves"].items():
+        for prec, c in byprec.items():
+            if c["S"] == 0.0 and c.get("Nstar") is not None:
+                errs.append("%s/%s has S=0 but Nstar=%r — inert parameter "
+                            "published" % (arch, prec, c.get("Nstar")))
+            if c.get("Nstar") is None and not c.get("degenerate"):
+                errs.append("%s/%s has Nstar=null but degenerate is not true"
+                            % (arch, prec))
+            if not c.get("stack"):
+                errs.append("%s/%s has no stack tag" % (arch, prec))
+    amp = data["curves"]["ampere"]["NF4"]
+    if amp.get("Nstar") is not None or not amp.get("degenerate"):
+        errs.append("ampere/NF4 must be degenerate (Nstar=null, degenerate=true)")
+    if data["curves"]["ada"]["NF4"].get("stack") != "0.45.5":
+        errs.append("ada/NF4 stack tag lost (want '0.45.5')")
+    return errs
+
 
 def check(claim):
     N, arch, prec, basis_want, sign_want, rec_want, why = claim
@@ -83,9 +152,7 @@ def check(claim):
         if r.get("recommendation") != rec_want:
             errs.append("%s recommendation=%r, want %r (%s)"
                         % (name, r.get("recommendation"), rec_want, why))
-    if abs(py["delta_pct"] - js["delta_pct"]) > DRIFT_TOL:
-        errs.append("Python/JS drift: %s vs %s (%s)"
-                    % (py["delta_pct"], js["delta_pct"], why))
+    _parity(why, py, js, errs)
     return errs
 
 
@@ -109,24 +176,25 @@ def check_card(claim):
         if r.get("card_used") != card:
             errs.append("%s card_used=%r, want %r (%s)"
                         % (name, r.get("card_used"), card, why))
-    if abs(py["delta_pct"] - js["delta_pct"]) > DRIFT_TOL:
-        errs.append("Python/JS drift (per-card): %s vs %s (%s)"
-                    % (py["delta_pct"], js["delta_pct"], why))
+    _parity(why, py, js, errs)
     return errs
 
 
 def main():
-    bad = []
+    bad = check_data_invariants()
     for claim in CLAIMS:
         bad += check(claim)
     for claim in CARD_CLAIMS:
         bad += check_card(claim)
+    for claim in STACK_CLAIMS:
+        bad += check_stack(claim)
     if bad:
         for e in bad:
             print("FAIL: %s" % e, file=sys.stderr)
         return 1
-    print("headline consistency: %d claims + %d per-card claims OK on estimate.py and estimate.js"
-          % (len(CLAIMS), len(CARD_CLAIMS)))
+    print("headline consistency: %d claims + %d per-card + %d stack claims; "
+          "curves.json invariants OK on estimate.py and estimate.js"
+          % (len(CLAIMS), len(CARD_CLAIMS), len(STACK_CLAIMS)))
     return 0
 
 

@@ -60,11 +60,13 @@ THERMAL_TAG = {"cold": "c", "steady": "s", "unknown": "u"}
 
 
 def cells_init():
-    return {row: {s: {"deltas": [], "n": 0, "gpus": set(), "dppl": [], "thermal": set(), "prov": set()}
+    return {row: {s: {"deltas": [], "n": 0, "gpus": set(), "dppl": [], "thermal": set(),
+                     "stacks": set(), "prov": set()}
                   for s in SIZES} for row in ROWS}
 
 
-def add(cells, method, arch, params_b, delta_pct, n, gpu, dppl=None, thermal="unknown", prov=None):
+def add(cells, method, arch, params_b, delta_pct, n, gpu, dppl=None, thermal="unknown",
+        prov=None, stack=None):
     key = (method, arch)
     if key not in cells or params_b not in cells[key]:
         raise KeyError(f"no cell for {key} @ {params_b}B")
@@ -73,6 +75,9 @@ def add(cells, method, arch, params_b, delta_pct, n, gpu, dppl=None, thermal="un
     c["n"] += n
     c["gpus"].add(gpu)
     c["thermal"].add(thermal)
+    # bitsandbytes version behind this row's direction; blank -> "unknown" so a
+    # seed-session anchor can never borrow a stack tag it did not record.
+    c["stacks"].add((stack or "").strip() or "unknown")
     if prov is not None:
         c["prov"].add(prov)
     if dppl is not None:
@@ -95,7 +100,7 @@ def load(cells):
         add(cells,
             "bnb INT8" if r["precision"] == "INT8" else "bnb NF4",
             r["arch"], float(r["params_b"]), (quant / fp16 - 1) * 100,
-            int(r["n_trials"]), r["gpu"])
+            int(r["n_trials"]), r["gpu"], stack=r.get("bnb"))
 
     # ── 2. RTX 4090 paired energy+quality, 2026-08-19 ──
     for r in csv.DictReader(open(os.path.join(
@@ -104,7 +109,8 @@ def load(cells):
             "bnb INT8" if r["precision"] == "INT8" else "bnb NF4",
             r["gpu_arch"], float(r["params_b"]), float(r["vs_fp16_energy_pct"]),
             int(r["n_trials"]), "RTX 4090",
-            float(r["delta_perplexity_pct"]) if r["delta_perplexity_pct"] else None)
+            float(r["delta_perplexity_pct"]) if r["delta_perplexity_pct"] else None,
+            stack=r.get("bitsandbytes"))
 
     # ── 3. RTX 4090 INT8 repeats, n=3 per cell ──
     for r in csv.DictReader(open(os.path.join(
@@ -140,11 +146,12 @@ def load(cells):
         # a vendored text after the power sampler stopped); pre-quality reports
         # have no block and the cell keeps an empty column.
         dppl = (rep.get("quality") or {}).get("delta_vs_fp16_pct")
+        stack = ((rep.get("software") or {}).get("packages") or {}).get("bitsandbytes")
         add(cells, "bnb INT8" if wl["precision"] == "INT8" else "bnb NF4",
             rep["system_under_test"]["gpu_arch"], float(wl["params_b"]),
             float(res["vs_fp16_energy_pct"]), 1, rep["system_under_test"]["gpu"],
             dppl=float(dppl) if dppl is not None else None,
-            thermal=thermal, prov=prov)
+            thermal=thermal, prov=prov, stack=stack)
 
     # ── 5. llama.cpp GGUF, generation window re-cut from the raw traces ──
     #    (build/make_window_comparison.py; supersedes the decode-only figure
@@ -167,11 +174,13 @@ def write_csv(cells, path, source_commit):
         now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         w.writerow([f"# generated_at: {now}"])
         w.writerow([f"# source_commit: {source_commit}"])
-        w.writerow(["# schema_version: coverage-matrix-csv/2 "
-                    "(v2: provenance column, neutral filename; v1: coverage_matrix_2026-09-09.csv)"])
+        w.writerow(["# schema_version: coverage-matrix-csv/3 "
+                    "(v3: stack column with the bitsandbytes version behind each cell; "
+                    "v2: provenance column, neutral filename; v1: coverage_matrix_2026-09-09.csv)"])
         w.writerow(["method", "gpu_arch", "params_b", "vs_fp16_energy_pct_mean",
                     "vs_fp16_energy_pct_min", "vs_fp16_energy_pct_max",
-                    "n_measurements", "gpus", "delta_perplexity_pct_mean", "thermal_mode", "provenance", "denominator"])
+                    "n_measurements", "gpus", "delta_perplexity_pct_mean", "thermal_mode",
+                    "stack", "provenance", "denominator"])
         for (method, arch) in ROWS:
             denom = ("generation-only (re-cut from the raw trace)"
                      if method.startswith("llama.cpp")
@@ -186,6 +195,7 @@ def write_csv(cells, path, source_commit):
                             "; ".join(sorted(c["gpus"])),
                             round(sum(c["dppl"]) / len(c["dppl"]), 2) if c["dppl"] else "",
                             thermal_label(c["thermal"]),
+                            "+".join(sorted(c["stacks"])) if c["stacks"] else "unknown",
                             "; ".join(sorted(c["prov"])) if c["prov"] else "maintainer",
                             denom])
 
@@ -224,13 +234,18 @@ def render(cells, path):
                 lo, hi = min(c["deltas"]), max(c["deltas"])
                 spread = hi - lo > 5
                 label = f"{mean:+.0f}%"
-                ax.text(ci + 0.47, y + (0.62 if spread else 0.56), label,
+                ax.text(ci + 0.47, y + (0.74 if spread else 0.64), label,
                         ha="center", va="center", color=TXT,
                         fontsize=11.5 if len(label) <= 4 else 10.2, fontweight="bold")
                 ttag = "".join(sorted(THERMAL_TAG[m] for m in c["thermal"]))
-                ax.text(ci + 0.47, y + (0.38 if spread else 0.26),
+                ax.text(ci + 0.47, y + (0.53 if spread else 0.41),
                         f"n={c['n']} \u00b7 t={ttag}",
                         ha="center", va="center", color=MUTED, fontsize=7.5)
+                stacks = sorted(c["stacks"])
+                st = stacks[0] if len(stacks) == 1 else "mixed"
+                ax.text(ci + 0.47, y + (0.36 if spread else 0.22),
+                        f"bnb {st}", ha="center", va="center",
+                        color=MUTED, fontsize=6.3)
                 if spread:
                     ax.text(ci + 0.47, y + 0.17, f"{lo:+.0f}\u2026{hi:+.0f}", ha="center",
                             va="center", color=MUTED, fontsize=6.4)
@@ -282,7 +297,12 @@ def render(cells, path):
             "The three Volta cells are t=c, produced natively by the post-schema-1.3 container (issues #42\u201344). "
             "Compare within a mode, never across (\u00a74.6.3); the thermal-block re-tests are deliberately not pooled here.",
             ha="left", va="center", color=MUTED, fontsize=8.2)
-    ax.text(-3.6, -2.32,
+    ax.text(-3.6, -2.30,
+            "bnb = bitsandbytes version behind the cell's rows; 'unknown' = archived session with no version columns, "
+            "'mixed' = several versions pooled in the cell (full list in data/coverage_matrix.csv). "
+            "A direction is only attributable within one stack \u2014 the 5090 3B NF4 cell moved from +11.7% (seed) to \u22128.0/\u22127.4% on bnb 0.50.2.",
+            ha="left", va="center", color=MUTED, fontsize=8.2)
+    ax.text(-3.6, -2.66,
             "Volta row: community contribution by @OliverYanghoo, n=1 per cell, disclosed deviation torch 2.6.0+cu124 "
             "(the pinned CUDA-13 stack ships no sm70 wheel) \u2014 displayed, annotated, never fitted. "
             "Same rule as the 5090 9-20 session: a deviation from the pins is shown, not hidden.",
@@ -291,7 +311,7 @@ def render(cells, path):
             color=MUTED, fontsize=8.5)
 
     ax.set_xlim(-3.7, n_cols + 0.1)
-    ax.set_ylim(-2.7, n_rows + 1.7)
+    ax.set_ylim(-3.0, n_rows + 1.7)
     ax.axis("off")
     fig.tight_layout(pad=0.6)
     fig.savefig(path, facecolor=BG, bbox_inches="tight")

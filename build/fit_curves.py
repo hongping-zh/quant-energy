@@ -12,6 +12,8 @@ Constraints keep extrapolation honest:
   - S bounded by the weight-byte reduction so we never promise impossible savings
     (NF4 <= ~75 pts, INT8 <= ~50 pts on top of the penalty floor).
   - Nstar in [0.1, 200] B.
+  - a fit whose S collapses to zero is emitted as degenerate: Nstar is null, so no
+    consumer can quote a crossover scale that the data never identified (ampere NF4).
 
 Outputs curves.json consumed identically by estimate.py (Python) and estimate.js (browser).
 Also prints leave-one-out (LOO) validation: per-class MAE and 95% CI coverage.
@@ -56,6 +58,8 @@ def g(x):
 
 
 def model(N, A, S, Nstar):
+    if Nstar is None:  # degenerate curve (S pinned at 0): constant, no size term
+        return A
     return A - S * g(N / Nstar)
 
 
@@ -72,6 +76,9 @@ def load():
                 "N": float(r["params_b"]),
                 "dE": (q - fp16) / fp16 * 100.0,
                 "e_fp16_j1k": fp16,
+                "bnb": (r.get("bnb") or "").strip(),
+                "torch": (r.get("torch") or "").strip(),
+                "cuda": (r.get("cuda") or "").strip(),
             })
     return rows
 
@@ -105,9 +112,10 @@ def fit_group(pts):
     prec = pts[0]["precision"]
     scap = S_CAP.get(prec, 75.0)
     # bounds: A in [-50,300], S in [0, scap + max_penalty], Nstar in [0.1,200]
-    # Bounds regularize, they are not physics: ampere NF4 sits at S=0 / Nstar=200
-    # and the 4090D at A=max(y)+50 — those parameters are unidentified there,
-    # and no crossing is claimed from them.
+    # Bounds regularize, they are not physics: the 4090D at A=max(y)+50 and the
+    # ampere NF4 fit at S=0 are unidentified there. S=0 makes Nstar inert, so such
+    # a fit is emitted with Nstar=null + degenerate=true instead of keeping a
+    # number nobody can interpret, and no crossing is claimed from it.
     a_hi = float(max(y)) + 50.0
     s_hi = scap + max(0.0, float(max(y)))
     lo = [-50.0, 0.0, 0.1]
@@ -121,9 +129,13 @@ def fit_group(pts):
             return model(N, A, S, float(np.median(N)))
         po, _ = curve_fit(m2, N, y, p0=[p0[0], p0[1]], bounds=([lo[0], lo[1]], [hi[0], hi[1]]), maxfev=200000)
         popt = [po[0], po[1], float(np.median(N))]
-    resid = y - model(N, *popt)
+    A, S, Nstar = (float(v) for v in popt)
+    degenerate = S < 0.05  # below the 0.1-pp functional tolerance: constant in practice
+    if degenerate:
+        S, Nstar = 0.0, None
+    resid = y - model(N, A, S, Nstar)
     rstd = float(np.sqrt(np.mean(resid**2)))
-    return [float(v) for v in popt], rstd, N, y
+    return [A, S, Nstar], rstd, N, y, degenerate
 
 
 def loo(pts):
@@ -134,7 +146,7 @@ def loo(pts):
     for i in range(len(pts)):
         sub = pts[:i] + pts[i+1:]
         try:
-            popt, _, _, _ = fit_group(sub)
+            popt, _, _, _, _ = fit_group(sub)
         except Exception:
             return None
         pred = model(pts[i]["N"], *popt)
@@ -154,7 +166,7 @@ def crossover_status(pts, A, S, Nstar):
     anchor is an extrapolation ('beyond_max'); S <= A means the curve never
     crosses zero ('not_crossed')."""
     n_params = 3 if len(pts) >= 3 else 2
-    if len(pts) <= n_params:
+    if len(pts) <= n_params or Nstar is None:
         return "underdetermined", None
     if not (S > A > 0):
         return "not_crossed", None
@@ -164,10 +176,35 @@ def crossover_status(pts, A, S, Nstar):
     return "bracketed", xover
 
 
+def stack_info(pts):
+    """Software stack behind one fitted group, from the measured.csv columns.
+
+    The bnb version is the primary tag; torch/CUDA ride along as detail. Any
+    row without a recorded stack downgrades the whole group to "unknown" — the
+    fit mixes those sessions, so no single version may be claimed for it.
+    """
+    bnbs = sorted({p["bnb"] for p in pts if p["bnb"]})
+    if not bnbs or len(bnbs) > 1 or any(not p["bnb"] for p in pts):
+        if bnbs:
+            detail = "mixed stacks: bnb " + ", ".join(bnbs) + " plus rows without a recorded stack"
+        else:
+            detail = "seed-v1.1.0 session — bnb/torch/cuda not recorded for these anchors"
+        return "unknown", detail
+    torchs = sorted({p["torch"] for p in pts if p["torch"]})
+    cudas = sorted({p["cuda"] for p in pts if p["cuda"]})
+    missing = sum(1 for p in pts if not p["torch"])
+    detail = "bnb %s · torch %s · CUDA %s" % (
+        bnbs[0], "/".join(torchs) or "not recorded", "/".join(cudas) or "not recorded")
+    if missing:
+        detail += " (%d of %d rows record bnb only)" % (missing, len(pts))
+    return bnbs[0], detail
+
+
 def fit_entry(pts):
     """Fit one group and return its curves.json entry (anchors included)."""
-    popt, rstd, N, y = fit_group(pts)
+    popt, rstd, N, y, degenerate = fit_group(pts)
     A, S, Nstar = popt
+    stack, stack_detail = stack_info(pts)
     status, xover = crossover_status(pts, A, S, Nstar)
     # n = independent repeated trials behind the point; n=1 points are drawn
     # hollow on the site so they are not read as v1.1.0-grade replicated data.
@@ -176,7 +213,9 @@ def fit_entry(pts):
                for p in sorted(pts, key=lambda p: (p["N"], p["gpu"]))]
     loo_mae = loo(pts)
     return {
-        "A": round(A, 4), "S": round(S, 4), "Nstar": round(Nstar, 4),
+        "A": round(A, 4), "S": round(S, 4),
+        "Nstar": (None if Nstar is None else round(Nstar, 4)),
+        "degenerate": degenerate,
         "resid_std": round(rstd, 4),
         "n_min": round(float(min(N)), 3), "n_max": round(float(max(N)), 3),
         "n_distinct": len(set(N)),
@@ -184,7 +223,36 @@ def fit_entry(pts):
         "crossover_status": status,
         "anchors": anchors,
         "loo_mae": (round(loo_mae, 3) if loo_mae is not None else None),
+        "stack": stack,
+        "stack_detail": stack_detail,
     }
+
+
+def cross_stack():
+    """Same cells re-measured on a different stack (the 2026-09-20 RTX 5090 sessions).
+
+    Published separately from the grid (deliberately not pooled): the per-curve
+    stack tag says whether a fit's own anchors recorded their versions, and this
+    block lets the estimator show the cross-stack spread when they did not.
+    """
+    out = {}
+    path = os.path.join(os.path.dirname(HERE), "data", "rtx5090_bnb_2026-09-20.csv")
+    if not os.path.exists(path):
+        return out
+    with open(path) as f:
+        for r in csv.DictReader(f):
+            if (r.get("basis") or "measured") != "measured":
+                continue
+            arch = r.get("gpu_arch") or "blackwell"
+            out.setdefault(arch, {}).setdefault(r["precision"], []).append({
+                "N": float(r["params_b"]), "dE": round(float(r["vs_fp16_pct"]), 1),
+                "gpu": r["gpu"], "session": r["session"],
+                "bnb": r["bitsandbytes"], "torch": r["torch"], "cuda": r["torch_cuda"],
+            })
+    for byprec in out.values():
+        for entries in byprec.values():
+            entries.sort(key=lambda e: (e["N"], e["session"]))
+    return out
 
 
 def main():
@@ -201,9 +269,10 @@ def main():
         xover = entry["crossover_b"]
         xs = f"{xover:.2f}B" if xover else entry["crossover_status"]
         lm = f"{entry['loo_mae']:.2f}" if entry["loo_mae"] is not None else "n/a"
+        ns = "null" if entry["Nstar"] is None else f"{entry['Nstar']:6.2f}"
         print(f"  {arch:10s} {prec:4s}  A={entry['A']:7.2f} S={entry['S']:7.2f} "
-              f"Nstar={entry['Nstar']:6.2f} resid_std={entry['resid_std']:5.2f} "
-              f"crossover={xs:>16s} LOO_MAE={lm}")
+              f"Nstar={ns:>6s} resid_std={entry['resid_std']:5.2f} "
+              f"crossover={xs:>16s} LOO_MAE={lm} stack={entry['stack']}")
 
     # Per-card fits for architecture classes that pool more than one physical
     # card: a pooled class curve is an average, and on Ada the two cards fit
@@ -226,9 +295,9 @@ def main():
                 per_card.setdefault(arch, {}).setdefault(gpu, {})[prec] = entry
                 xover = entry["crossover_b"]
                 xs = f"{xover:.2f}B" if xover else entry["crossover_status"]
+                ns = "null" if entry["Nstar"] is None else f"{entry['Nstar']:6.2f}"
                 print(f"  {arch:10s} {gpu:10s} {prec:4s}  A={entry['A']:7.2f} "
-                      f"S={entry['S']:7.2f} Nstar={entry['Nstar']:6.2f} "
-                      f"crossover={xs:>16s}")
+                      f"S={entry['S']:7.2f} Nstar={ns:>6s} crossover={xs:>16s}")
 
     out = {
         "model": "dE_pct(N) = A - S * (N/Nstar)/(1 + N/Nstar)",
@@ -237,6 +306,7 @@ def main():
         "borrow": BORROW,
         "curves": curves,
         "per_card": per_card,
+        "cross_stack": cross_stack(),
         "fp16_energy": fp16_baseline(rows),
         "hardware": HARDWARE,
     }

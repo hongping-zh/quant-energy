@@ -34,6 +34,8 @@ def _g(x):
 
 
 def _model(N, c):
+    if c.get("Nstar") is None:  # degenerate curve (S pinned at 0): constant in N
+        return c["A"]
     return c["A"] - c["S"] * _g(N / c["Nstar"])
 
 
@@ -169,6 +171,30 @@ def estimate(N, arch, precision, data=None, batch=1, ctx=CTX_BASE, card=None):
         verdict = (f"{precision} ~ {delta:+.0f}% energy, but the range crosses zero — "
                    f"near the crossover; verify on your stack.")
 
+    # Stack provenance gates the direction. A fit whose anchors never recorded
+    # their bnb/torch/CUDA versions cannot support a quantize / stay-FP16 call:
+    # the same cell moved sign on a newer stack, so the answer is a range over
+    # recorded stacks, not a direction.
+    stack = c.get("stack") or "unknown"
+    stack_detail = c.get("stack_detail") or ""
+    stack_unknown = stack == "unknown"
+    stack_range = None
+    if stack_unknown:
+        vals = [a["dE"] for a in c["anchors"] if abs(a["N"] - N) < 1e-6]
+        for e in ((data.get("cross_stack") or {}).get(src_arch, {}).get(precision) or []):
+            if abs(e["N"] - N) < 1e-6:
+                vals.append(e["dE"])
+        if vals:
+            stack_range = [round(min(vals), 1), round(max(vals), 1)]
+        span = ""
+        if stack_range and stack_range[0] != stack_range[1]:
+            span = (f" recorded values across stacks span {stack_range[0]:+.1f}% to "
+                    f"{stack_range[1]:+.1f}% at this size;")
+        recommendation = "depends"
+        verdict = (f"{precision} ~ {delta:+.0f}% energy, but the anchors' software stack was "
+                   f"not recorded —{span} the sign is not attributable to one stack, so no "
+                   f"quantize/stay-FP16 call is made.")
+
     notes = []
     if single_trial:
         n_str = ", ".join(sorted({a["gpu"] for a in exact}))
@@ -225,6 +251,19 @@ def estimate(N, arch, precision, data=None, batch=1, ctx=CTX_BASE, card=None):
     if modelled:
         notes.append(f"Batch/context effect is modelled (batch={batch}, context={ctx}) — "
                      f"not yet measured; treated as savings shrinking toward zero.")
+    if stack_unknown:
+        notes.append("Software-stack provenance not recorded for this curve: its anchors come "
+                     "from the v1.1.0 seed session with bnb/torch/cuda blank in "
+                     "build/measured.csv. Re-measuring the same cell on bnb 0.50.2 moved the "
+                     "sign (RTX 5090 3B NF4: recorded anchor +11.7%; new stack −8.0% … −7.4%), "
+                     "so no directional verdict is issued.")
+    if c.get("degenerate"):
+        span_pts = max(a["dE"] for a in c["anchors"]) - min(a["dE"] for a in c["anchors"])
+        notes.append(f"Degenerate fit (Nstar=null, S=0): the anchors span only {span_pts:.1f} pts "
+                     f"— less than the 8.2-pt single-trial disagreement documented between "
+                     f"repeated runs of one configuration (method page). The ≈{c['A']:+.0f}% "
+                     f"constant is a no-trend observation, not a measurable saving, and no shape "
+                     f"or crossover is claimed from it.")
 
     out = {
         "delta_pct": round(delta, 1),
@@ -240,6 +279,10 @@ def estimate(N, arch, precision, data=None, batch=1, ctx=CTX_BASE, card=None):
         "weight_gb": weight_gb(N, precision),
         "weight_gb_fp16": weight_gb(N, "FP16"),
         "notes": notes,
+        "stack": stack,
+        "stack_detail": stack_detail,
+        "stack_range": stack_range,
+        "directional": not stack_unknown,
     }
     if card_used:
         out["card_used"] = card_used

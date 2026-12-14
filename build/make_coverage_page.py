@@ -93,9 +93,10 @@ def render(cells):
                 n = c["n_measurements"]
                 cls = "good" if v < 0 else "bad"
                 tds.append(
-                    '<td class="m %s" title="n=%s measurement(s); thermal %s">'
+                    '<td class="m %s" title="n=%s measurement(s); thermal %s; stack %s">'
                     "<span>%+.1f%%</span><small>n=%s</small></td>"
-                    % (cls, html.escape(n), html.escape(c["thermal_mode"]), v, html.escape(n))
+                    % (cls, html.escape(n), html.escape(c["thermal_mode"]),
+                       html.escape(c["stack"]), v, html.escape(n))
                 )
             else:
                 tds.append('<td class="e"><a href="#%s">claim</a></td>' % cell_slug(m, a, s))
@@ -232,7 +233,10 @@ def render(cells):
     <p class="meta" style="margin-top:14px">Measured cells show the mean change in energy per token vs FP16 and the
     measurement count (n), as of the matrix build <b>%(generated_at)s</b>. Source:
     <a href="https://github.com/hongping-zh/quant-energy/blob/main/data/coverage_matrix.csv" target="_blank" rel="noopener">data/coverage_matrix.csv</a>.
-    Every number states its window (generation-only) and its thermal mode (t) in the cell tooltip.</p>
+    Every number states its window (generation-only) and its thermal mode (t) and software stack (bnb) in the cell tooltip.
+    <b>A direction only counts within one stack:</b> the RTX 5090 3B NF4 cell measured +11.7%% in the seed session
+    (bnb/torch/cuda not recorded) and &#8722;8.0%%/&#8722;7.4%% when re-measured on bnb 0.50.2, so an
+    <i>unknown</i> stack tag means "not attributable", not "neutral".</p>
   </div>
 
   <div class="card">

@@ -74,12 +74,50 @@
     reconstructed.</p>
 
     <div class="entry">
+      <div class="ehead"><span class="edate">2026-12-14</span><span class="etag site">site</span><span class="etag api">api</span><span class="etag data">data</span><span class="etag container">container</span></div>
+      <h2>Verdicts are now stack-attributed, the Ampere dead parameter is gone, and the drift check compares answers instead of parameters</h2>
+      <p>Three fixes from one review pass, each closing a way the site could mislead while looking consistent.
+      <b>1 · The homepage&#8217;s default answer had the wrong sign for a current stack.</b> The default view
+      (RTX 5090 / 3B / NF4) showed <b>+11.7%</b> from the seed-v1.1.0 rows — whose <code>bnb</code>,
+      <code>torch</code> and <code>cuda</code> columns are blank — while the same cell re-measured on
+      bnb 0.50.2 reads <b>&#8722;8.0% / &#8722;7.4%</b>. The coverage matrix had no stack column at all
+      (the visible “unknown” was <code>thermal_mode</code>), so nothing in the matrix or the homepage could say
+      “this point comes from an old stack”. Now <code>data/coverage_matrix.csv</code> carries a
+      <b><code>stack</code> column</b> (schema v3, per-cell bitsandbytes version, <code>unknown</code> when the
+      archive never recorded it, <code>mixed</code> where versions are pooled), the matrix PNG tags every cell,
+      and every verdict area shows a <b><code>stack: unknown / 0.45.5</code></b> chip. When the stack is unknown
+      the site issues <b>no directional verb</b>: the bar-demo verdict, hint, ecoGate, decision brief, estimator
+      meta line and machine-readable report all switch to “not attributable to one stack”, and the estimator
+      quotes the recorded cross-stack range instead (RTX 5090 3B NF4: <b>&#8722;8.0% … +11.7%</b> at that size).
+      <code>curves.json</code> gains per-curve <code>stack</code>/<code>stack_detail</code> and a
+      <code>cross_stack</code> block built from <code>data/rtx5090_bnb_2026-09-20.csv</code> (published, never
+      fitted); the JSON report adds <code>stack</code>, <code>stack_detail</code>, <code>stack_range</code>,
+      <code>directional</code> fields, and <code>eco_gate</code> stays <code>unresolved</code> for unknown
+      stacks.
+      <b>2 · Ampere NF4 no longer publishes a dead parameter.</b> The fit has S=0, which made
+      <code>Nstar</code> inert — yet the release carried <code>Nstar=200.0</code>, manually copied from 89.98 to
+      match the published curve. A consumer could not tell a fitted value from a hand-typed one. The fit now
+      ships <b><code>Nstar: null</code> with <code>degenerate: true</code></b>, so downstream code physically
+      cannot quote a crossover scale from it; the estimator treats it as a constant. The notes also state the
+      anchor span (6.6 pts) is smaller than the documented 8.2-pt single-trial disagreement — the ≈&#8722;1%
+      constant is a no-trend observation, not a measured saving. All S=0 ⇒ <code>Nstar=null</code> is now a
+      test invariant.
+      <b>3 · The weekly drift check now compares answers, not parameters.</b> It used to compare fitted
+      parameters, so the inert <code>Nstar</code> produced a false positive (89.98 vs 200.0) whose &#8220;fix&#8221;
+      was a manual copy — every re-fit would have needed another hand-sync to stay green. The check now
+      evaluates the model at several sizes across <code>n_min..n_max</code> and requires predicted ΔE to agree
+      within <b>0.1 points</b>, treating <code>Nstar=null</code> as the degenerate constant — which is what it
+      was always meant to protect: that the dry-run answer matches the published curve.</p>
+    </div>
+
+    <div class="entry">
       <div class="ehead"><span class="edate">2026-12-14</span><span class="etag site">site</span><span class="etag api">api</span><span class="etag container">container</span></div>
       <h2>Pre-implementation cleanup: honest Ampere wording, an experimental ecoGate, a per-card selector — and the container's drift mirror resynced</h2>
       <p>Four fixes from the same review round — none of them a number change — plus the per-card switching the review&#8217;s tail item asked for. <b>Correction — Ampere fit wording:</b>
       the 3-anchor fit was described as “exact, zero-residual”. That was wrong: 3 points for 3 parameters means
       <i>no residual degrees of freedom</i>, and the constrained fit still lands with a residual of
-      <b>≈2.7 pts (NF4) / ≈2.4 pts (INT8)</b> while pinning S=0 and N*=200 at the parameter bounds. The estimator
+      <b>≈2.7 pts (NF4) / ≈2.4 pts (INT8)</b> while pinning S=0 at the parameter bound (the fit now publishes
+      <code>Nstar: null</code> with <code>degenerate: true</code> instead of a meaningless 200 — see the entry above). The estimator
       notes (<code>estimate.js</code>, <code>build/estimate.py</code>), the method page and the
       <code>fit_curves.py</code> comment now say that; the <code>underdetermined</code> status and the published
       numbers are unchanged. <b>ecoGate:</b> the <em>Your model</em> tab&#8217;s zone bar no longer uses a hardcoded
@@ -88,6 +126,9 @@
       <b>experimental</b>. <b>Sync:</b> the container&#8217;s <code>REFERENCE</code> mirror and
       <code>curves.snapshot.json</code> still said ampere&nbsp;NF4 <code>Nstar=89.9821</code>; both now match the
       published <code>200.0</code> (S=0 — ΔE unaffected), so the weekly live-drift check is green again.
+      <em>(Superseded later the same day: S=0 makes <code>Nstar</code> inert, so the hand-copy was the wrong fix —
+      the fit now publishes <code>Nstar: null</code> with <code>degenerate: true</code>, and the drift check compares
+      predicted ΔE instead of parameters. See the entry above.)</em>
       <b>Copy:</b> /bench/&#8217;s diagram note, the method page&#8217;s row-29 description and USAGE_GUIDE&#8217;s
       Ampere 13B scenario now match the unresolved-crossing and per-row-stack facts, and the 4090D&#8217;s
       bound-pinned intercept A is explicitly flagged as unidentifiable rather than a physical level.

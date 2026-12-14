@@ -498,6 +498,13 @@
     that session does not record them. In particular, <b>both Ada cards' anchors come from the same 2026-07-24 stack</b>
     (bitsandbytes 0.45.5, torch 2.4.1+cu121), which is what makes the 15–24 pt per-card gap a card property rather
     than a stack artifact — see the per-card fits above.</p>
+    <p class="meta" style="margin:0 0 14px;line-height:1.6"><b>Stack tag on every matrix cell:</b> the
+    <a href="https://github.com/hongping-zh/quant-energy/blob/main/data/coverage_matrix.csv" target="_blank" rel="noopener">coverage matrix</a>
+    now carries a <code>stack</code> column (the bitsandbytes version behind that cell); <code>unknown</code> means the
+    archived session never recorded its versions — the seed-v1.1.0 rows (T4, RTX 5090, A800) and the INT8 repeats.
+    Such cells are shown but carry no directional claim: the RTX 5090 3B NF4 cell reads +11.7% in the seed session and
+    −8.0%/−7.4% when the same cell is re-measured on bnb 0.50.2, so its sign belongs to a stack, not to the card alone.
+    The 2026-09-20 re-tests are published for exactly that spread and are never pooled into the fits.</p>
     <ul class="meta" style="margin:0;padding-left:20px;line-height:1.8">
       <li><b>Hardware (Ada anchor card):</b> NVIDIA GeForce RTX 4090 · 24 GB · compute capability 8.9 · CUDA build
       <code>12.1</code> · NVIDIA driver <code>535.146.02</code> in the August sessions (the July driver is in

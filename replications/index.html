@@ -408,7 +408,7 @@ function curveFor(arch, precision){
   var c = CURVES.curves[a] && CURVES.curves[a][precision];
   return c ? { arch:a, c:c } : null;
 }
-function predict(c, N){ var x = N / c.Nstar; return c.A - c.S * (x / (1 + x)); }
+function predict(c, N){ if(c.Nstar==null) return c.A; var x = N / c.Nstar; return c.A - c.S * (x / (1 + x)); }
 
 /* Same sigma the estimator and the fitted chart use (estimate.js): the fit's own instability,
    widened by log-distance outside the measured size range. A band that ignored the
