@@ -60,7 +60,7 @@
   <div class="wrap">
     <div class="top">
       <div class="brand">Eco<span>Compute</span> · Contribute</div>
-      <nav class="nav"><a href="/">Tool</a><a href="/measured/">Evidence</a><a href="/changelog/">Changelog</a><a href="/container/">Container</a><a href="/replications/">Replications</a><a href="/method/">Protocol</a><a href="/cite/">Cite</a><a href="/blog/">Findings</a></nav>
+      <nav class="nav"><a href="/">Tool</a><a href="/measured/">Evidence</a><a href="/coverage/">Coverage</a><a href="/changelog/">Changelog</a><a href="/container/">Container</a><a href="/replications/">Replications</a><a href="/method/">Protocol</a><a href="/cite/">Cite</a><a href="/blog/">Findings</a></nav>
     </div>
 
     <h1>How to contribute</h1>
@@ -131,6 +131,7 @@
       <li><b>A different model size</b> — especially in the crossover region (2B–8B).</li>
       <li><b>A different backend</b> — currently almost all data is bitsandbytes. llama.cpp, vLLM, TensorRT-LLM are all welcome.</li>
       <li><b>Batch sizes &gt; 1 or context lengths ≠ 2048</b> — the entire variable matrix is empty for these. This is the biggest data gap.</li>
+      <li><b>An empty coverage-matrix cell</b> — the <a href="/coverage/">claim-a-cell page</a> lists every unmeasured cell (method × architecture × size) with a pinned one-command recipe for it.</li>
     </ul>
 
     <div class="callout" style="border-color:rgba(251,191,36,.4);background:linear-gradient(135deg,var(--panel),rgba(251,191,36,.04))">

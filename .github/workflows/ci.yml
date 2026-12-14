@@ -34,6 +34,11 @@ jobs:
       - name: headline claims vs estimator (Python + JS)
         run: python3 build/test_headlines.py
 
+      # /coverage/ renders from data/coverage_matrix.csv and coverage_grid.py,
+      # the same sources as the PNG matrix - fail when the committed page drifts.
+      - name: coverage page is current
+        run: python3 build/make_coverage_page.py --check
+
       - name: optimizer parity (Python vs JS)
         run: python3 build/test_optimize.py
 

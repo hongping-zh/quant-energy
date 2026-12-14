@@ -46,29 +46,7 @@ SAVE = "#10b981"     # energy saving
 COST = "#f43f5e"     # energy penalty
 EMPTY = "#161d3a"
 
-SIZES = [0.5, 1.1, 1.5, 3.0, 7.0, 8.0, 9.0, 14.0]
-SIZE_LABELS = ["0.5B", "1.1B", "1.5B", "3B", "7B", "8B", "9B", "14B"]
-
-ARCH_LABEL = {
-    "volta": "Volta",
-    "turing": "Turing",
-    "ampere": "Ampere",
-    "ada": "Ada",
-    "blackwell": "Blackwell",
-}
-
-# (method, arch) rows, in the order they are drawn
-ROWS = [
-    ("bnb INT8", "ada"),
-    ("bnb INT8", "ampere"),
-    ("bnb NF4", "volta"),
-    ("bnb NF4", "turing"),
-    ("bnb NF4", "ampere"),
-    ("bnb NF4", "ada"),
-    ("bnb NF4", "blackwell"),
-    ("llama.cpp Q4_0", "ada"),
-]
-SPLIT_BEFORE = ("llama.cpp Q4_0", "ada")   # runtime / workload shape changes here
+from coverage_grid import ARCH_LABEL, ROWS, SIZES, SIZE_LABELS, SPLIT_BEFORE
 
 
 # Thermal mode tags, spec §4.6: c = cold, s = steady, u = unknown.
