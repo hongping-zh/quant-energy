@@ -1145,7 +1145,7 @@ sha256sum -c SHA256SUMS && bash quickstart.sh</div>
 /* ===== Real measured data (J per 1k tokens) ===== */
 /* RTX 4090D: dataset.md (n=2 gradient); T4 / RTX 5090: *_benchmark_results.csv; A800: a800_summary.csv (int8_default) */
 /* RTX 4090: ecocompute-mlcube AutoDL sweep, direct NVML @10Hz, 256 tok/run, 10 iters, batch 1 (n=1) */
-const DATASET_VERSION = "v1.1.0"; // seed dataset these anchors and curves come from; keep in sync with /measured/ and the DAS
+const DATASET_VERSION = "v1.2.0"; // main dataset (DOI 10.5281/zenodo.24709376); anchors/curves include the v1.1.0 seed rows; keep in sync with /measured/ and the DAS
 const DATA = {
   "RTX 4090D": {
     label: "RTX 4090D · Ada · 24GB",
@@ -1338,7 +1338,7 @@ function renderCross(gpuKey, selIdx){
   for(let t=Math.ceil(ymin/step)*step; t<=ymax; t+=step) yticks.push(Math.round(t));
 
   // n = 1 points are drawn hollow on a faded line so a single-trial supplement is
-  // never read as carrying the same confidence as a replicated v1.1.0 point.
+  // never read as carrying the same confidence as a replicated v1.2.0 point.
   function line(p,col,dash){
     const pts=ms.map(m=>({x:m.size,d:dPct(m,p),n:trials(m),name:m.name})).filter(o=>o.d!=null);
     if(pts.length<1) return "";
@@ -1643,7 +1643,7 @@ function replFor(arch, precision){
 }
 
 /* Anchor markers carry their replication tier: filled = n >= 2 repeated trials
-   (main dataset v1.1.0, CV < 2%), hollow = n = 1 single trial (RTX 4090 deep dive). */
+   (main dataset v1.2.0, CV < 2%), hollow = n = 1 single trial (RTX 4090 deep dive). */
 function anchorDot(a, X, Y){
   const n=(a.n==null?2:a.n);
   const t=`<title>${a.model||""} · ${a.gpu||""} · ${a.dE>0?"+":""}${a.dE}% · n = ${n}${n<2?" (single trial — provisional)":" repeated trials"}</title>`;

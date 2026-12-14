@@ -5,7 +5,7 @@ measured GPU energy curves, citation pages, blog, and the MCP endpoint
 (`/mcp` — [EcoCompute estimator](https://registry.modelcontextprotocol.io/v0.1/servers?search=ecocompute-estimator)).
 
 Every number on the site states its basis: measured (NVML, GPU-package power) or
-interpolated — never dressed up. Data: [Zenodo 10.5281/zenodo.19647290](https://doi.org/10.5281/zenodo.19647290) (CC BY 4.0).
+interpolated — never dressed up. Data: [Zenodo 10.5281/zenodo.24709376](https://doi.org/10.5281/zenodo.24709376) (main dataset v1.2.0, CC BY 4.0; the no-GPU reference values are v1.1.0 seed rows, 10.5281/zenodo.19647290).
 
 - Site architecture & decisions: [`ARCHITECTURE.md`](ARCHITECTURE.md)
 - Deployment & local dev: [`USAGE_GUIDE.md`](USAGE_GUIDE.md)

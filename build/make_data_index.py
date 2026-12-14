@@ -73,6 +73,27 @@ FILES = [
         "doi": None,
         "regenerate": "python3 build/make_coverage_matrix.py",
     },
+    {
+        "path": "data/measured.csv",
+        "title": "measured.csv (basis-labelled): input for the paper's tables and figures",
+        "kind": "roll-up",
+        "description": (
+            "The measured.csv the manuscript's table/figure scripts "
+            "(build/make_tables.py, build/make_figures.py) consume: the site's "
+            "fitted-curve anchors plus the supplementary sessions the paper "
+            "tables quote, each row carrying a basis label (28 measured, 1 "
+            "estimated - the INT8 row whose FP16 baseline was back-derived "
+            "because the report itself was not kept) and explicit n/trial "
+            "notes. Derived from build/measured.csv and the archived sessions; "
+            "not an independent measurement."
+        ),
+        "gpu": None,
+        "gpu_arch": None,
+        "session_date": "2026-11-30",
+        "measurement_window": "generation-only (see the per-row notes)",
+        "doi": "10.5281/zenodo.24709376",
+        "regenerate": None,
+    },
     # --- RTX 4090, llama.cpp window comparison --------------------------------
     {
         "path": "data/rtx4090_llamacpp_window_comparison_2026-09-24.csv",
@@ -554,12 +575,13 @@ RELATED = [
         "title": "The curve-fitting dataset (2026-07 sessions)",
         "description": (
             "29 anchors, five cards: the FP16 absolute energies and quantization "
-            "deltas the site's fitted crossover curves are built from. Not pooled "
-            "with the later supplementary sessions - those are cited by their own "
-            "DOIs."
+            "deltas the site's fitted crossover curves are built from. Carried in "
+            "the main dataset; the original seed rows are archived as v1.1.0. Not "
+            "pooled with the later supplementary sessions - those are cited by "
+            "their own DOIs."
         ),
         "url": SITE + "/build/measured.csv",
-        "doi": "10.5281/zenodo.19647290",
+        "doi": "10.5281/zenodo.24709376",
     },
     {
         "path": "curves.json",
@@ -584,8 +606,20 @@ ARCHIVES = [
     {
         "name": "EcoCompute measured dataset (main)",
         "concept_doi": "10.5281/zenodo.19647289",
+        "version_doi": "10.5281/zenodo.24709376",
+        "covers": (
+            "the published dataset behind every number on the site; includes "
+            "the v1.1.0 seed rows behind build/measured.csv and the fitted curves"
+        ),
+    },
+    {
+        "name": "EcoCompute measured dataset v1.1.0 (seed rows)",
+        "concept_doi": "10.5281/zenodo.19647289",
         "version_doi": "10.5281/zenodo.19647290",
-        "covers": "build/measured.csv and the fitted curves",
+        "covers": (
+            "the no-GPU reference values: the 2026-07 anchor rows the fitted "
+            "curves interpolate"
+        ),
     },
     {
         "name": "RTX 4090 deep dive",

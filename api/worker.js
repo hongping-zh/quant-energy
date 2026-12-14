@@ -217,7 +217,8 @@ const OPENAPI = {
 const MCP_VERSION = "1.2.0";
 const SCOPE_NOTE =
   "Scope: GPU package power measured via NVML — not wall/host power (multiply by ~1.2–1.6 for the whole node). " +
-  "RTX 4090 anchors are mostly single-run (n=1). Data: doi.org/10.5281/zenodo.19647290 (main, cross-arch) · " +
+  "RTX 4090 anchors are mostly single-run (n=1). Data: doi.org/10.5281/zenodo.24709376 (main dataset v1.2.0, cross-arch; " +
+  "this estimator interpolates its measured anchors, whose seed rows are archived as v1.1.0, doi.org/10.5281/zenodo.19647290) · " +
   "doi.org/10.5281/zenodo.22037483 (RTX 4090 deep dive) · " +
   "doi.org/10.5281/zenodo.22855133 (RTX 5090 deep dive). " +
   "Your card not covered? Measure it and submit: github.com/hongping-zh/ecocompute-mlcube (CC BY 4.0).";

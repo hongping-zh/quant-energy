@@ -53,7 +53,7 @@ energy per token.
 - One pass through this notebook is **n=1**. The optional last cell repeats both arms 5×.
 - This is **not** a certified benchmark result and not an MLPerf result.
 
-> **Why does this exist?** The [EcoCompute dataset](https://doi.org/10.5281/zenodo.19647290)
+> **Why does this exist?** The [EcoCompute dataset](https://doi.org/10.5281/zenodo.24709376)
 > shows quantization does *not* always save energy — the sign flips with model size, GPU
 > architecture and runtime. This notebook is how you check that on a GPU we do not have.
 """)
@@ -745,7 +745,9 @@ report = {
         "tool": "https://quantenergy.tech",
         "notebook": "EcoCompute Colab (no-Docker measurement path)",
         "code": "https://github.com/hongping-zh/ecocompute-mlcube",
-        "dataset_doi": "10.5281/zenodo.19647290",
+        "dataset_doi": "10.5281/zenodo.24709376",
+        # The no-GPU reference curves interpolate v1.1.0 seed rows.
+        "reference_values_doi": "10.5281/zenodo.19647290",
     },
     "notice": (
         "Not a certified benchmark result and not an MLPerf result. GPU package power only "

@@ -1,6 +1,6 @@
 {
   "schema": "quantenergy/data-index/1.0",
-  "generated_utc": "2026-11-11T02:51:45Z",
+  "generated_utc": "2026-12-14T05:43:17Z",
   "site": "https://quantenergy.tech",
   "license": "CC BY 4.0",
   "files": [
@@ -17,9 +17,26 @@
       "license": "CC BY 4.0",
       "window_note": "Every cell is on the generation window (the file name keeps its original date): the bitsandbytes rows are the container window (sampling starts after load, quantization and warm-up), and since 2026-09-24 the llama.cpp row is re-cut from its archived 100 Hz power traces (see rtx4090_llamacpp_window_comparison_2026-09-24). The llama.cpp row is still listed separately because it is a different runtime and workload shape (1x576 tokens vs 10x256), not a different denominator.",
       "regenerate": "python3 build/make_coverage_matrix.py",
-      "bytes": 3672,
-      "sha256": "59e213a075b9b307fb1e8bb676d2b12a74320b506f5b17bd2dcfc3a1841700f1",
+      "bytes": 4085,
+      "sha256": "cf07197775462f3f49a68eca7c5d4c17e55cbc61b3dae74b2cc4efb2747eafd5",
       "rows": 32
+    },
+    {
+      "path": "data/measured.csv",
+      "url": "https://quantenergy.tech/data/measured.csv",
+      "title": "measured.csv (basis-labelled): input for the paper's tables and figures",
+      "kind": "roll-up",
+      "description": "The measured.csv the manuscript's table/figure scripts (build/make_tables.py, build/make_figures.py) consume: the site's fitted-curve anchors plus the supplementary sessions the paper tables quote, each row carrying a basis label (28 measured, 1 estimated - the INT8 row whose FP16 baseline was back-derived because the report itself was not kept) and explicit n/trial notes. Derived from build/measured.csv and the archived sessions; not an independent measurement.",
+      "gpu": null,
+      "gpu_arch": null,
+      "session_date": "2026-11-30",
+      "measurement_window": "generation-only (see the per-row notes)",
+      "license": "CC BY 4.0",
+      "doi": "10.5281/zenodo.24709376",
+      "doi_url": "https://doi.org/10.5281/zenodo.24709376",
+      "bytes": 3606,
+      "sha256": "3b13d86b37a17bb4ffaa3bea5d6115721e221d142c6f148188a1c661712df8ef",
+      "rows": 29
     },
     {
       "path": "data/rtx4090_llamacpp_window_comparison_2026-09-24.csv",
@@ -343,8 +360,8 @@
       "session_date": "2026-11-10",
       "measurement_window": "generation-only (container, per its own report)",
       "license": "CC BY 4.0",
-      "bytes": 4811,
-      "sha256": "db4dd6fde931ecdb82b97e591ef73aff496fc9ad691a412d5f91d39804ccd0aa",
+      "bytes": 4916,
+      "sha256": "0a790f2c2a742015e626a6080c349509de8ff842b6f1ad02088e87a5a828ec99",
       "rows": 1
     },
     {
@@ -358,8 +375,8 @@
       "session_date": "2026-11-10",
       "measurement_window": "generation-only (container, per its own report)",
       "license": "CC BY 4.0",
-      "bytes": 4767,
-      "sha256": "9169f6bb201530d7d1d63365e32fbd968aadf761340ec5995dcfa67e15a9c1c2",
+      "bytes": 4872,
+      "sha256": "706aac6fff69be51cb95810a4c9e4a1d0e2e7398cceff99f976f444cac9a61a1",
       "rows": 1
     },
     {
@@ -373,8 +390,8 @@
       "session_date": "2026-11-10",
       "measurement_window": "generation-only (container, per its own report)",
       "license": "CC BY 4.0",
-      "bytes": 4770,
-      "sha256": "6c537cf6ecf6e336b1939b0d2c5661fa9368bc0de39e8a6b218d4a05c06c2e46",
+      "bytes": 4875,
+      "sha256": "9e2b522dc92f6f5cee03ed02bef94350d3c9f7638c4c7d4ddd4aa98f59e949f5",
       "rows": 1
     },
     {
@@ -398,9 +415,9 @@
     {
       "path": "build/measured.csv",
       "title": "The curve-fitting dataset (2026-07 sessions)",
-      "description": "29 anchors, five cards: the FP16 absolute energies and quantization deltas the site's fitted crossover curves are built from. Not pooled with the later supplementary sessions - those are cited by their own DOIs.",
+      "description": "29 anchors, five cards: the FP16 absolute energies and quantization deltas the site's fitted crossover curves are built from. Carried in the main dataset; the original seed rows are archived as v1.1.0. Not pooled with the later supplementary sessions - those are cited by their own DOIs.",
       "url": "https://quantenergy.tech/build/measured.csv",
-      "doi": "10.5281/zenodo.19647290"
+      "doi": "10.5281/zenodo.24709376"
     },
     {
       "path": "curves.json",
@@ -421,8 +438,14 @@
     {
       "name": "EcoCompute measured dataset (main)",
       "concept_doi": "10.5281/zenodo.19647289",
+      "version_doi": "10.5281/zenodo.24709376",
+      "covers": "the published dataset behind every number on the site; includes the v1.1.0 seed rows behind build/measured.csv and the fitted curves"
+    },
+    {
+      "name": "EcoCompute measured dataset v1.1.0 (seed rows)",
+      "concept_doi": "10.5281/zenodo.19647289",
       "version_doi": "10.5281/zenodo.19647290",
-      "covers": "build/measured.csv and the fitted curves"
+      "covers": "the no-GPU reference values: the 2026-07 anchor rows the fitted curves interpolate"
     },
     {
       "name": "RTX 4090 deep dive",
