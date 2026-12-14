@@ -55,14 +55,16 @@ AIGC:
 
 **结果**：
 
-- 估算能耗变化：**−18%**（基于拟合曲线）
-- Confidence: high (interpolated from A800 measurements)
-- Crossover point: ≈6B
+- 估算能耗变化：**≈−1%**（工具输出；插值自 A800 的 7–14B 锚点 −4.1% / −1.5% / +2.5%，区间 **−6.3% … +4.3%** 跨零）
+- Confidence: high（按工具的插值基准）——但 Ampere 交叉点 **unresolved**：3 个锚点 = 3 个拟合参数，不发布点估计
+- Crossover point: 无点估计
 
-**Verdict**：
-> ↓ Your 13B model is above the crossover on Ampere — NF4 saves ~18% energy.
+**Verdict**（与工具输出一致）：
+> NF4 ≈ −1% energy, but the range crosses zero — near the crossover; verify on your stack.
+>
+> 即：交叉点未确立，13B 不能读成“已过交叉点、稳省 18%”——要么在你的栈上实测，要么以省电为目标时保持 FP16。
 
-**图表**：Fitted crossover curve 显示 13B 模型位置在零线下方
+**图表**：Fitted crossover curve 不画 Ampere 交叉点（unresolved）；13B 落在零线附近的噪声带内
 
 ---
 
@@ -82,9 +84,9 @@ AIGC:
 | NF4  | 2,098 kJ | **+26%** |
 
 **Verdict**：
-> ↑ NF4 adds 26% energy — quantization actually costs more for this model.
+> ↑ NF4 adds 26% energy (2026-07 stack, bitsandbytes 0.45) — quantization actually costs more for this model.
 >
-> Stick with FP16 — no quantization config needed.
+> Stick with FP16 at this size on this card with this stack — no quantization config needed. The 2026-09 0.50.2 re-test moves this cell to ≈break-even, so check your stack before generalizing.
 
 **原因**：这就是 **Crossover 效应**——小模型的量化开销（反量化计算）超过内存带宽节省。
 
@@ -130,7 +132,7 @@ AIGC:
 |------|------|
 | **≥7B on RTX 5090** | NF4 节能 ~11%（v1.1.0 栈）/ ~32%（2026-09 bitsandbytes 0.50.2），推荐量化 |
 | **1.1B on RTX 5090** | 取决于软件栈：v1.1.0 栈 +26%（保持 FP16），0.50.2 栈 −0.4%/+1.5%（与 FP16 无法区分） |
-| **13B on A100** | NF4 节能 ~18%，推荐量化 |
+| **13B on A100** | 交叉点未定（3 锚=3 参数；−4.1%/−1.5%/+2.5% 跨零）——“省 18%”不是可引用的结论，自测或保持 FP16 |
 | **任意小模型** | 低于 Crossover 点，量化可能费电 |
 
 ---

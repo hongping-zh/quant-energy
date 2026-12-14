@@ -105,6 +105,9 @@ def fit_group(pts):
     prec = pts[0]["precision"]
     scap = S_CAP.get(prec, 75.0)
     # bounds: A in [-50,300], S in [0, scap + max_penalty], Nstar in [0.1,200]
+    # Bounds regularize, they are not physics: ampere NF4 sits at S=0 / Nstar=200
+    # and the 4090D at A=max(y)+50 — those parameters are unidentified there,
+    # and no crossing is claimed from them.
     a_hi = float(max(y)) + 50.0
     s_hi = scap + max(0.0, float(max(y)))
     lo = [-50.0, 0.0, 0.1]
@@ -143,8 +146,10 @@ def crossover_status(pts, A, S, Nstar):
     """Classify what the fit's zero crossing is worth, before any rounding.
 
     The 3-parameter model needs strictly more than 3 points to have a single
-    degree of freedom: with <= 3 points the fit is exact (zero residual) and the
-    crossing carries no uncertainty estimate. That is 'underdetermined', not a
+    degree of freedom: with <= 3 points there are no residual degrees of
+    freedom, and where the optimum lands on a parameter bound the constrained
+    fit still leaves a nonzero residual (ampere NF4: ≈2.7 pts) — the crossing
+    carries no uncertainty estimate. That is 'underdetermined', not a
     finding — no point estimate is emitted for it. A crossing beyond the largest
     anchor is an extrapolation ('beyond_max'); S <= A means the curve never
     crosses zero ('not_crossed')."""

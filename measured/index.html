@@ -315,6 +315,9 @@
       this card alone crosses at <b>≈2.7B</b>, while the 4090D — whose four anchors span only 0.5–3B — <b>does not cross within its
       measured range</b> (<code>curves.json per_card</code>); the two cards' fits disagree by far more than either band's width,
       which is why the pooled number is labelled a class average wherever it appears.
+      <b>Parameter caveat:</b> the 4090D&#8217;s intercept A (≈106) sits exactly on the fit&#8217;s constraint
+      bound (its largest anchor + 50) and is unidentifiable — the not-crossed reading rests on the four
+      measured anchors, not on A.
       <b>INT8 (bitsandbytes LLM.int8()) did not save energy at any size we tested</b> (+50% … +242%, five sizes, one card,
       n&nbsp;=&nbsp;1 each): it does lower instantaneous power, but decode throughput collapses to 9–19 tok/s
       (FP16: 39–62 tok/s), so a token ends up costing more. That is a statement about this backend on this card,

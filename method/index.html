@@ -239,7 +239,8 @@
       answer to “how wrong is this curve about a point it has not seen”. Current values:
       Ada&nbsp;NF4 <b>16.1</b>, Ada&nbsp;INT8 <b>47.5</b>, Blackwell&nbsp;NF4 <b>4.8</b>, Turing&nbsp;NF4 <b>5.3</b> points
       (Ampere has 3 anchors per precision — below the 4 needed for leave-one-out, and equal to the number of
-      fitted parameters, so its fit is exact, zero-residual and its <b>crossover is underdetermined</b>: residual
+      fitted parameters, so the fit has no residual degrees of freedom; the constrained fit still leaves a
+      ≈2.7&nbsp;pts residual (NF4; ≈2.4 for INT8), and its <b>crossover is underdetermined</b>: that residual
       spread is used and no crossing is published for it).</li>
       <li><b>Extrapolation term</b>, growing with log-distance outside the measured size range.</li>
       <li><b>Borrowed-curve and batch/context terms</b> when the answer leans on another architecture or on the
@@ -295,7 +296,7 @@ mlcube run --mlcube=. --task=energy_estimate --platform=docker</pre>
       <tr>
         <td><b>29</b></td>
         <td>Crossover-curve anchors: distinct (GPU × model × precision) points the fitted curves are calibrated on</td>
-        <td><code>build/measured.csv</code> — 29 rows: RTX 4090 ×11 · A800 ×6 · RTX 4090D ×4 · RTX 5090 ×4 · T4 ×4; each row carries its session and stack (<code>bnb</code> / <code>torch</code> / <code>cuda</code>)</td>
+        <td><code>build/measured.csv</code> — 29 rows: RTX 4090 ×11 · A800 ×6 · RTX 4090D ×4 · RTX 5090 ×4 · T4 ×4; every row carries its session, the 14 July Ada rows also carry the full stack (<code>bnb</code> / <code>torch</code> / <code>cuda</code>), and the seed rows leave the version cells blank because their archives did not record them</td>
       </tr>
       <tr>
         <td><b>42</b></td>

@@ -177,10 +177,12 @@ def estimate(N, arch, precision, data=None, batch=1, ctx=CTX_BASE):
     if c.get("crossover_b") is None and basis != "measured":
         status = c.get("crossover_status")
         if status == "underdetermined":
+            resid = c.get("resid_std")
+            resid_txt = f"still leaves a ≈{resid:.1f}-pt residual" if isinstance(resid, (int, float)) else "still leaves a nonzero residual"
             notes.append(f"Crossover unresolved: {c.get('n_distinct', 'only a few')} distinct model "
-                         f"sizes for 3 fitted parameters leave no degrees of freedom — the fit is "
-                         f"exact and its zero crossing is not statistically established, so no point "
-                         f"estimate is given.")
+                         f"sizes for 3 fitted parameters leave no residual degrees of freedom — the "
+                         f"constrained fit {resid_txt} and its zero crossing is not statistically "
+                         f"established, so no point estimate is given.")
         elif status == "not_crossed":
             notes.append("This curve does not cross zero at any measured or extrapolated size: "
                          "quantization costs energy at every model size on this architecture and precision.")

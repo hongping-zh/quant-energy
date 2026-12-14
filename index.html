@@ -697,7 +697,7 @@
         <p class="scope-mini-lead">Not a universal law: NVIDIA GPUs · single-stream decode · batch 1 · 256 tokens · n = 2 · GPU-package energy, not wall-plug. Beyond the fitted range the curve is <b>not</b> a measurement. <a href="/method/#limits">Full scope →</a></p>
       </div>
 
-      <p class="chartnote"><b>Hollow anchors were measured once</b> (n&nbsp;=&nbsp;1, the RTX 4090 deep dive) and filled anchors come from the replicated main dataset (n&nbsp;=&nbsp;2, CV&nbsp;&lt;&nbsp;2%); both feed the fit, but a hollow point carries no measured spread. The curve is a <b>fitted extrapolation</b> calibrated to the measured anchors (dots) — not new measurements. Beyond the largest measured anchor the slope is <b>not measurement-anchored</b>, and INT8 on non-A800 architectures is fitted. Treat large-model (≈≥7B) points as directional — see <a href="/about/">About → How we measure</a>. <b>Each fitted curve also inherits the software stack its anchors were measured on</b> — the crossover is sensitive to the stack as well as the architecture (on one unchanged RTX 5090, a newer stack moved it from ≈4.8B (fitted) to ≈1.8B (raw, re-measured); <a href="/measured/#rtx5090-2026-09">the re-test</a>), so treat the fitted crossing as card-plus-stack, not hardware destiny. The RTX 5090 anchors in the measured chart are that old (v1.1.0) stack — the 0.50.2 re-test supersedes them for “current stack” questions.<br><b>What each fitted curve rests on:</b> Ada NF4 9 anchors (RTX 4090 ×5, RTX 4090D ×4) · Ada INT8 6 (RTX 4090 only) · Blackwell NF4 4 · Turing NF4 4 · Ampere NF4 3 and INT8 3 (A800). <b>Ada is the only class that pools two different cards</b>, and they disagree by roughly 20 points at the same model size, so the Ada band is the widest of the four — and the pooled ≈3.7B crossover is a class average: <b>fitted per card, the RTX 4090 crosses at ≈2.7B</b> and the <b>RTX 4090D does not cross within its 0.5–3B range at all</b> (<code>curves.json per_card</code>). <b>Ampere's crossing is unresolved</b>: three 7–14B anchors for three fitted parameters is an exact, zero-residual fit with no degrees of freedom, so no point estimate is published — see <a href="/method/">the methodology page</a> for the leave-one-out error per class.</p>
+      <p class="chartnote"><b>Hollow anchors were measured once</b> (n&nbsp;=&nbsp;1, the RTX 4090 deep dive) and filled anchors come from the replicated main dataset (n&nbsp;=&nbsp;2, CV&nbsp;&lt;&nbsp;2%); both feed the fit, but a hollow point carries no measured spread. The curve is a <b>fitted extrapolation</b> calibrated to the measured anchors (dots) — not new measurements. Beyond the largest measured anchor the slope is <b>not measurement-anchored</b>, and INT8 on non-A800 architectures is fitted. Treat large-model (≈≥7B) points as directional — see <a href="/about/">About → How we measure</a>. <b>Each fitted curve also inherits the software stack its anchors were measured on</b> — the crossover is sensitive to the stack as well as the architecture (on one unchanged RTX 5090, a newer stack moved it from ≈4.8B (fitted) to ≈1.8B (raw, re-measured); <a href="/measured/#rtx5090-2026-09">the re-test</a>), so treat the fitted crossing as card-plus-stack, not hardware destiny. The RTX 5090 anchors in the measured chart are that old (v1.1.0) stack — the 0.50.2 re-test supersedes them for “current stack” questions.<br><b>What each fitted curve rests on:</b> Ada NF4 9 anchors (RTX 4090 ×5, RTX 4090D ×4) · Ada INT8 6 (RTX 4090 only) · Blackwell NF4 4 · Turing NF4 4 · Ampere NF4 3 and INT8 3 (A800). <b>Ada is the only class that pools two different cards</b>, and they disagree by roughly 20 points at the same model size, so the Ada band is the widest of the four — and the pooled ≈3.7B crossover is a class average: <b>fitted per card, the RTX 4090 crosses at ≈2.7B</b> and the <b>RTX 4090D does not cross within its 0.5–3B range at all</b> (<code>curves.json per_card</code>). <b>Ampere's crossing is unresolved</b>: three 7–14B anchors for three fitted parameters leave no residual degrees of freedom — the constrained fit still leaves a ≈2.7&nbsp;pts residual — so no point estimate is published — see <a href="/method/">the methodology page</a> for the leave-one-out error per class.</p>
     </div>
 
     <div class="hint" id="estHint"></div>
@@ -1431,27 +1431,38 @@ function renderEstimate(){
   if(r.error){ valEl.textContent="—"; ciEl.textContent=r.error; bEl.textContent=""; cfEl.textContent=""; vEl.innerHTML=""; nEl.innerHTML=""; mEl.textContent=""; vramEl.textContent=""; document.getElementById("estCross").innerHTML=""; document.getElementById("ecoGate").style.display="none"; return; }
   document.getElementById("ecoGate").style.display="";
 
-  // eco_gate logic
-  const GATE_THRESH = { ada:3.9, blackwell:5.2, turing:3.2, ampere:3.7 };
+  // eco_gate (experimental): the threshold is the published NF4 crossing for the
+  // selected architecture — no verdict when the crossing is unresolved.
   const arch = pArch.value;
-  const thresh = GATE_THRESH[arch] || 4.0;
+  const gCurve = (CURVES.curves[arch] || {})["NF4"];
+  const thresh = gCurve ? gCurve.crossover_b : null;
   const gateEl=document.getElementById("ecoGate"), gateLabel=document.getElementById("ecoGateLabel");
   const gateFill=document.getElementById("ecoGateFill"), gateMarker=document.getElementById("ecoGateMarker");
   const gateThresh=document.getElementById("ecoGateThresh");
-  const xMax=Math.max(thresh*2.5, N*1.5, 16);
-  gateThresh.textContent="threshold: "+thresh+"B";
-  if(N < thresh){
-    gateLabel.textContent="FP16 zone";
-    gateLabel.style.color="var(--bad)";
-    gateFill.className="ecogate-fill lock";
-    gateFill.style.width=(N/xMax*100)+"%";
-    gateFill.style.background="var(--bad)";
+  const xMax=Math.max((thresh || 8)*2.5, N*1.5, 16);
+  if(thresh){
+    gateThresh.textContent="experimental · fit-derived threshold: "+thresh+"B";
+    if(N < thresh){
+      gateLabel.textContent="FP16 likely cheaper";
+      gateLabel.style.color="var(--bad)";
+      gateFill.className="ecogate-fill lock";
+      gateFill.style.width=(N/xMax*100)+"%";
+      gateFill.style.background="var(--bad)";
+    } else {
+      gateLabel.textContent="Quant likely cheaper";
+      gateLabel.style.color="var(--good)";
+      gateFill.className="ecogate-fill allow";
+      gateFill.style.width="100%";
+      gateFill.style.background="linear-gradient(to right, var(--bad) "+((thresh/xMax)*100).toFixed(1)+"%, var(--good) "+((thresh/xMax)*100).toFixed(1)+"%)";
+    }
   } else {
-    gateLabel.textContent="Quant OK";
-    gateLabel.style.color="var(--good)";
-    gateFill.className="ecogate-fill allow";
-    gateFill.style.width="100%";
-    gateFill.style.background="linear-gradient(to right, var(--bad) "+((thresh/xMax)*100).toFixed(1)+"%, var(--good) "+((thresh/xMax)*100).toFixed(1)+"%)";
+    const st = gCurve && gCurve.crossover_status;
+    gateLabel.textContent = st === "not_crossed" ? "never crosses" : "threshold not established";
+    gateLabel.style.color="var(--muted)";
+    gateFill.className="ecogate-fill";
+    gateFill.style.width="0%";
+    gateFill.style.background="transparent";
+    gateThresh.textContent="experimental · " + (st === "not_crossed" ? "NF4 never crosses in the measured range" : "NF4 crossover unresolved — no threshold to compare against");
   }
   gateMarker.style.left=Math.min(N/xMax*100,100)+"%";
   valEl.textContent=(r.delta_pct>0?"+":"")+r.delta_pct+"%";
@@ -1511,7 +1522,7 @@ function renderEstimate(){
     measurement_method: r.basis === "measured" ? "NVML 10Hz, n=10, CV<3%, 256 tokens/run" : "interpolated from measured anchors",
     confidence_interval: r.ci,
     recommendation: r.recommendation,
-    eco_gate: N < thresh ? "lock_fp16" : "allow_quant",
+    eco_gate: thresh ? (N < thresh ? "lock_fp16" : "allow_quant") : "unresolved",
     timestamp: new Date().toISOString(),
     dataset_version: DATASET_VERSION
   };

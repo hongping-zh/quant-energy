@@ -230,7 +230,7 @@
     if (modelled) notes.push("Batch/context effect is modelled (batch=" + (opts.batch || 1) + ", context=" + (opts.ctx || CTX_BASE) + ") — not yet measured; treated as savings shrinking toward zero.");
     if (c.crossover_b == null && basis !== "measured") {
       if (c.crossover_status === "underdetermined")
-        notes.push("Crossover unresolved: " + c.n_distinct + " distinct model sizes for 3 fitted parameters leave no degrees of freedom — the fit is exact and its zero crossing is not statistically established, so no point estimate is given.");
+        notes.push("Crossover unresolved: " + c.n_distinct + " distinct model sizes for 3 fitted parameters leave no residual degrees of freedom — the constrained fit " + (typeof c.resid_std === "number" ? "still leaves a ≈" + c.resid_std.toFixed(1) + "-pt residual" : "still leaves a nonzero residual") + " and its zero crossing is not statistically established, so no point estimate is given.");
       else if (c.crossover_status === "not_crossed")
         notes.push("This curve does not cross zero at any measured or extrapolated size: quantization costs energy at every model size on this architecture and precision.");
       else

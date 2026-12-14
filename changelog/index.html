@@ -74,6 +74,26 @@
     reconstructed.</p>
 
     <div class="entry">
+      <div class="ehead"><span class="edate">2026-12-14</span><span class="etag site">site</span><span class="etag api">api</span><span class="etag container">container</span></div>
+      <h2>Pre-implementation cleanup: honest Ampere wording, an experimental ecoGate, per-card-safe copy — and the container's drift mirror resynced</h2>
+      <p>Four fixes from the same review round, none of them a number change. <b>Correction — Ampere fit wording:</b>
+      the 3-anchor fit was described as “exact, zero-residual”. That was wrong: 3 points for 3 parameters means
+      <i>no residual degrees of freedom</i>, and the constrained fit still lands with a residual of
+      <b>≈2.7 pts (NF4) / ≈2.4 pts (INT8)</b> while pinning S=0 and N*=200 at the parameter bounds. The estimator
+      notes (<code>estimate.js</code>, <code>build/estimate.py</code>), the method page and the
+      <code>fit_curves.py</code> comment now say that; the <code>underdetermined</code> status and the published
+      numbers are unchanged. <b>ecoGate:</b> the <em>Your model</em> tab&#8217;s zone bar no longer uses a hardcoded
+      threshold table — it reads the published NF4 <code>crossover_b</code> and, where the crossing is unresolved
+      (Ampere) or absent, shows “threshold not established” instead of a green verdict; it is labelled
+      <b>experimental</b>. <b>Sync:</b> the container&#8217;s <code>REFERENCE</code> mirror and
+      <code>curves.snapshot.json</code> still said ampere&nbsp;NF4 <code>Nstar=89.9821</code>; both now match the
+      published <code>200.0</code> (S=0 — ΔE unaffected), so the weekly live-drift check is green again.
+      <b>Copy:</b> /bench/&#8217;s diagram note, the method page&#8217;s row-29 description and USAGE_GUIDE&#8217;s
+      Ampere 13B scenario now match the unresolved-crossing and per-row-stack facts, and the 4090D&#8217;s
+      bound-pinned intercept A is explicitly flagged as unidentifiable rather than a physical level.</p>
+    </div>
+
+    <div class="entry">
       <div class="ehead"><span class="edate">2026-12-13</span><span class="etag site">site</span><span class="etag container">container</span></div>
       <h2>One-liner stub re-pinned to run-v3: the wrapper finally fetches the r7 quickstart</h2>
       <p>Following the release-pointer unification in the
