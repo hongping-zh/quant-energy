@@ -11,7 +11,7 @@ creates or updates that comment on the pull request via gh (CI only).
         --base origin/main --post
 
 New reports are graded by the vendored ecocompute-mlcube validator
-(build/vendor/mlcube/, from release schema-1.3-r10): schema-invalid reports
+(build/vendor/mlcube/, from release schema-1.3-r11): schema-invalid reports
 and Protocol v1.1 violations fail the check the same way a malformed row does.
 The check is blocking; a maintainer who decides to accept a non-conformant
 report must override the CI result explicitly.

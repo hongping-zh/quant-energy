@@ -28,12 +28,12 @@
   "author":{"@type":"Person","name":"Hongping Zhang","identifier":"https://orcid.org/0009-0000-2529-4613"},
   "mainEntityOfPage":"https://quantenergy.tech/container/",
   "image":"https://quantenergy.tech/preview.png",
-  "sameAs":"https://doi.org/10.5281/zenodo.25190422",
+  "sameAs":"https://doi.org/10.5281/zenodo.25240683",
   "identifier":[
-    { "@type": "PropertyValue", "propertyID": "DOI", "value": "10.5281/zenodo.25190422" },
+    { "@type": "PropertyValue", "propertyID": "DOI", "value": "10.5281/zenodo.25240683" },
     { "@type": "PropertyValue", "propertyID": "DOI", "value": "10.5281/zenodo.23974825" }
   ],
-  "citation":"https://doi.org/10.5281/zenodo.25190422"
+  "citation":"https://doi.org/10.5281/zenodo.25240683"
 }
 </script>
 <style>
@@ -151,12 +151,12 @@
     </div>
 
     <h3 id="version-matrix">Where this release sits — the version matrix</h3>
-    <p>“Running the project” means the container row: release <code>schema-1.3-r10</code> (2026-12-14), whose reports validate as <code>ecocompute-energy/1.3</code> against Protocol v1.1. The full version-by-version correspondence lives in <a href="/spec/ecocompute-protocol-v1.1.html#s8-version-correspondence">the protocol’s §8</a>. r5 bundled the engine-identity block with token-count acceptance conditions (PR #26), the AMD-fallback NVML-first cross-check (PR #28) and the mock-tested ROCm power/temperature telemetry sampler (PR #31, <a href="https://github.com/amarjithkumar2007-wq" target="_blank" rel="noopener">@amarjithkumar2007-wq</a>); r7 adds the Q4_0 precision label (llama.cpp GGUF arms), the L0 verifiability fields on power-trace sidecars (<code>sha256</code>/<code>bytes</code>/<code>sample_window</code>/<code>integral</code>) and the §4.7.5 co-location gate — the dedicated sampler re-derives the reported energy exactly, after the documented <code>%.3f</code> rounding. r8 made the release pointers CI-enforced and added the FP16 arm's power/throughput fields; r9 randomised the arm order behind an enforced cooldown, added the honest <code>cooldown_converged</code> record and the optional provenance DOIs, and made the validator re-derive the headline chain; r10 records the achieved sample rate without rounding, samples the thermal peak, persists the baseline arm's cooldown, and makes the quickstart propagate the container's exit code. The one-liner, the quickstart and every published checksum now pin r10.</p>
+    <p>“Running the project” means the container row: release <code>schema-1.3-r11</code> (2026-12-15), whose reports validate as <code>ecocompute-energy/1.3</code> against Protocol v1.1. The full version-by-version correspondence lives in <a href="/spec/ecocompute-protocol-v1.1.html#s8-version-correspondence">the protocol’s §8</a>. r5 bundled the engine-identity block with token-count acceptance conditions (PR #26), the AMD-fallback NVML-first cross-check (PR #28) and the mock-tested ROCm power/temperature telemetry sampler (PR #31, <a href="https://github.com/amarjithkumar2007-wq" target="_blank" rel="noopener">@amarjithkumar2007-wq</a>); r7 adds the Q4_0 precision label (llama.cpp GGUF arms), the L0 verifiability fields on power-trace sidecars (<code>sha256</code>/<code>bytes</code>/<code>sample_window</code>/<code>integral</code>) and the §4.7.5 co-location gate — the dedicated sampler re-derives the reported energy exactly, after the documented <code>%.3f</code> rounding. r8 made the release pointers CI-enforced and added the FP16 arm's power/throughput fields; r9 randomised the arm order behind an enforced cooldown, added the honest <code>cooldown_converged</code> record and the optional provenance DOIs, and made the validator re-derive the headline chain; r10 records the achieved sample rate without rounding, samples the thermal peak, persists the baseline arm's cooldown, and makes the quickstart propagate the container's exit code; r11 is a patch release with the schema unchanged — an honest <code>cooldown_converged: null</code> (<code>cooldown_s: 0</code>, disclosed in the note as no enforced cooldown ran) is accepted by the validator instead of being graded as a timeout, an already-idle card is reported as converged, and <code>tools/check_regression.py</code> handles the null-<code>Nstar</code> Ampere NF4 curve. The one-liner, the quickstart and every published checksum now pin r11.</p>
     <table>
     <tr><th>Layer</th><th>Current version</th><th>DOI / release</th><th>Role</th></tr>
     <tr><td>Protocol</td><td>v1.1</td><td><a href="https://doi.org/10.5281/zenodo.22958675" target="_blank" rel="noopener">10.5281/zenodo.22958675</a></td><td>Normative requirements</td></tr>
-    <tr><td>Report schema</td><td><code>ecocompute-energy/1.3</code></td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r10" target="_blank" rel="noopener">GitHub release schema-1.3-r10</a></td><td>Machine validation</td></tr>
-    <tr><td>Container</td><td>schema-1.3-r10</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r10" target="_blank" rel="noopener">GitHub release · Zenodo <a href="https://doi.org/10.5281/zenodo.25190422" target="_blank" rel="noopener">10.5281/zenodo.25190422</a> · image digest in the release notes</a></td><td>Executable measurement</td></tr>
+    <tr><td>Report schema</td><td><code>ecocompute-energy/1.3</code></td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r11" target="_blank" rel="noopener">GitHub release schema-1.3-r11</a></td><td>Machine validation</td></tr>
+    <tr><td>Container</td><td>schema-1.3-r11</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r11" target="_blank" rel="noopener">GitHub release · Zenodo <a href="https://doi.org/10.5281/zenodo.25240683" target="_blank" rel="noopener">10.5281/zenodo.25240683</a> · image digest in the release notes</a></td><td>Executable measurement</td></tr>
     <tr><td>Main dataset</td><td>v1.2.0</td><td><a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a></td><td>Published measurements (360+ configurations)</td></tr>
     <tr><td>Supplement</td><td>RTX 4090 deep dive v3</td><td><a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">10.5281/zenodo.22037483</a></td><td>Deep re-test (Ada): repeatability, paired perplexity</td></tr>
   </table>
@@ -171,8 +171,8 @@
     re-implementation of <code>entrypoint.py</code>'s sampler rather than the container itself, so it is not pinned to
     the image's dependency set, and it measures both arms in randomized order with a cooldown to idle before each — the
     same 4.6.2 protocol the container enforces since r9. On a 16&nbsp;GB T4 both arms fit up to about 3B parameters.</p>
-<pre>curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.3-r10/quickstart.sh
-curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.3-r10/SHA256SUMS
+<pre>curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.3-r11/quickstart.sh
+curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.3-r11/SHA256SUMS
 sha256sum -c SHA256SUMS
 bash quickstart.sh</pre>
     <p>It measures <b>NF4 against its own FP16 baseline</b> on TinyLlama-1.1B, writes a schema-validated
@@ -181,7 +181,7 @@ bash quickstart.sh</pre>
     would touch, the exact commands) and exits without doing anything.</p>
     <p><b>Why four lines instead of <code>curl&nbsp;|&nbsp;bash</code>:</b> piping a moving branch into a shell means
     executing whatever <code>main</code> holds at that moment, with no version, no checksum and no signature. Here you
-    download from an immutable <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r10" target="_blank" rel="noopener">release</a>,
+    download from an immutable <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r11" target="_blank" rel="noopener">release</a>,
     verify the SHA-256 against the published <code>SHA256SUMS</code>, and only then execute. The same release also
     carries a CycloneDX <b>SBOM</b> (from the pinned <code>requirements.lock.txt</code>) and the image
     <b>digest</b> below. Two more properties travel with the script: the container <b>never runs as root</b> — the
@@ -191,14 +191,14 @@ bash quickstart.sh</pre>
     the output dir, the model cache, and (native mode only) a checkout + venv on the data disk — nothing else.</p>
     <p><b>One-liner convenience, same security model:</b> the <a href="/#run"><code>quantenergy.tech/run.sh</code> one-liner</a>
     uses the same pinned-release approach — the site serves a 20-line stub that downloads the real wrapper from
-    <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/run-v4" target="_blank" rel="noopener">release run-v4</a>
+    <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/run-v5" target="_blank" rel="noopener">release run-v5</a>
     (immutable, checksummed), verifies its SHA-256, then executes. DNS hijack of the site cannot change what runs.
     The four-line version above is for users who want to inspect every step; the one-liner is for users who trust
-    the pinned release and want convenience. Both execute the same checksummed code. Add <code>--dry-run</code> to print the plan without executing; the <a href="/run.sh" target="_blank" rel="noopener">20-line stub</a> and the <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/download/run-v4/run.sh" target="_blank" rel="noopener">wrapper asset</a> are both readable before you run anything.</p>
+    the pinned release and want convenience. Both execute the same checksummed code. Add <code>--dry-run</code> to print the plan without executing; the <a href="/run.sh" target="_blank" rel="noopener">20-line stub</a> and the <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/download/run-v5/run.sh" target="_blank" rel="noopener">wrapper asset</a> are both readable before you run anything.</p>
     <p><b>Pin the image by digest</b> (instead of the mutable <code>:latest</code>) for a fully reproducible run:</p>
-<pre>ECOCOMPUTE_IMAGE=ghcr.io/hongping-zh/ecocompute-mlcube@sha256:a167d9aeab1a5c4693fe9ad1b3c0cac155264657870431d4b70048a15fb98fef \
-ECOCOMPUTE_REF=schema-1.3-r10 bash quickstart.sh</pre>
-    <p>The <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r10" target="_blank" rel="noopener">release
+<pre>ECOCOMPUTE_IMAGE=ghcr.io/hongping-zh/ecocompute-mlcube@sha256:8827c6021dd36f66286ae515cc88b088546d4bbc44e59066cf1c360db8b03ded \
+ECOCOMPUTE_REF=schema-1.3-r11 bash quickstart.sh</pre>
+    <p>The <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r11" target="_blank" rel="noopener">release
     page</a> pins the SHA-256 values of the quickstart, the schema and the validator (<code>SHA256SUMS.all</code>),
     carries the SBOM, and records the release commit, the CI build and the image digest behind <code>:0.1.0</code>.</p>
     <p><b>Time:</b> the measurement is a few minutes; the first run is dominated by downloads and everything is cached
@@ -410,14 +410,14 @@ cat workspace/outputs/energy.json</pre>
   author  = {Zhang, Hongping and Sah, Amarjith},
   year    = {2026},
   publisher = {Zenodo},
-  version = {schema-1.3-r10},
-  doi     = {10.5281/zenodo.25190422},
-  url     = {https://doi.org/10.5281/zenodo.25190422}
+  version = {schema-1.3-r11},
+  doi     = {10.5281/zenodo.25240683},
+  url     = {https://doi.org/10.5281/zenodo.25240683}
 }</pre>
     <p class="meta">Cite the <a href="/cite/">datasets and the preprint</a> for the numbers and the argument; cite the
     container for the measurement procedure. The container's software record is archived on Zenodo: version DOI
-    <a href="https://doi.org/10.5281/zenodo.25190422" target="_blank" rel="noopener">10.5281/zenodo.25190422</a> pins
-    release <code>schema-1.3-r10</code>, and the concept DOI
+    <a href="https://doi.org/10.5281/zenodo.25240683" target="_blank" rel="noopener">10.5281/zenodo.25240683</a> pins
+    release <code>schema-1.3-r11</code>, and the concept DOI
     <a href="https://doi.org/10.5281/zenodo.23974825" target="_blank" rel="noopener">10.5281/zenodo.23974825</a>
     always resolves to the latest version.</p>
 

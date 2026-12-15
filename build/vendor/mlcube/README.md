@@ -1,7 +1,7 @@
 # Vendored EcoCompute report validator
 
 `tools/validate.py` and `schema/energy.schema.json` are copied verbatim from
-the `ecocompute-mlcube` release `schema-1.3-r10` (the same files the release's
+the `ecocompute-mlcube` release `schema-1.3-r11` (the same files the release's
 `SHA256SUMS.all` pins). `build/check_measurement_pr.py` uses them to validate
 incoming replication reports, so a PR is graded by the same checker the
 project tells its contributors to run.
