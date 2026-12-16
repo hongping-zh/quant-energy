@@ -12,7 +12,8 @@ creates or updates that comment on the pull request via gh (CI only).
 
 New reports are graded by the vendored ecocompute-mlcube validator
 (build/vendor/mlcube/, schema from release schema-1.3-r11, validator from
-post-r11 main commit 0c215ed with the built-in stdlib schema checker):
+post-r11 main commit f5bd3aa: built-in stdlib schema checker and the
+measured-only provenance boundary):
 schema-invalid reports and Protocol v1.1 violations fail the check the same
 way a malformed row does.
 The check is blocking; a maintainer who decides to accept a non-conformant

@@ -9,12 +9,15 @@ Current pins:
 
 - `schema/energy.schema.json` — release `schema-1.3-r11`, unchanged content
   (`8546a9690d3141d621c7a806713600e78a2b3574d18f0e77893ae8f5c94a2471`).
-- `tools/validate.py` — post-r11 `main` commit `0c215ed`, which adds the
-  built-in stdlib schema checker (covers `pattern`, `minLength`, `allOf` and
-  refuses unknown assertion keywords) so validation works even when
-  `jsonschema` is not installed, as in the production image
-  (`ecd0d62b8918cd5b758659044c492cb14511f1af221cd60446809baa275ed5fe`).
-  The r11 validator blob (`cf4110ae…`) had the same protocol checks but
+- `tools/validate.py` — post-r11 `main` commit `f5bd3aa` (built on
+  `0c215ed`), which includes the built-in stdlib schema checker (covers
+  `pattern`, `minLength`, `allOf` and refuses unknown assertion keywords, so
+  validation works even when `jsonschema` is not installed, as in the
+  production image) and closes the basis-relabel bypass: measured provenance
+  is two-way, protocol conformance is reserved for measured reports, and the
+  4.2 / 4.7.7 checks stay on regardless of the declared `basis` label
+  (`ceb800a7418060d63272db02b849c38866ccbf96546147266f24bea9b41c48da`).
+  The r11 validator blob (`cf4110ae…`) had the earlier protocol checks but
   could not run without `jsonschema`.
 
 Update procedure: take the schema from the release tag and the validator from

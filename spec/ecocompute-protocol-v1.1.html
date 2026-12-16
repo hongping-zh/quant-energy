@@ -139,7 +139,9 @@ an estimator output <span class="kw must">MUST NOT</span> be archived as a measu
   <li>Energy <span class="kw must">MUST</span> be the integral of power over wall-clock time of the generation
   window.</li>
   <li>Values derived from TDP or vendor typical power <span class="kw must">MUST NOT</span> be reported as
-  measurements (<code>basis: "measured"</code> requires <code>measurement_source: "direct-nvml"</code>).</li>
+  measurements (<code>basis: "measured"</code> requires <code>measurement_source: "direct-nvml"</code>, and
+  conversely <code>measurement_source: "direct-nvml"</code> requires <code>basis: "measured"</code>;
+  protocol conformance requires a measured report).</li>
   <li><b>Integration method.</b> The integral <span class="kw must">MUST</span> be the trapezoidal rule over
   consecutive power samples: E&nbsp;=&nbsp;Σ&nbsp;(P<sub>i</sub>&nbsp;+&nbsp;P<sub>i+1</sub>)/2&nbsp;·&nbsp;(t<sub>i+1</sub>&nbsp;−&nbsp;t<sub>i</sub>).
   Sample times <span class="kw must">MUST</span> come from the sampling thread's clock (wall-clock, per-sampler
@@ -282,7 +284,7 @@ The immutable references for this version of the protocol are:</p>
 <table class="grid">
   <tr><th>Artifact</th><th>Pin (2026-12-15, schema-1.3-r11)</th></tr>
   <tr><td>Report schema</td><td>release <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r11"><code>schema-1.3-r11</code></a> · commit <code>3890d75</code> · SHA-256 <code>8546a9690d3141d621c7a806713600e78a2b3574d18f0e77893ae8f5c94a2471</code> (content unchanged in r11; hash over the LF blob)</td></tr>
-  <tr><td>Semantic validator</td><td><code>tools/validate.py</code> at release <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r11"><code>schema-1.3-r11</code></a> · commit <code>3890d75</code> · SHA-256 <code>cf4110aed5ad16d2031da8bd169d16296202de8c9b4f1b3e5f19856fc16b0e2d</code> (post-r11 <code>main</code> adds a built-in stdlib schema checker so the validator works without <code>jsonschema</code>, as in the production image: commit <code>0c215ed</code>, SHA-256 <code>ecd0d62b8918cd5b758659044c492cb14511f1af221cd60446809baa275ed5fe</code>)</td></tr>
+  <tr><td>Semantic validator</td><td><code>tools/validate.py</code> at release <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r11"><code>schema-1.3-r11</code></a> · commit <code>3890d75</code> · SHA-256 <code>cf4110aed5ad16d2031da8bd169d16296202de8c9b4f1b3e5f19856fc16b0e2d</code> (post-r11 <code>main</code> adds a built-in stdlib schema checker so the validator works without <code>jsonschema</code>, as in the production image, and closes the basis-relabel bypass — measured provenance is two-way, conformance is reserved for measured reports, and the 4.2 / 4.7.7 checks are ungated by the declared <code>basis</code>: commit <code>f5bd3aa</code>, SHA-256 <code>ceb800a7418060d63272db02b849c38866ccbf96546147266f24bea9b41c48da</code>)</td></tr>
   <tr><td>Reference container image</td><td><code>ghcr.io/hongping-zh/ecocompute-mlcube@sha256:8827c6021dd36f66286ae515cc88b088546d4bbc44e59066cf1c360db8b03ded</code> (CI-built from <code>3890d75</code>; non-root default user; ships <code>tools/validate.py</code> and <code>schema/energy.schema.json</code>; SHA256SUMS.all pins the schema, validator and quickstart)</td></tr>
   <tr><td>Quickstart (pinned run)</td><td>release asset <code>quickstart.sh</code> · SHA-256 <code>50d83401bf8c463df77d9a27944f4025b312af15d98de5d0d3fb9ef08bc46086</code> · run with <code>ECOCOMPUTE_REF=schema-1.3-r11</code> · accepts <code>ECOCOMPUTE_IMAGE=&lt;image@digest&gt;</code> (the site's <code>run.sh</code> wrapper exports the digest above by default)</td></tr>
   <tr><td>SBOM</td><td><code>sbom.cdx.json</code> (CycloneDX 1.6, from the pinned <code>requirements.lock.txt</code>) — published with the release assets</td></tr>

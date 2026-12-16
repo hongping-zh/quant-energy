@@ -95,8 +95,11 @@ results                 total_energy_joules, tokens_generated, energy_per_token_
                         (+ fp16_energy_per_token_mj, vs_fp16_energy_pct when a
                         same-session FP16 baseline exists)</code></pre>
     <p>Conditional requirements the validator enforces: <code>basis</code> must be <code>measured</code> whenever
-    <code>measurement_source</code> is <code>direct-nvml</code>; a report that fell back to dataset-derived values must
-    name the fallback and must <em>not</em> claim <code>measured</code>. The <code>software</code> block records the
+    <code>measurement_source</code> is <code>direct-nvml</code>, and vice versa; a report that fell back to
+    dataset-derived values must name the fallback, must <em>not</em> claim <code>measured</code>, and is never
+    <code>protocol-conformant</code>. The 4.7.7 headline chain stays on whenever <code>total_energy_joules</code>,
+    <code>tokens_generated</code> and <code>energy_per_token_mj</code> are present, whatever the declared
+    <code>basis</code>. The <code>software</code> block records the
     full version set actually used and diffs it against the published pins — a run on a different stack is real, but
     is flagged as not directly comparable with pinned-image runs. Since 1.3, a <code>power_trace</code> block may
     carry whole-run 10&nbsp;Hz sidecar CSVs with phase markers (load → quantization → warm-up → measure → quality),
@@ -225,8 +228,10 @@ results                 total_energy_joules, tokens_generated, energy_per_token_
       <li><b>Semantic validator (live, hardened 2026-09-27):</b>
       <a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/tools/validate.py" target="_blank" rel="noopener"><code>ecocompute-mlcube/tools/validate.py</code></a> —
       checks every machine-checkable Protocol v1.1 MUST the schema cannot express, with clause-numbered
-      violations: NVML method and ≥&nbsp;10&nbsp;Hz (§4.1), an FP16 baseline for <em>every</em> non-FP16
-      precision (§4.2), 256 tokens / 10 iterations / greedy decoding (§4.3), a stated generation window
+      violations: measured provenance and two-way basis/source consistency (§4.1.4), NVML method and
+      ≥&nbsp;10&nbsp;Hz (§4.1), an FP16 baseline for <em>every</em> non-FP16 precision (§4.2), the headline
+      chain <code>total = per-token × tokens</code> whenever those fields are present (§4.7.7), 256 tokens /
+      10 iterations / greedy decoding (§4.3), a stated generation window
       (§4.4), the 1.2+ conformance floor (§4.5.2), full temperature + cooldown records for measured thermal
       blocks (§4.6.1) and a recorded arm order or disclosed deviation (§4.6.2). A report that does not
       record a required fact is schema-valid, never protocol-conformant.
