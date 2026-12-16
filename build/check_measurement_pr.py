@@ -11,11 +11,19 @@ creates or updates that comment on the pull request via gh (CI only).
         --base origin/main --post
 
 New reports are graded by the vendored ecocompute-mlcube validator
-(build/vendor/mlcube/, schema and validator from release schema-1.4-r12,
-commit e22d9a9: schema 1.4, full-L0 per-arm targets, verifiable dataset
-sidecars, power/throughput, thermal-peak, model_format and quality checks):
-schema-invalid reports and Protocol v1.1 violations fail the check the same
-way a malformed row does.
+(build/vendor/mlcube/, schema and validator prepared for release
+schema-1.5-r13, commit d6dfcb3): schema 1.5 gates the explicit measured
+contract (engine name/version/model_format, params_b > 0, window_note,
+matches_reference_pins, dropped_samples, and fp16_dropped_samples when a
+baseline is claimed) to 1.5 reports while 1.2-1.4 keep their own rules. A
+report counts as measured only when basis=measured AND
+measurement_source=direct-nvml; non-measured reports get the §4.1.4 root
+cause only (R0 schema-valid), R1 is measured-only, and R2 adds the reference
+transformers engine plus verifiable full-L0 measure-window sidecars (dropped
+counts compare only with same-role measure_window streams); the r12 L0,
+power/throughput, thermal-peak, model_format and quality checks stay in
+force. Schema-invalid reports and Protocol v1.1 violations fail the check the
+same way a malformed row does.
 The check is blocking; a maintainer who decides to accept a non-conformant
 report must override the CI result explicitly.
 
@@ -45,7 +53,7 @@ VENDOR = os.path.join(HERE, "vendor", "mlcube")
 # Conformance is defined against schema 1.2+ (the validator's own floor);
 # older archived reports stay on the structural checks only.
 REPORT_VERSIONS = ("ecocompute-energy/1.2", "ecocompute-energy/1.3",
-                   "ecocompute-energy/1.4")
+                   "ecocompute-energy/1.4", "ecocompute-energy/1.5")
 
 _validator = None
 _schema = None

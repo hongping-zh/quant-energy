@@ -125,6 +125,7 @@
   energy_estimate --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 \
   --params_b 1.1 --precision NF4 --gpu_arch auto \
   --iterations 10 --warmup 2 --output_dir /workspace/outputs --share</code></pre>
+    <p class="meta">注意：下方 docker 命令固定的镜像 digest 仍是 r12 构建（其容器代码按 schema 1.4 输出）；<code>schema-1.5-r13</code> 为发布准备，r13 镜像构建并记录 digest 后本页会同步替换。</p>
     <ul>
       <li><code>--user "$(id -u):$(id -g)"</code>：避免输出文件归 root，方便你直接读取。</li>
       <li>两个 <code>-v</code> 挂载：结果写到当前目录的 <code>ecocompute-out/</code>，模型缓存留在本机。</li>
@@ -134,8 +135,8 @@
 
     <h3>方式二：无 Docker（AutoDL / vast.ai 等租卡）—— 校验后运行</h3>
     <p>从不可变的 release 下载脚本、对 SHA-256 校验和验签后再执行——你跑的是一份固定且可校验的版本，而不是 <code>main</code> 分支此刻的内容。租卡环境通常不能嵌套 Docker，脚本会自动克隆仓库、在数据盘上建 venv 并运行（想先看它会做什么：<code>bash quickstart.sh --dry-run</code>）：</p>
-<pre><code>curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.4-r12/quickstart.sh
-curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.4-r12/SHA256SUMS
+<pre><code>curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.5-r13/quickstart.sh
+curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.5-r13/SHA256SUMS
 sha256sum -c SHA256SUMS && bash quickstart.sh</code></pre>
     <ul>
       <li>脚本自己判定：有可用 Docker 就走镜像，没有就走 venv（native）模式，并打印它选了哪条。</li>
@@ -264,7 +265,8 @@ cat workspace/outputs/energy.json</code></pre>
     </ul>
 
     <footer>
-      本手册对应 <code>quickstart.sh</code> 与 <code>entrypoint.py</code> 的当前行为（schema <code>ecocompute-energy/1.4</code>）；英文详版见<a href="/container/">容器页</a>，站点整体的中文导览见<a href="/blog/zh-guide.html">中文使用说明</a>。
+      本手册对应 <code>quickstart.sh</code> 与 <code>entrypoint.py</code> 的当前行为（schema <code>ecocompute-energy/1.5</code>）；英文详版见<a href="/container/">容器页</a>，站点整体的中文导览见<a href="/blog/zh-guide.html">中文使用说明</a>。
+      <br>说明：<code>schema-1.5-r13</code> 为发布准备，release 资产随 tag 发布；本页命令中的镜像 digest 暂保留 r12 构建（r13 镜像构建后更新）。
       <br>容器：<a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">ecocompute-mlcube</a> · 论文：<a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6854700" target="_blank" rel="noopener">SSRN #6854700</a> · 主数据集 v1.2.0：<a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a>
     <br>MLCommons, MLPerf and MLCube are trademarks of MLCommons Association, used nominatively.
     </footer>

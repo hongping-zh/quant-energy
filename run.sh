@@ -10,6 +10,10 @@
 #   - Checksum verification prevents tampering
 #   - The container image defaults to the immutable r12 digest (ECOCOMPUTE_IMAGE
 #     overrides it) and native mode to the r12 tag (ECOCOMPUTE_REF overrides it)
+#   - Release preparation note: schema-1.5-r13 is prepared, but this stub keeps
+#     the published run-v6 wrapper, its checksum, the r12 image digest and the
+#     r12 ref until the r13 image is built and the release assets are published.
+#     Update RELEASE_URL, CHECKSUM, ECOCOMPUTE_IMAGE and ECOCOMPUTE_REF together.
 #   - DNS hijack of quantenergy.tech cannot change what executes
 #
 # Audit this stub: it's ~20 lines below. The real run.sh is at:
