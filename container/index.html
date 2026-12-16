@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5NGveWOW7bs3h6JTrvcBoqvqX7zl9wWk8v5d0VQm1k8=' 'sha256-vtC4bMSgEHDVyZqamn24DqJWxKqh0vW+J8/slnT/0Fc='; style-src 'self' 'sha256-sV1VGExpv99twoVGLrWltWyLqKwt5K7gD87wm9P1AMk='; style-src-attr 'unsafe-hashes' 'sha256-5/WrpQ9sfjuc/O0DUypSs6ovW/GIGfIEyecPKM0owlw='; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
 <title>EcoCompute energy MLCube — the container behind every number on this site</title>
 <meta name="description" content="An open, MLCube-compatible container that measures LLM inference energy with direct NVML GPU power sampling and writes a schema-validated energy.json — the same measurement that produced the EcoCompute datasets. Run it on your own GPU in about a minute." />
 <link rel="canonical" href="https://quantenergy.tech/container/" />
@@ -228,7 +228,7 @@ ECOCOMPUTE_REF=schema-1.3-r11 bash quickstart.sh</pre>
 <pre>mkdir -p out
 docker run --rm --gpus all --user "$(id -u):$(id -g)" \
     -v "$PWD/out:/workspace/outputs" \
-    ghcr.io/hongping-zh/ecocompute-mlcube:latest energy_estimate \
+    ghcr.io/hongping-zh/ecocompute-mlcube@sha256:8827c6021dd36f66286ae515cc88b088546d4bbc44e59066cf1c360db8b03ded energy_estimate \
     --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --params_b 1.1 \
     --precision NF4 --gpu_arch auto --output_dir /workspace/outputs --share</pre>
     <p class="meta">The image is built and pushed by CI on every merge to <code>main</code>. If the pull is denied or you

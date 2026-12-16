@@ -238,13 +238,13 @@ hides.
 GitHub links in this document resolve to `main` for readability; `main` moves. The
 immutable references for this version of the protocol are:
 
-| Artifact | Pin (2026-10-16, schema-1.3-r4) |
+| Artifact | Pin (2026-12-15, schema-1.3-r11) |
 |---|---|
-| Report schema | release [`schema-1.3-r4`](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r4) · commit `46ae7f2` · SHA-256 `501dc1f328270f0bd3221e1ec5c81d740308bdd87090b93f54758ea79b6efb04` (content unchanged since `e52f878`; the r1 pin `501dc1f3…` was computed over CRLF working-tree bytes and never matched the LF blob — see the correction in the r1 release notes) |
-| Semantic validator | `tools/validate.py` at release [`schema-1.3-r4`](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r4) · commit `46ae7f2` · SHA-256 `3dc166d2c2c0d7fbd6bbcb5a37a4cb2520feb04a432727a06e993f6d2310bee3` (hardened in r2: a report that does not record a protocol-required fact — window, decoding, arm order, iterations, … — is schema-valid, never protocol-conformant) |
-| Reference container image | `ghcr.io/hongping-zh/ecocompute-mlcube:latest` (CI-built from `46ae7f2`; non-root default user; image digest to be pinned in release SHA256SUMS) |
-| Quickstart (pinned run) | release asset `quickstart.sh` · SHA-256 `f50d03d93469efbf6fdcd2ef9fb0df4c506f1106261fbd6652c3c97e0ff3f0f3` · run with `ECOCOMPUTE_REF=schema-1.3-r4` |
-| SBOM | `sbom.cdx.json` (CycloneDX 1.6, from the pinned `requirements.lock.txt`) — SHA-256 to be published in release assets |
+| Report schema | release [`schema-1.3-r11`](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r11) · commit `3890d75` · SHA-256 `8546a9690d3141d621c7a806713600e78a2b3574d18f0e77893ae8f5c94a2471` (content unchanged in r11; hash over the LF blob) |
+| Semantic validator | `tools/validate.py` at release [`schema-1.3-r11`](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r11) · commit `3890d75` · SHA-256 `cf4110aed5ad16d2031da8bd169d16296202de8c9b4f1b3e5f19856fc16b0e2d` (post-r11 `main` adds a built-in stdlib schema checker so the validator works without `jsonschema`, as in the production image: commit `0c215ed`, SHA-256 `ecd0d62b8918cd5b758659044c492cb14511f1af221cd60446809baa275ed5fe`) |
+| Reference container image | `ghcr.io/hongping-zh/ecocompute-mlcube@sha256:8827c6021dd36f66286ae515cc88b088546d4bbc44e59066cf1c360db8b03ded` (CI-built from `3890d75`; non-root default user; ships `tools/validate.py` and `schema/energy.schema.json`; SHA256SUMS.all pins the schema, validator and quickstart) |
+| Quickstart (pinned run) | release asset `quickstart.sh` · SHA-256 `50d83401bf8c463df77d9a27944f4025b312af15d98de5d0d3fb9ef08bc46086` · run with `ECOCOMPUTE_REF=schema-1.3-r11` · accepts `ECOCOMPUTE_IMAGE=<image@digest>` (the site's `run.sh` wrapper exports the digest above by default) |
+| SBOM | `sbom.cdx.json` (CycloneDX 1.6, from the pinned `requirements.lock.txt`) — published with the release assets |
 
 A claim of "protocol-conformant" against this document is a claim against these pins (or a
 later release that supersedes them, with its own pins).
@@ -297,9 +297,9 @@ For a reader who just needs to know what to run and cite *today*, the current sn
 | Layer | Current version | DOI / release | Role |
 |---|---|---|---|
 | Protocol | v1.1 | [10.5281/zenodo.22958675](https://doi.org/10.5281/zenodo.22958675) | Normative requirements |
-| Report schema | `ecocompute-energy/1.3` | [GitHub release schema-1.3-r4](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r4) | Machine validation |
-| Container | schema-1.3-r4 | [GitHub release - image digest in SHA256SUMS](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r4) | Executable measurement |
-| Main dataset | v1.1.0 | [10.5281/zenodo.19647290](https://doi.org/10.5281/zenodo.19647290) | Published measurements (360+ configurations) |
+| Report schema | `ecocompute-energy/1.3` | [GitHub release schema-1.3-r11](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r11) | Machine validation |
+| Container | schema-1.3-r11 | [GitHub release schema-1.3-r11](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r11) · `ghcr.io/hongping-zh/ecocompute-mlcube@sha256:8827c6021dd36f66286ae515cc88b088546d4bbc44e59066cf1c360db8b03ded` | Executable measurement |
+| Main dataset | v1.2.0 | [10.5281/zenodo.24709376](https://doi.org/10.5281/zenodo.24709376) | Published measurements (360+ configurations) |
 | Supplement | RTX 4090 deep dive v3 | [10.5281/zenodo.22037483](https://doi.org/10.5281/zenodo.22037483) | Deep re-test (Ada): repeatability, paired perplexity |
 
 > **Comparability note (r4):** `context_length` is now applied in the measured path. Runs at `context_length ≠ 2048` are **not directly comparable** with dataset v1.1.0, whose `context_length` was nominal (~20 token input regardless of the recorded value). The v1.1.0 anchors remain valid at their original context_length; new runs at different `context_length` form a separate comparability class.
@@ -309,8 +309,8 @@ The layers above version independently; the detailed correspondence across proto
 
 | Protocol | Report schema | Thermal block | Environment block | Companion datasets (concept DOI) |
 |---|---|---|---|---|
-| v1.0 (implicit, 2026-07 seed sessions) | `ecocompute-energy/1.2` | absent (thermal state unknown) | absent | main dataset [10.5281/zenodo.19647290](https://doi.org/10.5281/zenodo.19647290) |
-| **v1.1 (this document)** | `1.2` accepted, `1.3` live | **required** (§4.6) | draft `1.4-draft`, optional (§4.8) | main dataset [19647290](https://doi.org/10.5281/zenodo.19647290) · RTX 4090 deep dive [22037483](https://doi.org/10.5281/zenodo.22037483) (concept [22019741](https://doi.org/10.5281/zenodo.22019741)) · RTX 5090 re-test [22855133](https://doi.org/10.5281/zenodo.22855133) |
+| v1.0 (implicit, 2026-07 seed sessions) | `ecocompute-energy/1.2` | absent (thermal state unknown) | absent | seed dataset v1.1.0 (archived) [10.5281/zenodo.19647290](https://doi.org/10.5281/zenodo.19647290) |
+| **v1.1 (this document)** | `1.2` accepted, `1.3` live | **required** (§4.6) | draft `1.4-draft`, optional (§4.8) | main dataset v1.2.0 [24709376](https://doi.org/10.5281/zenodo.24709376) · RTX 4090 deep dive [22037483](https://doi.org/10.5281/zenodo.22037483) (concept [22019741](https://doi.org/10.5281/zenodo.22019741)) · RTX 5090 re-test [22855133](https://doi.org/10.5281/zenodo.22855133) |
 
 Dataset DOIs and the protocol DOI are separate. Each dataset release states, in its metadata,
 the protocol version its sessions were measured under; the table above is the normative
@@ -329,7 +329,7 @@ acknowledged here, in arrival order:
   [gallery entry](https://quantenergy.tech/replications/).
 
 *Reserved:* the first replication on a GPU architecture absent from the maintainer's own set
-(dataset v1.1.0 covers Turing, Ada Lovelace, Ampere, Blackwell — e.g. Hopper, or any
+(dataset v1.2.0 covers Turing, Ada Lovelace, Ampere, Blackwell — e.g. Hopper, or any
 architecture not listed there) will be named here in a separate line. That slot is still open;
 the first replication above is an Ampere laptop card, and Ampere is in the maintainer's set.
 

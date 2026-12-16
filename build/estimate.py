@@ -155,6 +155,10 @@ def estimate(N, arch, precision, data=None, batch=1, ctx=CTX_BASE, card=None):
         confidence = "medium"
     if modelled and factor < 0.5 and confidence == "medium":
         confidence = "low"
+    # a degenerate fit has no trend across its anchors (e.g. Ampere NF4):
+    # it cannot support a high-confidence point estimate
+    if c.get("degenerate"):
+        confidence = "low"
 
     # recommendation from the band's relation to zero. The recommendation is a
     # property of this card (class) and the stack its anchors were measured on —

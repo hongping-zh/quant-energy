@@ -14,7 +14,7 @@ guards, both run here:
 
 Exit code 0 == consistent.
 """
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -27,6 +27,7 @@ const q = JSON.parse(process.argv[2]);
 const opts = q.card ? { card: q.card } : undefined;
 const r = est.estimate(q.N, q.arch, q.precision, opts);
 console.log(JSON.stringify({delta_pct: r.delta_pct, basis: r.basis,
+                            confidence: r.confidence,
                             recommendation: r.recommendation, card_used: r.card_used,
                             stack: r.stack, directional: r.directional,
                             stack_range: r.stack_range}));
@@ -84,7 +85,7 @@ def _parity(why, py, js, errs):
     if abs(py["delta_pct"] - js["delta_pct"]) > DRIFT_TOL:
         errs.append("Python/JS drift: %s vs %s (%s)"
                     % (py["delta_pct"], js["delta_pct"], why))
-    for field in ("stack", "directional", "stack_range"):
+    for field in ("confidence", "stack", "directional", "stack_range"):
         if py.get(field) != js.get(field):
             errs.append("Python/JS drift in %s: %r vs %r (%s)"
                         % (field, py.get(field), js.get(field), why))
@@ -132,6 +133,171 @@ def check_data_invariants():
         errs.append("ampere/NF4 must be degenerate (Nstar=null, degenerate=true)")
     if data["curves"]["ada"]["NF4"].get("stack") != "0.45.5":
         errs.append("ada/NF4 stack tag lost (want '0.45.5')")
+    return errs
+
+
+def check_degenerate_confidence():
+    """A degenerate fit (no trend across its anchors) may never answer high."""
+    with open(os.path.join(ROOT, "curves.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    errs = []
+    checked = 0
+    seen = []
+    for arch, byprec in data["curves"].items():
+        for prec, c in byprec.items():
+            if not c.get("degenerate"):
+                continue
+            seen.append("%s/%s" % (arch, prec))
+            sizes = [round((c["n_min"] + c["n_max"]) / 2.0, 3)]
+            if arch == "ampere" and prec == "NF4":
+                sizes.append(13.0)  # the homepage default query
+            for N in sizes:
+                py = est.estimate(N, arch, prec)
+                js = js_estimate(N, arch, prec)
+                why = "degenerate fit %s/%s at %sB" % (arch, prec, N)
+                checked += 1
+                for name, r in (("estimate.py", py), ("estimate.js", js)):
+                    if r.get("confidence") != "low":
+                        errs.append("%s confidence=%r on a degenerate fit, want 'low' (%s)"
+                                    % (name, r.get("confidence"), why))
+                _parity(why, py, js, errs)
+    if "ampere/NF4" not in seen:
+        errs.append("curves.json has no degenerate ampere/NF4 curve to guard")
+    return errs, checked
+
+
+def check_coverage_neutral():
+    """Coverage grid: colour + direction only for a single recorded stack."""
+    import coverage_grid as cg
+    import make_coverage_page as mcp
+    import csp_lib
+    errs = []
+    cells = mcp.load_cells()
+    page = mcp.render(cells)
+    unsafe = "unsafe-" + "inline"
+    if unsafe in page.lower():
+        errs.append("coverage page still contains %s" % unsafe)
+    try:
+        if csp_lib.apply_csp(page) != page:
+            errs.append("coverage page CSP meta is not self-consistent")
+    except ValueError as exc:
+        errs.append("coverage page CSP cannot be emitted: %s" % exc)
+    tds = re.findall(
+        r'<td class="m (good|bad|unk)" title="([^"]*)"><span>([^<]*)</span><small>([^<]*)</small></td>',
+        page)
+    expected = []
+    for m, a in cg.ROWS:
+        for s in cg.SIZES:
+            c = cells.get((m, a, round(s, 3)))
+            if c:
+                expected.append((m, a, s, c))
+    if len(tds) != len(expected):
+        errs.append("coverage page: parsed %d measured cells, want %d" % (len(tds), len(expected)))
+        return errs
+    neutral = directional = 0
+    for (cls, title, span, small), (m, a, s, c) in zip(tds, expected):
+        lo = float(c["vs_fp16_energy_pct_min"])
+        hi = float(c["vs_fp16_energy_pct_max"])
+        mean = float(c["vs_fp16_energy_pct_mean"])
+        stack = c["stack"]
+        where = "%s / %s / %sB (stack %s)" % (m, a, s, stack)
+        if cg.single_known_stack(stack):
+            directional += 1
+            if cls not in ("good", "bad"):
+                errs.append("%s has a single known stack but class=%r (want good/bad)"
+                            % (where, cls))
+            elif (cls == "good") != (mean < 0):
+                errs.append("%s has direction class=%r but mean=%+.1f%%" % (where, cls, mean))
+            if span != "%+.1f%%" % mean:
+                errs.append("%s directional cell shows %r, want mean %+.1f%%"
+                            % (where, span, mean))
+        else:
+            neutral += 1
+            if cls != "unk":
+                errs.append("%s stack unknown/mixed must be neutral (class 'unk'), got %r"
+                            % (where, cls))
+            if "no direction" not in title:
+                errs.append("%s neutral tooltip does not say 'no direction': %r"
+                            % (where, title))
+            if abs(hi - lo) < 1e-9:
+                want = "%+.1f%%" % lo
+                if span != want:
+                    errs.append("%s single-value neutral cell shows %r, want %r"
+                                % (where, span, want))
+            else:
+                if min(abs(lo), abs(hi)) >= 100:
+                    want = "%+.0f\u2026%+.0f%%" % (lo, hi)
+                else:
+                    want = "%+.1f\u2026%+.1f%%" % (lo, hi)
+                if span != want:
+                    errs.append("%s interval shows %r, want %r" % (where, span, want))
+            want_note = "stack unknown" if stack == "unknown" else "mixed stacks"
+            if want_note not in small:
+                errs.append("%s neutral small text %r lacks %r" % (where, small, want_note))
+    # Anchor cases called out in the brief.
+    by_key = {(m, a, s): tds[i][0] for i, (m, a, s, _c) in enumerate(expected)}
+    checks = [
+        (("bnb NF4", "ampere", 1.1), "good", "single known stack 0.43.3 stays directional"),
+        (("bnb NF4", "ada", 7.0), "unk", "mixed 0.43.3+0.45.5 stack must be neutral"),
+        (("bnb NF4", "blackwell", 3.0), "unk", "unknown 5090 stack must be neutral"),
+        (("bnb INT8", "ampere", 7.0), "unk", "unknown Ampere INT8 stack must be neutral"),
+        (("llama.cpp Q4_0", "ada", 8.0), "unk", "unknown llama.cpp stack must be neutral"),
+    ]
+    for key, want_cls, why in checks:
+        got = by_key.get(key)
+        if got is None:
+            errs.append("coverage page has no cell %r (%s)" % (key, why))
+        elif got != want_cls:
+            errs.append("coverage cell %r has class=%r, want %r (%s)"
+                        % (key, got, want_cls, why))
+    if neutral == 0 or directional == 0:
+        errs.append("coverage neutral check saw neutral=%d directional=%d"
+                    % (neutral, directional))
+    low = page.lower()
+    if "neutral grey" not in low or "no direction" not in low:
+        errs.append("coverage legend/prose does not state the neutral-grey interval-only rule")
+    return errs
+
+
+def check_csp():
+    """Every page carries a current per-page hash CSP; no inline allowance anywhere."""
+    import csp_lib
+    import make_csp
+    errs = []
+    unsafe = "unsafe-" + "inline"
+    pages = make_csp.iter_pages(ROOT)
+    if len(pages) < 30:
+        errs.append("make_csp.iter_pages found only %d pages" % len(pages))
+    for rel in pages:
+        path = os.path.join(ROOT, rel)
+        with open(path, "rb") as fh:
+            text = fh.read().decode("utf-8")
+        if "Content-Security-Policy" not in text:
+            errs.append("%s has no CSP meta tag" % rel)
+            continue
+        if unsafe in text.lower():
+            errs.append("%s still mentions %s" % (rel, unsafe))
+        try:
+            want = csp_lib.apply_csp(text)
+        except ValueError as exc:
+            errs.append("%s: %s" % (rel, exc))
+            continue
+        if want != text:
+            errs.append("%s CSP meta is stale - run build/make_csp.py" % rel)
+    google = os.path.join(ROOT, "google338ed2ddb01a5d8f.html")
+    if os.path.exists(google):
+        with open(google, "rb") as fh:
+            gtext = fh.read().decode("utf-8")
+        if "Content-Security-Policy" in gtext:
+            errs.append("Google verification file must stay untouched")
+    worker_path = os.path.join(ROOT, "api", "headers-worker.js")
+    with open(worker_path, "rb") as fh:
+        worker = fh.read().decode("utf-8")
+    if unsafe in worker.lower():
+        errs.append("api/headers-worker.js still ships an inline allowance")
+    for needle in ("Content-Security-Policy", "frame-ancestors", "http-equiv"):
+        if needle not in worker:
+            errs.append("api/headers-worker.js no longer handles %s" % needle)
     return errs
 
 
@@ -188,13 +354,19 @@ def main():
         bad += check_card(claim)
     for claim in STACK_CLAIMS:
         bad += check_stack(claim)
+    deg_errs, deg_n = check_degenerate_confidence()
+    bad += deg_errs
+    bad += check_coverage_neutral()
+    bad += check_csp()
     if bad:
         for e in bad:
             print("FAIL: %s" % e, file=sys.stderr)
         return 1
     print("headline consistency: %d claims + %d per-card + %d stack claims; "
-          "curves.json invariants OK on estimate.py and estimate.js"
-          % (len(CLAIMS), len(CARD_CLAIMS), len(STACK_CLAIMS)))
+          "curves.json invariants OK on estimate.py and estimate.js; "
+          "%d degenerate confidence check(s) capped low; coverage grid stack-neutral; "
+          "CSP hashes current on every page"
+          % (len(CLAIMS), len(CARD_CLAIMS), len(STACK_CLAIMS), deg_n))
     return 0
 
 

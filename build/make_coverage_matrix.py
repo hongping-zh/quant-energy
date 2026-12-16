@@ -44,9 +44,11 @@ MUTED = "#93a0c4"
 LINE = "#22305a"
 SAVE = "#10b981"     # energy saving
 COST = "#f43f5e"     # energy penalty
+NEUTRAL = "#94a3b8"  # stack unknown / mixed: interval only, no direction
 EMPTY = "#161d3a"
 
-from coverage_grid import ARCH_LABEL, ROWS, SIZES, SIZE_LABELS, SPLIT_BEFORE
+from coverage_grid import (ARCH_LABEL, ROWS, SIZES, SIZE_LABELS, SPLIT_BEFORE,
+                          single_known_stack)
 
 
 # Thermal mode tags, spec §4.6: c = cold, s = steady, u = unknown.
@@ -228,27 +230,59 @@ def render(cells, path):
             if c["deltas"]:
                 filled += 1
                 mean = sum(c["deltas"]) / len(c["deltas"])
-                base, alpha = colour(mean)
-                ax.add_patch(Rectangle((ci, y), 0.94, 0.9, facecolor=base, alpha=alpha,
-                                       edgecolor=base, lw=1.0))
                 lo, hi = min(c["deltas"]), max(c["deltas"])
-                spread = hi - lo > 5
-                label = f"{mean:+.0f}%"
-                ax.text(ci + 0.47, y + (0.74 if spread else 0.64), label,
-                        ha="center", va="center", color=TXT,
-                        fontsize=11.5 if len(label) <= 4 else 10.2, fontweight="bold")
                 ttag = "".join(sorted(THERMAL_TAG[m] for m in c["thermal"]))
-                ax.text(ci + 0.47, y + (0.53 if spread else 0.41),
-                        f"n={c['n']} \u00b7 t={ttag}",
-                        ha="center", va="center", color=MUTED, fontsize=7.5)
                 stacks = sorted(c["stacks"])
                 st = stacks[0] if len(stacks) == 1 else "mixed"
-                ax.text(ci + 0.47, y + (0.36 if spread else 0.22),
-                        f"bnb {st}", ha="center", va="center",
-                        color=MUTED, fontsize=6.3)
-                if spread:
-                    ax.text(ci + 0.47, y + 0.17, f"{lo:+.0f}\u2026{hi:+.0f}", ha="center",
-                            va="center", color=MUTED, fontsize=6.4)
+                directional = single_known_stack(c["stacks"])
+                if directional:
+                    base, alpha = colour(mean)
+                else:
+                    # stack unknown or mixed: neutral grey, interval only, no direction
+                    base, alpha = NEUTRAL, 0.32
+                ax.add_patch(Rectangle((ci, y), 0.94, 0.9, facecolor=base, alpha=alpha,
+                                       edgecolor=base, lw=1.0))
+                if directional:
+                    spread = hi - lo > 5
+                    label = f"{mean:+.0f}%"
+                    ax.text(ci + 0.47, y + (0.74 if spread else 0.64), label,
+                            ha="center", va="center", color=TXT,
+                            fontsize=11.5 if len(label) <= 4 else 10.2, fontweight="bold")
+                    ax.text(ci + 0.47, y + (0.53 if spread else 0.41),
+                            f"n={c['n']} \u00b7 t={ttag}",
+                            ha="center", va="center", color=MUTED, fontsize=7.5)
+                    ax.text(ci + 0.47, y + (0.36 if spread else 0.22),
+                            f"bnb {st}", ha="center", va="center",
+                            color=MUTED, fontsize=6.3)
+                    if spread:
+                        ax.text(ci + 0.47, y + 0.17, f"{lo:+.0f}\u2026{hi:+.0f}", ha="center",
+                                va="center", color=MUTED, fontsize=6.4)
+                else:
+                    lo_s, hi_s = f"{lo:+.0f}", f"{hi:+.0f}"
+                    if hi - lo < 1e-9 or lo_s == hi_s:
+                        label = f"{lo:+.1f}%" if hi - lo < 1e-9 else f"{(lo + hi) / 2:+.1f}%"
+                    elif lo > 0:
+                        label = f"+{lo:.0f}\u2026{hi:.0f}%"
+                    else:
+                        label = f"{lo_s}\u2026{hi_s}%"
+                    if len(label) <= 5:
+                        size_main = 10.5
+                    elif len(label) <= 6:
+                        size_main = 9.6
+                    elif len(label) <= 7:
+                        size_main = 8.4
+                    elif len(label) <= 8:
+                        size_main = 7.3
+                    else:
+                        size_main = 6.4
+                    ax.text(ci + 0.47, y + 0.68, label, ha="center", va="center",
+                            color=TXT, fontsize=size_main, fontweight="bold")
+                    ax.text(ci + 0.47, y + 0.48, f"n={c['n']} \u00b7 t={ttag}",
+                            ha="center", va="center", color=MUTED, fontsize=7.5)
+                    ax.text(ci + 0.47, y + 0.31, f"bnb {st}", ha="center", va="center",
+                            color=MUTED, fontsize=6.3)
+                    ax.text(ci + 0.47, y + 0.15, "no direction", ha="center", va="center",
+                            color=MUTED, fontsize=6.4)
             else:
                 ax.add_patch(Rectangle((ci, y), 0.94, 0.9, facecolor=EMPTY,
                                        edgecolor=LINE, lw=0.8, ls=(0, (3, 3))))
@@ -284,8 +318,8 @@ def render(cells, path):
 
     ax.text(-3.6, -1.17,
             "Change in energy per token vs FP16 on the same card.  "
-            "Green = quantization saved energy,  red = it cost energy.  "
-            "Cells are the unweighted mean of n measurements, with their full range where it exceeds 5 points.",
+            "Green = saved within one recorded stack,  red = cost more.  "
+            "Grey = stack unknown or mixed: interval only, no direction.",
             ha="left", va="center", color=MUTED, fontsize=9)
     ax.text(-3.6, -1.57,
             f"{filled} of {n_rows * n_cols} cells measured.  "
@@ -299,8 +333,9 @@ def render(cells, path):
             ha="left", va="center", color=MUTED, fontsize=8.2)
     ax.text(-3.6, -2.30,
             "bnb = bitsandbytes version behind the cell's rows; 'unknown' = archived session with no version columns, "
-            "'mixed' = several versions pooled in the cell (full list in data/coverage_matrix.csv). "
-            "A direction is only attributable within one stack \u2014 the 5090 3B NF4 cell moved from +11.7% (seed) to \u22128.0/\u22127.4% on bnb 0.50.2.",
+            "'mixed' = several versions pooled (full list in data/coverage_matrix.csv). "
+            "Green/red means the mean and direction within one recorded stack; the 5090 3B NF4 cell moved from +11.7% (seed) "
+            "to \u22128.0/\u22127.4% on bnb 0.50.2, so unknown/mixed cells show only their interval, in grey.",
             ha="left", va="center", color=MUTED, fontsize=8.2)
     ax.text(-3.6, -2.66,
             "Volta row: community contribution by @OliverYanghoo, n=1 per cell, disclosed deviation torch 2.6.0+cu124 "

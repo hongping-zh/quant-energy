@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Lg/NJZK+aENgURKR2g2z0xgtL8usVuaK3mb2Bx6ps1E='; style-src 'self' 'sha256-iX4t9TnllShJLra2/lP5PZwinEihE6dmMvKguFYZsiQ='; style-src-attr 'unsafe-hashes' 'sha256-4GMup/15Xye6RleorPmSBjSza8uJQU97m4HCScVXLRI=' 'sha256-6a3+9+WDBSDrV7EBTeFT1YpX/OBTEnMLHRAc71pfvYI=' 'sha256-DWhiowbJmVTwvN9p0d8JViWa193WJqouzWKOpKzxsxw=' 'sha256-LpB5mSeeS8YpW5kKKM9QM5HdJXLnhxAspklOYa48IWw=' 'sha256-Pkexk/hHfuAbicJBxPo9ooNuWsnrQKwWdPirSqrhGXE=' 'sha256-S0rxuVoIGycBCITd2A0fKmtVe4lfMPnIUyPIKUQUOlw=' 'sha256-U2+lJ+ut+poiZ7ABqKvAdUYeWO3agIxqMRy/Kd69PRI=' 'sha256-q3nqK4VzeI/SowYCYQ/tCfo056B/JMutuSpzbJbHczk='; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
 <title>MLPerf Client v2.0 measures speed. Here is how to measure the energy — EcoCompute</title>
 <meta name="description" content="MLPerf Client v2.0 benchmarks quantized LLMs on your own Windows or macOS machine, in tokens per second; its power path needs a Yokogawa analyzer, SPEC PTDaemon and a second PC. This page maps the two — tokens/Joule vs mJ/token, wall power vs GPU package — and now carries the FP16 baseline the suite cannot produce: on one RTX 4090, over 45 runs with cooldowns and randomized order, llama.cpp Q4_0 cost 62–63% less decode energy per token than llama.cpp F16, while drawing more power, for +5.6% perplexity." />
 <link rel="canonical" href="https://quantenergy.tech/mlperf-client/" />
@@ -201,7 +201,7 @@
           then scores both for perplexity.</p>
         <pre>docker run --rm --gpus all \
   -v "$PWD/out:/workspace/outputs" \
-  ghcr.io/hongping-zh/ecocompute-mlcube:latest \
+  ghcr.io/hongping-zh/ecocompute-mlcube@sha256:8827c6021dd36f66286ae515cc88b088546d4bbc44e59066cf1c360db8b03ded \
   energy_estimate \
   --model meta-llama/Llama-3.1-8B-Instruct \
   --params_b 8 --precision NF4 \

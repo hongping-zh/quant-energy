@@ -36,13 +36,19 @@ Every anchor also carries `n`, its number of independent trials (`n_trials` in
 deep dive — is capped at `confidence: "medium"` and says so in `notes`, and the site draws
 those points hollow so a single trial is never read as a replicated (n = 2, CV < 2%) one.
 
+A *degenerate* fit — one whose anchors show no trend (`S = 0`, `Nstar = null`; currently
+Ampere NF4, whose anchors span only 6.6 pts) — is capped at `confidence: "low"` and returns
+`recommendation: "depends"`: its ≈−1% is a no-trend observation, not a saving, so no
+direction is issued.
+
 ## Usage — browser
 
 ```html
 <script src="estimate.js"></script>
 <script>
   const r = estimate(13, "ampere", "NF4");
-  // -> { delta_pct:-1, ci:[-6.3,4.3], basis:"interpolated", confidence:"high",
+  // -> { delta_pct:-1, ci:[-6.3,4.3], basis:"interpolated", confidence:"low",
+  //      (degenerate Ampere NF4 fit: S=0, Nstar=null -> confidence capped at low)
   //      recommendation:"depends", verdict:"...", weight_gb:6.5, weight_gb_fp16:26, ... }
 
   // also exposed: EcoEstimator.{estimate,parseQuery,weightGB,savingsFactor,CURVES}

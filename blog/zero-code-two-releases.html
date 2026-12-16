@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gQeWSWciCUnisl326xHEiphD9+aPAPS4rlV+z1ojt10='; style-src 'self' 'sha256-ozw4nDS2+eOtMRbg11RPLASdnAEg14O1JGd7xvPUhkw='; style-src-attr 'none'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
 <title>Zero code, two releases: a bug report was the contribution — EcoCompute</title>
 <meta name="description" content="An external reproducer never got the one-liner to run — and in one day his dead script, a footnote about checksum placement, and one sentence of confusion shipped two releases and closed the last live path to the CRLF bug." />
 <link rel="canonical" href="https://quantenergy.tech/blog/zero-code-two-releases.html" />
@@ -23,7 +23,7 @@
   "author":{"@type":"Person","name":"Hongping Zhang","identifier":"https://orcid.org/0009-0000-2529-4613"},
   "mainEntityOfPage":"https://quantenergy.tech/blog/zero-code-two-releases.html",
   "image":"https://quantenergy.tech/preview.png",
-  "citation":"https://doi.org/10.5281/zenodo.19647290"
+  "citation":"https://doi.org/10.5281/zenodo.24709376"
 }
 </script>
 <style>
@@ -154,7 +154,7 @@
 
     <h2>Be the next one — especially if it breaks</h2>
     <p>His GPU reproduction is queued: <code>energy.json</code> generation, schema validation, the
-    overlay, and a comparison against dataset v1.1.0. When it lands it will be a real contribution
+    overlay, and a comparison against dataset v1.2.0. When it lands it will be a real contribution
     under any definition.</p>
     <p>But it did not have to land to count. If you run the one-liner and it dies — <strong>that is
     the report</strong>. Open an issue with what you typed and what came back, especially the parts
@@ -170,8 +170,8 @@
       container repo: <a href="https://github.com/hongping-zh/ecocompute-mlcube/commit/4b34e28" target="_blank" rel="noopener">4b34e28</a>,
       releases <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/run-v2" target="_blank" rel="noopener">run-v2</a> and
       <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r4" target="_blank" rel="noopener">schema-1.3-r4</a>.
-      <br>Comparison data: main dataset v1.1.0 —
-      <a href="https://doi.org/10.5281/zenodo.19647290" target="_blank" rel="noopener">10.5281/zenodo.19647290</a> ·
+      <br>Comparison data: main dataset v1.2.0 —
+      <a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a> ·
       RTX 4090 deep dive —
       <a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">10.5281/zenodo.22037483</a> ·
       paper: <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6854700" target="_blank" rel="noopener">SSRN #6854700</a> ·

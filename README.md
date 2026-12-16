@@ -10,6 +10,13 @@ interpolated — never dressed up. Data: [Zenodo 10.5281/zenodo.24709376](https:
 - Site architecture & decisions: [`ARCHITECTURE.md`](ARCHITECTURE.md)
 - Deployment & local dev: [`USAGE_GUIDE.md`](USAGE_GUIDE.md)
 
+## License
+
+- Code (site build scripts, API worker, estimator, MCP server): Apache License 2.0 — see
+  [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
+- Data, figures and page/blog text: CC BY 4.0 — cite the main dataset v1.2.0,
+  [10.5281/zenodo.24709376](https://doi.org/10.5281/zenodo.24709376).
+
 ---
 
 ## Part of the EcoCompute ecosystem

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zB74zjdM/8lF9tgezH/a3PXYGVbOe46Xmhy7kJZ/DC0='; style-src 'self' 'sha256-Bp1xuGyfyvJSJbT89kcKc5DWnvookEGmlsT6VU4AOp4='; style-src-attr 'none'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
 <title>EcoCompute 容器数据测量 · 中文使用手册 — EcoCompute</title>
 <meta name="description" content="用 EcoCompute energy MLCube 容器在自己的 GPU 上复现能耗测量：三种运行方式、常用参数、energy.json 字段说明（含新的困惑度质量块）、故障排查与测量边界。" />
 <link rel="canonical" href="https://quantenergy.tech/blog/zh-container-guide.html" />
@@ -121,7 +121,7 @@
   -e HOME=/workspace/models/.hf -e HF_HOME=/workspace/models/.hf \
   -v "$PWD/ecocompute-out:/workspace/outputs" \
   -v "$HOME/.cache/ecocompute-hf:/workspace/models/.hf" \
-  ghcr.io/hongping-zh/ecocompute-mlcube:latest \
+  ghcr.io/hongping-zh/ecocompute-mlcube@sha256:8827c6021dd36f66286ae515cc88b088546d4bbc44e59066cf1c360db8b03ded \
   energy_estimate --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 \
   --params_b 1.1 --precision NF4 --gpu_arch auto \
   --iterations 10 --warmup 2 --output_dir /workspace/outputs --share</code></pre>
@@ -190,7 +190,7 @@ cat workspace/outputs/energy.json</code></pre>
   -e HOME=/workspace/models/.hf -e HF_HOME=/workspace/models/.hf \
   -v "$PWD/ecocompute-out:/workspace/outputs" \
   -v "$HOME/.cache/ecocompute-hf:/workspace/models/.hf" \
-  ghcr.io/hongping-zh/ecocompute-mlcube:latest \
+  ghcr.io/hongping-zh/ecocompute-mlcube@sha256:8827c6021dd36f66286ae515cc88b088546d4bbc44e59066cf1c360db8b03ded \
   energy_estimate --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 \
   --params_b 1.1 --precision INT8 --gpu_arch auto \
   --iterations 10 --warmup 2 --output_dir /workspace/outputs --share</code></pre>
@@ -247,7 +247,7 @@ cat workspace/outputs/energy.json</code></pre>
       <li><b>测量与估算分得清</b>：只有 <code>measurement_source: "direct-nvml"</code> 且 <code>basis: "measured"</code> 才是真实 NVML 测量；读不到遥测时退回公开数据集并明确标注，绝不把估算伪装成测量。</li>
       <li><b>NVML 测的是 GPU 封装功耗</b>，不是整机墙上功耗——不含 CPU、内存、电源损耗与散热，也不换算 PUE 或 CO₂e（那需要我没有的电网模型）。工况是单流、batch 1、256 token。</li>
       <li><b>10 次解码迭代 ≠ 10 次独立试验</b>：迭代发生在同一次运行内部，<b>一份报告永远是 n = 1</b>，无论迭代数多高。</li>
-      <li><b>样本量</b>：主数据集 v1.1.0 每个配置 n = 2（CV &lt; 2%）；RTX 4090（Ada）深挖是每个配置 n = 1，属补充性案例研究。同一配置隔一次会话重跑，我们实测到的差异可达 8.2 个百分点（1.1B INT8：+146.1% 与 +137.9%）。</li>
+      <li><b>样本量</b>：主数据集 v1.2.0 每个配置 n = 2（CV &lt; 2%）；RTX 4090（Ada）深挖是每个配置 n = 1，属补充性案例研究。同一配置隔一次会话重跑，我们实测到的差异可达 8.2 个百分点（1.1B INT8：+146.1% 与 +137.9%）。</li>
       <li><b>量化内核随版本变化</b>：你的 torch / transformers / bitsandbytes 与发布钉版不同时报告会提示，跨版本比较 ΔE% 必须注明。结论也因此是「这个后端在这张卡上」的结论，不是对 NF4/INT8 格式本身的判决。</li>
       <li><b>不是认证基准</b>：每份报告都写着 <code>certified_benchmark_result: false</code>。使用 MLCube 规范不代表 MLCommons 背书，也不是官方 MLPerf 结果。</li>
       <li><b>困惑度是代理指标</b>：只有 Δ 有意义，且不等于下游任务质量（见第 5 节）。</li>
@@ -258,14 +258,14 @@ cat workspace/outputs/energy.json</code></pre>
     <ul>
       <li>容器仓库：<a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">ecocompute-mlcube</a>（Apache-2.0；数据 CC BY 4.0）</li>
       <li>论文预印本（SSRN #6854700）：<a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6854700" target="_blank" rel="noopener">papers.ssrn.com</a></li>
-      <li>主数据集 v1.1.0：<a href="https://doi.org/10.5281/zenodo.19647290" target="_blank" rel="noopener">10.5281/zenodo.19647290</a></li>
+      <li>主数据集 v1.2.0：<a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a></li>
       <li>RTX 4090（Ada）实测深挖：<a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">10.5281/zenodo.22037483</a> —— <b>勘误</b>：已被取代的旧记录 <a href="https://doi.org/10.5281/zenodo.21528103" target="_blank" rel="noopener">10.5281/zenodo.21528103</a> 里 <code>rtx4090_results.csv</code> 的 <code>vs_fp16_pct</code> 一列与它自己的能量列矛盾（例如 Qwen2.5-3B NF4 写作 +10.1%，按能量列应为 +0.8%）；这里列出的记录已按能量列重算。能量、功率、吞吐三列本身自洽、从未受影响，站点与曲线一直用能量列重算，详见<a href="/cite/">引用页</a>。</li>
       <li>提交你的复现结果：<a href="/replications/#submit">/replications/#submit</a></li>
     </ul>
 
     <footer>
-      本手册对应 <code>quickstart.sh</code> 与 <code>entrypoint.py</code> 的当前行为（schema <code>ecocompute-energy/1.1</code>）；英文详版见<a href="/container/">容器页</a>，站点整体的中文导览见<a href="/blog/zh-guide.html">中文使用说明</a>。
-      <br>容器：<a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">ecocompute-mlcube</a> · 论文：<a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6854700" target="_blank" rel="noopener">SSRN #6854700</a> · 主数据集：<a href="https://doi.org/10.5281/zenodo.19647290" target="_blank" rel="noopener">10.5281/zenodo.19647290</a>
+      本手册对应 <code>quickstart.sh</code> 与 <code>entrypoint.py</code> 的当前行为（schema <code>ecocompute-energy/1.3</code>）；英文详版见<a href="/container/">容器页</a>，站点整体的中文导览见<a href="/blog/zh-guide.html">中文使用说明</a>。
+      <br>容器：<a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">ecocompute-mlcube</a> · 论文：<a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6854700" target="_blank" rel="noopener">SSRN #6854700</a> · 主数据集 v1.2.0：<a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a>
     <br>MLCommons, MLPerf and MLCube are trademarks of MLCommons Association, used nominatively.
     </footer>
   </div>

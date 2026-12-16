@@ -226,6 +226,9 @@
     else confidence = (dd < 0.5 && width < 25) ? "medium" : "low";
     if (modelled && confidence === "high") confidence = "medium";
     if (modelled && factor < 0.5 && confidence === "medium") confidence = "low";
+    // a degenerate fit has no trend across its anchors (e.g. Ampere NF4):
+    // it cannot support a high-confidence point estimate
+    if (c.degenerate) confidence = "low";
 
     var rec, verdict, scope = cardUsed ? "on this card" : "on this card class";
     // Scope, always: this card (class) on the stack its anchors were measured on —

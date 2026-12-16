@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2Cx09tA+6y16nYz7K/zl/SDViIEe/26rz+gaWPTTVzw='; style-src 'self' 'sha256-/Zsehu+kVK74XcvM8a4xtA8OVLk8I69KpnH2aKZI2RQ='; style-src-attr 'none'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
 <title>How repeatable is a quantization energy number? — EcoCompute</title>
 <meta name="description" content="We re-ran five INT8 configurations three times each on the same RTX 4090. Run-to-run CV of the energy delta is 0.6-3.9% — 30-50x smaller than the gap between two of our own sessions. Absolute joules drifted 12-17% overnight on the same host." />
 <link rel="canonical" href="https://quantenergy.tech/blog/how-repeatable-is-a-quantization-energy-number.html" />
@@ -171,7 +171,7 @@
     <p>Same one command as always; run it three times into three directories and you have your own CV:</p>
 <pre>for i in 1 2 3; do
   docker run --rm --gpus all -v "$PWD/out:/out" \
-    ghcr.io/hongping-zh/ecocompute-mlcube:latest \
+    ghcr.io/hongping-zh/ecocompute-mlcube@sha256:8827c6021dd36f66286ae515cc88b088546d4bbc44e59066cf1c360db8b03ded \
     --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --precision INT8 \
     --output_dir /out/rep$i
 done</pre>
@@ -187,7 +187,7 @@ done</pre>
       always resolves to the newest version) · in-repo as
       <a href="https://github.com/hongping-zh/quant-energy/blob/main/data/rtx4090_int8_repeats_2026-08-20.csv" target="_blank" rel="noopener">rtx4090_int8_repeats_2026-08-20.csv</a>
       · previous note: <a href="/blog/energy-and-quality-same-run.html">energy and quality in the same run</a>.
-      <br>Main dataset v1.1.0: <a href="https://doi.org/10.5281/zenodo.19647290" target="_blank" rel="noopener">10.5281/zenodo.19647290</a> ·
+      <br>Main dataset v1.2.0: <a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a> ·
       paper: <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6854700" target="_blank" rel="noopener">SSRN #6854700</a> ·
       container: <a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">ecocompute-mlcube</a>.
       <br>Not a certified benchmark result. MLCommons, MLPerf and MLCube are trademarks of MLCommons

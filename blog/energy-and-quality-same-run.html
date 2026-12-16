@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZUkHXTDs0b3oXCRMr6+qGQ9dDyjxXM223iqq8Z1vEI4='; style-src 'self' 'sha256-/Zsehu+kVK74XcvM8a4xtA8OVLk8I69KpnH2aKZI2RQ='; style-src-attr 'none'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
 <title>Energy and quality, measured in the same run — EcoCompute</title>
 <meta name="description" content="Ten RTX 4090 configurations where decode energy and perplexity come from the same run: NF4 saves 39% energy at 7B but costs 12% perplexity; INT8 costs almost no quality and never saves energy. Plus a 2x cross-session discrepancy we cannot yet explain." />
 <link rel="canonical" href="https://quantenergy.tech/blog/energy-and-quality-same-run.html" />
@@ -179,7 +179,7 @@
     <p>Every number above comes out of the same open container you can run in one command; the quality
     probe is on by default and adds a few seconds:</p>
 <pre>docker run --rm --gpus all -v "$PWD/out:/out" \
-  ghcr.io/hongping-zh/ecocompute-mlcube:latest \
+  ghcr.io/hongping-zh/ecocompute-mlcube@sha256:8827c6021dd36f66286ae515cc88b088546d4bbc44e59066cf1c360db8b03ded \
   --model Qwen/Qwen2-7B --precision NF4 --output_dir /out</pre>
     <p>The report it writes (<code>energy.json</code>, schema
     <code>ecocompute-energy/1.1</code>) carries the energy, the FP16 baseline, both perplexities and
@@ -192,7 +192,7 @@
       (RTX 4090 deep dive; supersedes 10.5281/zenodo.21528103, whose <code>vs_fp16_pct</code> column
       contradicted its own energy column) · also in-repo as
       <a href="https://github.com/hongping-zh/quant-energy/blob/main/data/rtx4090_paired_energy_quality_2026-08-19.csv" target="_blank" rel="noopener">rtx4090_paired_energy_quality_2026-08-19.csv</a>.
-      <br>Main dataset v1.1.0: <a href="https://doi.org/10.5281/zenodo.19647290" target="_blank" rel="noopener">10.5281/zenodo.19647290</a> ·
+      <br>Main dataset v1.2.0: <a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a> ·
       paper: <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6854700" target="_blank" rel="noopener">SSRN #6854700</a> ·
       container: <a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">ecocompute-mlcube</a>.
       <br>Not a certified benchmark result. MLCommons, MLPerf and MLCube are trademarks of MLCommons

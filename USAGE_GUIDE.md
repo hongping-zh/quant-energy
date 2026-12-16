@@ -56,13 +56,13 @@ AIGC:
 **结果**：
 
 - 估算能耗变化：**≈−1%**（工具输出；插值自 A800 的 7–14B 锚点 −4.1% / −1.5% / +2.5%，区间 **−6.3% … +4.3%** 跨零）
-- Confidence: high（按工具的插值基准）——但 Ampere 交叉点 **unresolved**：3 个锚点 = 3 个拟合参数，不发布点估计
+- Confidence: low（退化拟合：S = 0、Nstar = null，锚点跨度仅 6.6 个百分点，低于 8.2 个百分点的单次重跑差异；工具对该拟合封顶为 low）——Ampere 交叉点 **unresolved**：3 个锚点 = 3 个拟合参数，不发布点估计
 - Crossover point: 无点估计
 
 **Verdict**（与工具输出一致）：
-> NF4 ≈ −1% energy, but the range crosses zero — near the crossover; verify on your stack.
+> NF4 ≈ -1% energy, but the anchors' software stack was not recorded — the sign is not attributable to one stack, so no quantize/stay-FP16 call is made.
 >
-> 即：交叉点未确立，13B 不能读成“已过交叉点、稳省 18%”——要么在你的栈上实测，要么以省电为目标时保持 FP16。
+> 即：交叉点未确立，且锚点软件栈未记录——工具既不给“已过交叉点、稳省 18%”也不给量化建议；要决策请在你的栈上实测，或以省电为目标时保持 FP16。
 
 **图表**：Fitted crossover curve 不画 Ampere 交叉点（unresolved）；13B 落在零线附近的噪声带内
 
@@ -106,7 +106,7 @@ AIGC:
 | T4 | 11,268 kJ | 11,112 kJ | −1% (基本持平) |
 | A800 | — | — | (未测3B) |
 
-> 上表为主数据集 v1.1.0 的栈。同一张 RTX 5090 在 [2026-09-20 会话](https://quantenergy.tech/#rtx5090-2026-09)
+> 上表为种子 v1.1.0 会话的栈（主数据集 v1.2.0 仍包含这些种子行）。同一张 RTX 5090 在 [2026-09-20 会话](https://quantenergy.tech/#rtx5090-2026-09)
 > （bitsandbytes 0.50.2）上重测同一 3B 模型为 **−8%**。硬件未变，变的是软件栈；工具里的曲线仍按前者拟合。
 
 **洞察**：量化效果高度依赖 GPU 架构，不是所有场景都适合量化。

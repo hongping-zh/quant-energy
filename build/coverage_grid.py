@@ -29,3 +29,16 @@ ROWS = [
     ("llama.cpp Q4_0", "ada"),
 ]
 SPLIT_BEFORE = ("llama.cpp Q4_0", "ada")   # runtime / workload shape changes here
+
+
+def single_known_stack(stack):
+    """True only when the cell's anchors share exactly one recorded stack."""
+    if isinstance(stack, str):
+        parts = stack.split("+")
+    else:
+        parts = [str(p) for p in stack]
+    parts = [p.strip() for p in parts if p and p.strip()]
+    if len(parts) != 1:
+        return False
+    tag = parts[0].lower()
+    return "unknown" not in tag and tag != "mixed"

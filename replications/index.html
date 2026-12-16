@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UXHSTf06dv2aU/D+gc4nMZvlcxzx5FAXMZtGiAw7ocI=' 'sha256-Utbq5kL3puRRB9d5jMYIixJueK7wJ7jhppRpzMACsPk='; style-src 'self' 'sha256-joEW7HapIZHxWk12HQ1XuS3FZhIx/TxKle5xHMdDN4w='; style-src-attr 'unsafe-hashes' 'sha256-35KBScVH0mcisYaS+jYHDa1tlFGmOrghafQWiYvD7Us=' 'sha256-7uP4UMn0lzlm+J1RYqmY7+9oGVF+O/z16924/Q7zptE=' 'sha256-CXrmR8Ivp3FsNY5Y7pV5kS6fG/nVl1Yt0Ba6GlryI6M=' 'sha256-De7agAeYqm6ANIVvRRW6HFWi52AJW8inhFE0gSdgXnI=' 'sha256-FPdX/Zsqob8k86v4760wdDObAoh5DWYtydr1VVunKag=' 'sha256-ODyuOHsQgWPs75Uy3b6jjI+cLLAU2n+ri3yEiBCFB9A=' 'sha256-Pkexk/hHfuAbicJBxPo9ooNuWsnrQKwWdPirSqrhGXE=' 'sha256-Q6l/5JQ8gS4/hmb/iuI7UP6nV9T9k4kqc1rFNxUTXG0=' 'sha256-URr6Kq8tG+y6bpser7G4UWJ1LIFNocyj6Riykh9Ju10=' 'sha256-WZC20lWo0pfQDnMRupUzGvWBLsNUlJWK47oDGQ+zgNM=' 'sha256-aqNNdDLnnrDOnTNdkJpYlAxKVJtLt9CtFLklmInuUAE=' 'sha256-d8PmF5ApCK8RtFo17gqscc0ytTEqfhfbRwCY5DyQoyY=' 'sha256-hfQ/BJ8AemtyTcS3OLZOq7z28F2L90LBpD+J27jOqAE=' 'sha256-lGP/R5jOMXytzwBHVEM5Nv4XbT9fuH6V2dET/0dje2s=' 'sha256-q3nqK4VzeI/SowYCYQ/tCfo056B/JMutuSpzbJbHczk='; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
 <title>Public replications — reproduce EcoCompute on your own GPU · EcoCompute</title>
 <meta name="description" content="Independent replications of the EcoCompute energy measurements. Run the open MLCube container on your GPU, drop your energy.json, and publish your point on the public crossover curve — confirmations and disagreements are published alike." />
 <link rel="canonical" href="https://quantenergy.tech/replications/" />
@@ -127,6 +127,12 @@
     table.cov th{background:var(--panel);color:var(--muted);font-weight:600}
     table.cov td.has{background:rgba(16,185,129,.16);color:var(--good);font-weight:700}
     table.cov td.gap{color:var(--muted)}
+  .mt6{margin-top:6px} .mt10{margin-top:10px}
+  .js-warn-chip{border-color:#fbbf24;color:#fbbf24}
+  .js-run-chip{border-color:#ef4444;color:#ef4444}
+  .js-bad{color:var(--bad)} .js-good{color:var(--good)}
+  .cov-arch{text-align:left}
+  .repl-count{font-size:15px}
 </style>
 </head>
 <body>
@@ -559,14 +565,14 @@ function drawPreview(p){
     '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 10) + '" fill="#93a0c4" font-size="11" text-anchor="middle">model size (log)</text>' +
     '<text x="' + (W - R) + '" y="' + (H - 10) + '" fill="#93a0c4" font-size="11" text-anchor="end">' + xs[1].toFixed(1) + 'B</text>' +
     '</svg>' +
-    '<div class="parsed" style="margin-top:6px">' +
+    '<div class="parsed mt6">' +
       '<span class="chip">— fitted ' + esc(p.precision) + ' curve' + (cls.curveStack !== "unknown" ? ' (bnb ' + esc(cls.curveStack) + ')' : '') + '</span>' +
       (cls.sameStack
         ? '<span class="chip">shaded = ±' + cls.band.toFixed(1) + ' pt 95% band' + (cls.extrapolated ? ', extrapolated' : '') + '</span>'
-        : '<span class="chip" style="border-color:#fbbf24;color:#fbbf24">band not applied — ' +
+        : '<span class="chip js-warn-chip">band not applied — ' +
           (cls.runStack ? 'run bnb ' + esc(cls.runStack) + ' vs fit ' + esc(cls.curveStack) : 'run stack not recorded') + '</span>') +
       '<span class="chip">● / ○ our anchors (n ≥ 2 / n = 1)</span>' +
-      '<span class="chip" style="border-color:#ef4444;color:#ef4444">○ your run</span>' +
+      '<span class="chip js-run-chip">○ your run</span>' +
     '</div>';
   var cmpNote = (p.arch && cls.arch !== p.arch ? " (No fitted curve for <code>" + esc(p.arch) + "</code> yet — compared against the borrowed <code>" + esc(cls.arch) + "</code> curve.)" : "");
   if(cls.sameStack){
@@ -865,8 +871,8 @@ function runDeepCheck(txt){
     var sum = document.getElementById("checkSummary");
     if(sum){
       sum.innerHTML = fails
-        ? '<b style="color:var(--bad)">' + fails + " blocking issue" + (fails > 1 ? "s" : "") + "</b> - this report cannot be compared yet."
-        : (warns ? "<b>" + warns + " warning" + (warns > 1 ? "s" : "") + "</b> - publishable, with the caveats listed." : '<b style="color:var(--good)">All checks passed.</b>');
+        ? '<b class="js-bad">' + fails + " blocking issue" + (fails > 1 ? "s" : "") + "</b> - this report cannot be compared yet."
+        : (warns ? "<b>" + warns + " warning" + (warns > 1 ? "s" : "") + "</b> - publishable, with the caveats listed." : '<b class="js-good">All checks passed.</b>');
     }
   }
   renderReportCard(j);
@@ -893,7 +899,7 @@ function renderCoverage(){
   if(!cov) return;
   var ARCHES = ["volta", "turing", "ampere", "ada", "blackwell", "hopper"], PRECS = ["NF4", "INT8"];
   cov.innerHTML = ARCHES.map(function(a){
-    return "<tr><th style=\"text-align:left\">" + a + "</th>" + PRECS.map(function(p){
+    return "<tr><th class=\"cov-arch\">" + a + "</th>" + PRECS.map(function(p){
       var hits = GALLERY.filter(function(e){ return (e.arch || "").toLowerCase() === a && e.precision === p; }).length;
       return hits ? '<td class="has">' + hits + "</td>" : '<td class="gap">empty</td>';
     }).join("") + "</tr>";
@@ -960,13 +966,13 @@ function renderGoal(){
   }).join("");
   el.style.display = "";
   el.innerHTML =
-    '<b style="font-size:15px">Independent replications: ' + n + ' / ' + REPLICATION_GOAL + '</b>' +
+    '<b class="repl-count">Independent replications: ' + n + ' / ' + REPLICATION_GOAL + '</b>' +
     ' <span class="meta">(goal: ' + REPLICATION_GOAL + ' contributors)</span>' +
     '<div class="goalbar" role="img" aria-label="' + n + ' of ' + REPLICATION_GOAL + ' replications">' + segs + '</div>' +
     (n
       ? '<ul class="wholist">' + who + '</ul>'
-      : '<p class="meta" style="margin:6px 0 0">No replication yet \u2014 the slot above is real, not decorative: it stays empty until the first independent energy.json arrives.</p>') +
-    '<p class="meta" style="margin:10px 0 0">' + (n < REPLICATION_GOAL
+      : '<p class="meta mt6">No replication yet \u2014 the slot above is real, not decorative: it stays empty until the first independent energy.json arrives.</p>') +
+    '<p class="meta mt10">' + (n < REPLICATION_GOAL
       ? (REPLICATION_GOAL - n) + ' to go. Every qualifying submission moves the count and is named here \u2014 ' +
         '<a href="#submit">how to submit \u2192</a>'
       : 'Goal reached \u2014 thank you all. The count keeps climbing.') + '</p>';

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Zln6kCHkL+/csPyUfXKrd/xOWl4mV/ZN6SiWQqEs9DM='; style-src 'self' 'sha256-/Zsehu+kVK74XcvM8a4xtA8OVLk8I69KpnH2aKZI2RQ='; style-src-attr 'none'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
 <title>The first independent replication: NF4 saved 16% on a laptop GPU — EcoCompute</title>
 <meta name="description" content="The first energy.json measured by someone else: TinyLlama-1.1B in NF4 on an RTX 3050 Ti Laptop GPU saves 16.2% energy, where every card we own spends 4.6-33% more at that size. The paired perplexity reproduced ours to four decimals — quality travels between machines, energy does not." />
 <link rel="canonical" href="https://quantenergy.tech/blog/first-independent-replication.html" />
@@ -24,7 +24,7 @@
   "contributor":{"@type":"Person","name":"gkgo","url":"https://github.com/gkgo"},
   "mainEntityOfPage":"https://quantenergy.tech/blog/first-independent-replication.html",
   "image":"https://quantenergy.tech/preview.png",
-  "citation":"https://doi.org/10.5281/zenodo.19647290"
+  "citation":"https://doi.org/10.5281/zenodo.24709376"
 }
 </script>
 <style>
@@ -204,7 +204,7 @@
     <p>One command, then drop the file on <a href="/replications/">the replications page</a> — it is
     parsed in your browser and nothing is sent until you send it yourself:</p>
 <pre>docker run --rm --gpus all -v "$PWD/out:/out" \
-  ghcr.io/hongping-zh/ecocompute-mlcube:latest \
+  ghcr.io/hongping-zh/ecocompute-mlcube@sha256:8827c6021dd36f66286ae515cc88b088546d4bbc44e59066cf1c360db8b03ded \
   --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --precision NF4 \
   --output_dir /out</pre>
     <p>Points that contradict the curve are the valuable ones, and they are published exactly as
@@ -217,8 +217,8 @@
       · in-repo copy:
       <a href="https://github.com/hongping-zh/quant-energy/blob/main/data/replications/2026-08-23-gkgoing-rtx3050ti-tinyllama-nf4.energy.json" target="_blank" rel="noopener">2026-08-23-gkgoing-rtx3050ti-tinyllama-nf4.energy.json</a>
       · gallery: <a href="/replications/">quantenergy.tech/replications</a>.
-      <br>Our comparison data: main dataset v1.1.0 —
-      <a href="https://doi.org/10.5281/zenodo.19647290" target="_blank" rel="noopener">10.5281/zenodo.19647290</a> ·
+      <br>Our comparison data: main dataset v1.2.0 —
+      <a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a> ·
       RTX 4090 deep dive —
       <a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">10.5281/zenodo.22037483</a> ·
       paper: <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6854700" target="_blank" rel="noopener">SSRN #6854700</a> ·

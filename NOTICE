@@ -1,0 +1,37 @@
+EcoCompute — quant-energy
+Copyright 2026 Hongping Zhang
+
+This repository contains both software and content, licensed separately:
+
+1. Software — Apache License, Version 2.0
+   The site's build scripts, application code, API worker, estimator, MCP
+   server and related source files are licensed under the Apache License,
+   Version 2.0 (see LICENSE). The companion measurement container
+   (ecocompute-mlcube) is likewise Apache-2.0.
+
+2. Data and content — CC BY 4.0
+   The datasets, curves, figures, page text and blog posts are licensed under
+   Creative Commons Attribution 4.0 International
+   (https://creativecommons.org/licenses/by/4.0/).
+
+   Please cite the main dataset:
+     Hongping Zhang (2026). EcoCompute: Energy Efficiency Benchmark for
+     Quantized Language Models (v1.2.0).
+     Zenodo. https://doi.org/10.5281/zenodo.24709376
+
+   Related archives:
+     - Seed dataset v1.1.0 (archived): https://doi.org/10.5281/zenodo.19647290
+     - RTX 4090 deep dive: https://doi.org/10.5281/zenodo.22037483
+     - RTX 5090 re-test: https://doi.org/10.5281/zenodo.22855133
+     - Preprint: SSRN #6854700
+
+3. Trademarks
+   MLCommons, MLPerf and MLCube are trademarks of MLCommons Association.
+   NVIDIA, CUDA, RTX, A100, A800 and Tesla are trademarks of NVIDIA
+   Corporation; Hugging Face is a trademark of Hugging Face, Inc.; all other
+   product names are trademarks or registered trademarks of their respective
+   owners. These marks are used nominatively only to describe the hardware,
+   formats and methodology measured. This project does not indicate any
+   endorsement, certification or official benchmark result of those owners.
+   Every report produced with this project carries
+   certified_benchmark_result: false.

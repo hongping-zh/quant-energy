@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NtX3Euz4d1e95ek8YwYgt3zH9NfN6atU3lN2VOGsvn4='; style-src 'self' 'sha256-kqk6OY6Fjs/sbCMP5Ks0nln/Xm3RJo1vtFCv2svr/Q8='; style-src-attr 'none'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
 <title>quantenergy.tech 中文使用说明（手机查阅版）— EcoCompute</title>
 <meta name="description" content="EcoCompute / quantenergy.tech 的中文说明：四个标签怎么用、数据从哪来、哪些是实测哪些是估算，以及三条必须记住的诚实声明。" />
 <link rel="canonical" href="https://quantenergy.tech/blog/zh-guide.html" />
@@ -165,7 +165,7 @@
       <li><b>该引用哪个产物？</b>（三个独立产物，各管一摊，完整对照见 <a href="/cite/">引用页</a>）
         <ul>
           <li>论文 → SSRN #6854700</li>
-          <li>主数据集 v1.1.0（360+ 配置，0.5B–14B，4 架构，n=2，CV&lt;2%）→ DOI 10.5281/zenodo.19647290（本页除 RTX 4090 列外的数据都以此为准）</li>
+          <li>主数据集 v1.2.0（360+ 配置，0.5B–14B，4 架构，n=2，CV&lt;2%）→ DOI 10.5281/zenodo.24709376（本页除 RTX 4090 列外的数据都以此为准）</li>
           <li>RTX 4090（Ada）深挖（2026 年 7 月，15/15 实测，n=1）→ DOI 10.5281/zenodo.22037483</li>
         </ul>
       </li>
@@ -176,7 +176,7 @@
     <ul>
       <li>数据署名：Hongping Zhang；数值来自推理期间的直接 NVML 功耗采样（非 TDP 估算）；能耗按每 100 万 token 计，ΔE% 相对各自 FP16 基线。</li>
       <li>链接：博客／笔记（<a href="/blog/">/blog/</a>）、<a href="/blog/rss.xml">RSS</a>、GitHub、数据集与代码。</li>
-      <li>引用框：可展开 BibTeX，含论文、主数据集 v1.1.0、RTX 4090 实测三项 DOI。</li>
+      <li>引用框：可展开 BibTeX，含论文、主数据集 v1.2.0、RTX 4090 实测三项 DOI。</li>
     </ul>
 
     <h2>8 · 手机上最该记住的 4 条「诚实声明」</h2>
@@ -189,7 +189,7 @@
 
     <footer>
       本页是 quantenergy.tech 的中文说明，内容以站点当前数据为准；英文版说明散布在 <a href="/method/">方法页</a>、<a href="/container/">容器页</a> 与 <a href="/cite/">引用页</a>。
-      <br>论文：<a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6854700" target="_blank" rel="noopener">SSRN #6854700</a> · 主数据集 v1.1.0：<a href="https://doi.org/10.5281/zenodo.19647290" target="_blank" rel="noopener">10.5281/zenodo.19647290</a> · RTX 4090 深挖：<a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">10.5281/zenodo.22037483</a> · <a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">测量容器</a>
+      <br>论文：<a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6854700" target="_blank" rel="noopener">SSRN #6854700</a> · 主数据集 v1.2.0：<a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a> · RTX 4090 深挖：<a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">10.5281/zenodo.22037483</a> · <a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">测量容器</a>
     <br>MLCommons, MLPerf and MLCube are trademarks of MLCommons Association, used nominatively.
     </footer>
   </div>

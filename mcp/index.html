@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-xaNPIRGoVOxLZjQp+jAIYe065uDhLKkSvstBlUSvgic='; style-src-attr 'none'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MCP server — EcoCompute</title>
+<meta name="description" content="EcoCompute MCP server: ask Claude, Cursor or any MCP client whether quantizing an LLM saves GPU energy. Local stdio server plus remote streamable-HTTP endpoint." />
+<link rel="canonical" href="https://quantenergy.tech/mcp/" />
+<meta property="og:title" content="MCP server — EcoCompute" />
+<meta property="og:description" content="Ask your AI assistant whether quantization saves GPU energy — local stdio MCP server and remote HTTP endpoint." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://quantenergy.tech/mcp/" />
+<meta property="og:image" content="https://quantenergy.tech/preview.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+  :root{--bg:#0b1020;--panel:#111834;--txt:#e6ecff;--muted:#93a0c4;--accent:#38bdf8;--line:#22305a;--good:#10b981}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.7}
+  .wrap{max-width:820px;margin:0 auto;padding:32px 20px 72px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+  .brand{font-weight:800;font-size:18px;color:var(--txt)}
+  .brand span{color:var(--accent)}
+  nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+  nav a{color:var(--muted)}
+  nav a[aria-current]{color:var(--txt)}
+  h1{font-size:28px;line-height:1.25;margin:0 0 8px}
+  .lead{color:#d3dcf6;font-size:16px;margin:0 0 22px}
+  h2{font-size:20px;margin:32px 0 8px}
+  p{margin:12px 0;color:#d3dcf6}
+  ul,ol{color:#d3dcf6}
+  li{margin:4px 0}
+  code{background:rgba(56,189,248,.12);padding:2px 6px;border-radius:4px;font-size:13px}
+  pre{background:#0a0f22;border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow:auto;font-size:13px;color:#cfe0ff}
+  pre code{background:none;padding:0}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+  th{color:var(--muted);font-weight:600}
+  .callout{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:16px 18px;margin:20px 0}
+  .callout p:first-child{margin-top:0}
+  .callout p:last-child{margin-bottom:0}
+  .meta{font-size:13px;color:var(--muted)}
+  footer{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+  footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/">Eco<span>Compute</span></a>
+    <nav aria-label="Site">
+      <a href="/">Estimator</a>
+      <a href="/api/">API</a>
+      <a href="/mcp/" aria-current="page">MCP</a>
+      <a href="/coverage/">Coverage</a>
+      <a href="/about/">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>MCP server</h1>
+    <p class="lead">The EcoCompute estimator is exposed through the Model Context Protocol so Claude, Cursor
+    and other MCP clients can call it as tools — for example
+    <em>"Should I quantize a 13B model on an A100 with INT8 at batch 32?"</em> — and get an answer grounded in
+    the returned numbers rather than a guess.</p>
+
+    <h2>Tools</h2>
+    <table>
+      <tr><th>Tool</th><th>What it answers</th></tr>
+      <tr><td><code>should_i_quantize</code></td><td>Energy change ΔE% versus FP16 for a model size, GPU architecture and precision, with 95% band, basis, confidence, recommendation, verdict and notes.</td></tr>
+      <tr><td><code>list_architectures</code></td><td>Recorded GPU architectures, precisions and measured model-size ranges behind each curve.</td></tr>
+      <tr><td><code>recommend_config</code></td><td>Ranks candidate (precision, batch, context) configurations under latency / VRAM / throughput constraints using the optimizer.</td></tr>
+    </table>
+
+    <h2>Run locally (stdio)</h2>
+    <p>The repository's <code>mcp/</code> directory contains a small Node.js server:</p>
+    <pre><code>git clone https://github.com/hongping-zh/quant-energy.git
+cd quant-energy/mcp
+npm install
+node server.js</code></pre>
+    <p>Register it in an MCP client (Claude Desktop, Cursor, …) with the absolute path to <code>server.js</code>:</p>
+    <pre><code>{
+  "mcpServers": {
+    "ecocompute": {
+      "command": "node",
+      "args": ["/absolute/path/to/quant-energy/mcp/server.js"]
+    }
+  }
+}</code></pre>
+    <p class="meta">Restart the client and the three tools appear automatically. Each result is also returned as
+    <code>structuredContent</code> for programmatic consumers.</p>
+
+    <h2>Remote HTTP endpoint</h2>
+    <p>A stateless streamable-HTTP MCP endpoint is also served by the estimator Worker:</p>
+    <pre><code>POST https://ecocompute-estimator.zhanghongping1982.workers.dev/mcp</code></pre>
+    <p>It speaks JSON-RPC 2.0 and exposes four remote tools:
+    <code>estimate_quantization_energy</code>, <code>get_quantization_crossover</code>,
+    <code>list_data_coverage</code> and <code>search_measurements</code>. The Worker is listed in the
+    MCP registry as the EcoCompute estimator.</p>
+
+    <h2>This is a model, not a measurement</h2>
+    <div class="callout">
+      <p>The estimate is a curve calibrated to NVML-measured anchors — it is not itself a measurement.
+      <b>Do not cite its output as a measured result.</b> The tool exists to make a decision (quantize or not),
+      not to produce quotable energy numbers; for those, run the <a href="/container/">container</a> and cite the
+      <a href="/cite/">dataset</a>.</p>
+      <p>Every answer carries its basis (<code>measured</code> / <code>interpolated</code> / <code>estimated</code>),
+      its confidence and any caveats in <code>notes</code> — including software-stack provenance, single-trial
+      anchors and degenerate fits (capped at <code>low</code> confidence). Treat anything below
+      <code>measured</code> accordingly.</p>
+    </div>
+
+    <h2>Source</h2>
+    <ul>
+      <li><a href="https://github.com/hongping-zh/quant-energy/blob/main/mcp/README.md">mcp/README.md</a> — install, configuration and example output.</li>
+      <li><a href="https://github.com/hongping-zh/quant-energy/blob/main/mcp/server.js">mcp/server.js</a> — local stdio server source.</li>
+      <li><a href="https://github.com/hongping-zh/quant-energy/blob/main/api/worker.js">api/worker.js</a> — Worker hosting the remote <code>/mcp</code> endpoint.</li>
+      <li><a href="/api/">Estimator API</a> — the REST surface behind the same estimator.</li>
+    </ul>
+  </main>
+
+  <footer>
+    Estimator output is a fit over published anchors, not a new measurement. Data:
+    <a href="https://doi.org/10.5281/zenodo.24709376">main dataset v1.2.0 (DOI 10.5281/zenodo.24709376)</a>, CC BY 4.0.
+    <br>Code <a href="/LICENSE">Apache-2.0</a> · <a href="/NOTICE">NOTICE</a> · <a href="/method/">Method</a> · <a href="/cite/">Cite</a> · <a href="https://github.com/hongping-zh/quant-energy">GitHub</a>
+    <br>MLCommons, MLPerf and MLCube are trademarks of MLCommons Association, used nominatively.
+  </footer>
+</div>
+</body>
+</html>

@@ -16,10 +16,14 @@ import os
 import sys
 import urllib.parse
 
-from coverage_grid import ARCH_LABEL, ROWS, SIZES, SIZE_LABELS
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+from coverage_grid import ARCH_LABEL, ROWS, SIZES, SIZE_LABELS, single_known_stack  # noqa: E402
+from csp_lib import apply_csp  # noqa: E402
+
 CSV_PATH = os.path.join(ROOT, "data", "coverage_matrix.csv")
 OUT_PATH = os.path.join(ROOT, "coverage", "index.html")
 
@@ -78,6 +82,22 @@ def claim_url(method, arch, size):
     return "%s?%s" % (SUBMIT_URL, query)
 
 
+def neutral_label(row):
+    """Interval shown for stack-unknown / mixed-stack cells (no direction)."""
+    lo = float(row["vs_fp16_energy_pct_min"])
+    hi = float(row["vs_fp16_energy_pct_max"])
+    if abs(hi - lo) < 1e-9:
+        return "%+.1f%%" % lo
+    if min(abs(lo), abs(hi)) >= 100:
+        return "%+.0f\u2026%+.0f%%" % (lo, hi)
+    return "%+.1f\u2026%+.1f%%" % (lo, hi)
+
+
+def stack_note(stack):
+    parts = [p.strip() for p in stack.split("+") if p.strip()]
+    return "stack unknown" if parts == ["unknown"] else "mixed stacks"
+
+
 def render(cells):
     measured = sum(1 for m, a in ROWS for s in SIZES if (m, a, round(s, 3)) in cells)
     total = len(ROWS) * len(SIZES)
@@ -91,12 +111,22 @@ def render(cells):
             if c:
                 v = float(c["vs_fp16_energy_pct_mean"])
                 n = c["n_measurements"]
-                cls = "good" if v < 0 else "bad"
+                if single_known_stack(c["stack"]):
+                    cls = "good" if v < 0 else "bad"
+                    label = "%+.1f%%" % v
+                    small = "n=%s" % n
+                    note = "single recorded stack - direction shown"
+                else:
+                    cls = "unk"
+                    label = neutral_label(c)
+                    small = "n=%s \u00b7 %s" % (n, stack_note(c["stack"]))
+                    note = "interval only - no direction"
+                title = "n=%s measurement(s); thermal %s; stack %s; %s" % (
+                    n, c["thermal_mode"], c["stack"], note)
                 tds.append(
-                    '<td class="m %s" title="n=%s measurement(s); thermal %s; stack %s">'
-                    "<span>%+.1f%%</span><small>n=%s</small></td>"
-                    % (cls, html.escape(n), html.escape(c["thermal_mode"]),
-                       html.escape(c["stack"]), v, html.escape(n))
+                    '<td class="m %s" title="%s"><span>%s</span><small>%s</small></td>'
+                    % (cls, html.escape(title, quote=True), html.escape(label),
+                       html.escape(small))
                 )
             else:
                 tds.append('<td class="e"><a href="#%s">claim</a></td>' % cell_slug(m, a, s))
@@ -141,12 +171,11 @@ def render(cells):
                 % (cell_slug(m, a, s), name, cmd_block, ARCH_LABEL[a], name, claim_url(m, a, s))
             )
 
-    return """<!doctype html>
+    page = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
 <title>Coverage - claim an empty cell</title>
 <meta name="description" content="The EcoCompute coverage matrix has %(total)d cells; %(measured)d are measured and %(empty)d are not. This page turns each empty cell into a one-command recipe plus a submission form: pick a cell, run it on a matching NVIDIA GPU, submit the report." />
 <link rel="canonical" href="https://quantenergy.tech/coverage/" />
@@ -161,7 +190,7 @@ def render(cells):
   :root{
     --bg:#0b1020; --card:#121a30; --card2:#0f1730; --line:#243352;
     --txt:#e8edf7; --muted:#94a3b8; --accent:#38bdf8;
-    --good:#10b981; --bad:#f43f5e;
+    --good:#10b981; --bad:#f43f5e; --unk:#94a3b8;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:radial-gradient(1200px 600px at 50%% -10%%,#16224a 0%%,var(--bg) 55%%);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif}
@@ -193,6 +222,7 @@ def render(cells):
   .grid td.m span{display:block;font-weight:700;font-variant-numeric:tabular-nums}
   .grid td.m small{display:block;color:var(--muted);font-size:10.5px;margin-top:1px}
   .grid td.m.good span{color:var(--good)} .grid td.m.bad span{color:var(--bad)}
+  .grid td.m.unk{background:rgba(148,163,184,.07)} .grid td.m.unk span{color:var(--unk)}
   .grid td.e a{font-size:11.5px;font-weight:700;color:var(--accent)}
   .cmd{display:flex;align-items:stretch;gap:0;margin:10px 0 12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0a1226}
   .cmd code{flex:1;padding:11px 12px;font-size:12.5px;line-height:1.5;color:#cfe3ff;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:transparent}
@@ -230,13 +260,15 @@ def render(cells):
           <code>measured.csv</code>; the grid and this page regenerate from that file. The cell then shows n=1 -
           repeats are welcome and add to n, so a claim is not a reservation.</li>
     </ol>
-    <p class="meta" style="margin-top:14px">Measured cells show the mean change in energy per token vs FP16 and the
-    measurement count (n), as of the matrix build <b>%(generated_at)s</b>. Source:
+    <p class="meta" style="margin-top:14px">Measured cells show the mean change in energy per token vs FP16 (or the
+    interval when stacks are unknown or mixed) and the measurement count (n), as of the matrix build
+    <b>%(generated_at)s</b>. Source:
     <a href="https://github.com/hongping-zh/quant-energy/blob/main/data/coverage_matrix.csv" target="_blank" rel="noopener">data/coverage_matrix.csv</a>.
-    Every number states its window (generation-only) and its thermal mode (t) and software stack (bnb) in the cell tooltip.
+    Every number states its window (generation-only), its thermal mode (t) and its software stack (bnb) in the cell tooltip.
     <b>A direction only counts within one stack:</b> the RTX 5090 3B NF4 cell measured +11.7%% in the seed session
-    (bnb/torch/cuda not recorded) and &#8722;8.0%%/&#8722;7.4%% when re-measured on bnb 0.50.2, so an
-    <i>unknown</i> stack tag means "not attributable", not "neutral".</p>
+    (bnb/torch/cuda not recorded) and &#8722;8.0%%/&#8722;7.4%% when re-measured on bnb 0.50.2. Cells whose anchors carry an
+    <i>unknown</i> stack or mix several stacks are therefore shown in neutral grey with an interval only &#8212; no
+    green/red direction is assigned, and grey is not a claim of zero effect.</p>
   </div>
 
   <div class="card">
@@ -247,7 +279,8 @@ def render(cells):
       %(grid_rows)s
       </tbody>
     </table>
-    <p class="meta">Green = NF4 saved energy in that cell, red = it cost energy. Click "claim" to jump to the recipe.</p>
+    <p class="meta">Green = quantization saved energy within one recorded stack, red = it cost energy.
+    Neutral grey = stack unknown or mixed: interval only, no direction. Click "claim" to jump to the recipe.</p>
   </div>
 
   <h1 style="font-size:22px;margin:6px 0 12px">Empty cells - pick one</h1>
@@ -287,6 +320,7 @@ document.addEventListener("click", function (event) {
         "grid_rows": "\n      ".join(grid_rows),
         "cards": "\n".join(cards),
     }
+    return apply_csp(page)
 
 
 def main():

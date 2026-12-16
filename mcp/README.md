@@ -57,7 +57,7 @@ will call `should_i_quantize` and answer from the returned numbers.
 ```
 should_i_quantize { params_b: 7, arch: "blackwell", precision: "NF4" }
 -> 7B on Blackwell (RTX 5090), NF4: ΔE% -11.4% (95% range -16.2..-6.7) — measured/high.
-   Recommendation: quantize.
+   Recommendation: depends (anchors' software stack not recorded; no quantize/stay-FP16 call).
    { delta_pct, ci, basis, confidence, recommendation, verdict, weight_gb, notes, ... }
 ```
 

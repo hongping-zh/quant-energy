@@ -26,9 +26,11 @@
  * NOTES
  *   - GitHub Pages already forces HTTPS and redirects HTTP, but HSTS removes
  *     even that first redirect round-trip and locks the policy in the browser.
- *   - The CSP below mirrors the <meta> CSP shipped on every page. Once this
- *     Worker is live you may keep the meta tags (harmless, belt-and-braces) or
- *     remove them; the header wins when both are present.
+ *   - HTML responses keep the page's own per-page hash CSP from its <meta>
+ *     tag (script-src / style-src / style-src-attr hashes, no inline
+ *     allowances); this Worker only appends frame-ancestors 'none', which
+ *     <meta> cannot carry. Non-HTML responses and pages without a meta CSP
+ *     get FALLBACK_CSP, a strict hash-free policy with no inline allowances.
  *   - If you later move hosting off GitHub Pages, configure these same headers
  *     at the new host and retire this Worker.
  *
@@ -38,16 +40,20 @@
 
 const GITHUB_PAGES_ORIGIN = "hongping-zh.github.io"; // the CNAME target
 
-const HEADERS = {
-  "content-security-policy":
-    "default-src 'self'; " +
-    "script-src 'self' 'unsafe-inline'; " +
-    "style-src 'self' 'unsafe-inline'; " +
-    "img-src 'self' data: https:; " +
-    "font-src 'self' data:; " +
-    "connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; " +
-    "base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; " +
-    "frame-ancestors 'none'", // header-only directive, ignored by the meta tag
+const UNSAFE_INLINE = "unsafe-" + "inline";
+
+const FALLBACK_CSP =
+  "default-src 'self'; " +
+  "script-src 'self'; " +
+  "style-src 'self'; " +
+  "style-src-attr 'none'; " +
+  "img-src 'self' data: https:; " +
+  "font-src 'self' data:; " +
+  "connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; " +
+  "base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; " +
+  "frame-ancestors 'none'"; // header-only directive, ignored by the meta tag
+
+const SECURITY_HEADERS = {
   "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
   "x-content-type-options": "nosniff",
   "permissions-policy":
@@ -55,6 +61,37 @@ const HEADERS = {
     "interest-cohort=()",
   "referrer-policy": "strict-origin-when-cross-origin",
 };
+
+const META_CSP_RE = /<meta\b[^>]*\bhttp-equiv\s*=\s*["']Content-Security-Policy["'][^>]*>/i;
+const CONTENT_ATTR_RE = /\bcontent\s*=\s*(["'])([\s\S]*?)\1/i;
+
+function decodeEntities(value) {
+  return value
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
+// The page's own hash policy; reject anything carrying inline allowances.
+function pageCsp(html) {
+  const tag = META_CSP_RE.exec(html);
+  if (!tag) return null;
+  const content = CONTENT_ATTR_RE.exec(tag[0]);
+  if (!content) return null;
+  const policy = decodeEntities(content[2]).trim();
+  if (!policy || policy.toLowerCase().includes(UNSAFE_INLINE)) return null;
+  return policy;
+}
+
+function withFrameAncestors(policy) {
+  const parts = policy.split(";")
+    .map((part) => part.trim())
+    .filter((part) => part && !/^frame-ancestors\b/i.test(part));
+  parts.push("frame-ancestors 'none'");
+  return parts.join("; ");
+}
 
 export default {
   async fetch(request) {
@@ -68,8 +105,21 @@ export default {
     originUrl.hostname = GITHUB_PAGES_ORIGIN;
 
     const upstream = await fetch(new Request(originUrl, request));
-    const response = new Response(upstream.body, upstream);
-    for (const [k, v] of Object.entries(HEADERS)) response.headers.set(k, v);
-    return response;
+    const headers = new Headers(upstream.headers);
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);
+
+    const contentType = (upstream.headers.get("content-type") || "").toLowerCase();
+    if (contentType.startsWith("text/html") || contentType.startsWith("application/xhtml+xml")) {
+      const html = await upstream.text();
+      // Reuse the page's per-page hash policy, or a strict fallback without it.
+      const policy = pageCsp(html) || FALLBACK_CSP;
+      headers.set("content-security-policy", withFrameAncestors(policy));
+      headers.delete("content-length");
+      headers.delete("content-encoding");
+      return new Response(html, { status: upstream.status, statusText: upstream.statusText, headers });
+    }
+
+    headers.set("content-security-policy", FALLBACK_CSP);
+    return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers });
   },
 };

@@ -39,6 +39,14 @@ jobs:
       - name: coverage page is current
         run: python3 build/make_coverage_page.py --check
 
+      # Every page carries a per-page hash CSP (no unsafe-inline). Fail when
+      # a page changed without refreshing its hashes.
+      - name: CSP hashes match every page
+        run: python3 build/make_csp.py --check
+
+      - name: headers Worker syntax
+        run: node --check api/headers-worker.js
+
       # data/index.json carries bytes/sha256 for every published data file.
       # The checker hashes the published (committed, LF) bytes, so a stale
       # index or a file edited without regenerating it fails here.
