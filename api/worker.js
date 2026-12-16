@@ -217,6 +217,9 @@ const OPENAPI = {
 const MCP_VERSION = "1.2.0";
 const SCOPE_NOTE =
   "Scope: GPU package power measured via NVML — not wall/host power (multiply by ~1.2–1.6 for the whole node). " +
+  "Every result here is a model estimate calibrated to measured anchors — not a new measurement; exact anchors, in-range interpolation, " +
+  "extrapolation beyond the measured range, and borrowed curves are labelled by basis/confidence, and extrapolated values carry no " +
+  "directional recommendation. Do not cite an estimate as a measured result. " +
   "RTX 4090 anchors are mostly single-run (n=1). Data: doi.org/10.5281/zenodo.24709376 (main dataset v1.2.0, cross-arch; " +
   "this estimator interpolates its measured anchors, whose seed rows are archived as v1.1.0, doi.org/10.5281/zenodo.19647290) · " +
   "doi.org/10.5281/zenodo.22037483 (RTX 4090 deep dive) · " +
@@ -302,12 +305,12 @@ function toolCoverage() {
       else gaps.push(`${label} · ${p}: no measured data`);
     }
   }
-  gaps.push("sizes outside the measured ranges above (e.g. >7B on Ada): the estimator refuses to extrapolate — mark as a gap, invite a measurement");
+  gaps.push("sizes outside the measured ranges above (e.g. >7B on Ada): the estimator extrapolates beyond the fitted range and labels the result basis: estimated with no directional recommendation — flag as a coverage gap and invite a measurement");
   const text =
     "What the estimator's numbers rest on:\n" +
     "  measured (direct NVML):\n    " + measured.join("\n    ") + "\n" +
     "  estimated (borrowed curves, lower confidence):\n    " + estimated.join("\n    ") + "\n" +
-    "  gaps (no data — say so, do not extrapolate):\n    " + gaps.join("\n    ") + "\n\n" +
+    "  gaps (no direct measurement — treat any answer as an extrapolated or borrowed estimate, not a measurement):\n    " + gaps.join("\n    ") + "\n\n" +
     SCOPE_NOTE;
   return { content: [mcpText(text)], structuredContent: { measured, estimated, gaps } };
 }
@@ -389,7 +392,7 @@ const MCP_INSTRUCTIONS =
   "EcoCompute estimates the task-level energy change of LLM weight-only quantization (NF4/INT8) vs FP16, from NVML-measured anchors. " +
   "Estimates are a model calibrated to those anchors — they are not measurements, and must not be cited as measured results. " +
   "Every answer labels its basis (measured/interpolated/estimated) and confidence; numbers are GPU package power, not wall power. " +
-  "When a GPU/precision/size combination has no measurement, the tools say so instead of extrapolating — call list_data_coverage for the map. " +
+  "When a GPU/precision/size combination has no measurement, the tools still answer only by extrapolating the fitted curve or borrowing another architecture's curve, labelled basis: estimated with no directional recommendation — call list_data_coverage for the map. " +
   "Users with an uncovered GPU are invited to contribute a measurement: github.com/hongping-zh/ecocompute-mlcube (CC BY 4.0).";
 
 function mcpRpc(m) {

@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import worker from "./worker.js";
 
 async function hit(method, url, body, env) {
@@ -85,6 +86,10 @@ console.log("limiter throws -> fail open:", rb.status);
 // ---- MCP endpoint: JSON-RPC 2.0, stateless streamable HTTP ----
 const m1 = await hit("POST", "/mcp", { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } } });
 console.log("mcp initialize:", m1.status, m1.j.result.serverInfo.name, m1.j.result.protocolVersion, m1.j.result.instructions ? "instructions-ok" : "NO-instructions");
+const instructions = m1.j.result.instructions || "";
+assert.ok(instructions.includes("extrapolating"), "instructions must describe extrapolation honestly");
+assert.ok(!/instead of extrapolating/i.test(instructions), "instructions must not claim the tools refuse to extrapolate");
+assert.ok(instructions.includes("not measurements"), "instructions must say estimates are not measurements");
 
 const m2 = await hit("POST", "/mcp", { jsonrpc: "2.0", id: 2, method: "tools/list" });
 const toolNames = m2.j.result.tools.map((t) => t.name).join(",");
@@ -107,6 +112,13 @@ console.log("mcp crossover:", m4.status, "| ada 3.7 pooled:", t4.includes("3.7")
 const m5 = await hit("POST", "/mcp", { jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "list_data_coverage", arguments: {} } });
 const t5 = m5.j.result.content[0].text;
 console.log("mcp coverage:", m5.status, "| measured:", t5.includes("measured (direct NVML)"), "| estimated:", t5.includes("borrowed"), "| gaps:", t5.includes("gaps"), "| hopper:", t5.includes("Hopper"));
+assert.ok(t5.includes("extrapolates beyond the fitted range"), "coverage must say the estimator extrapolates");
+assert.ok(t5.includes("no directional recommendation"), "coverage must say extrapolation has no directional recommendation");
+assert.ok(!/refuses to extrapolate/i.test(t5), "coverage must not claim the estimator refuses to extrapolate");
+assert.ok(t5.includes("not a new measurement"), "coverage must carry the non-measurement declaration");
+assert.ok(t3.includes("not a new measurement"), "estimate answers must carry the non-measurement declaration");
+assert.ok(t3.includes("Do not cite an estimate as a measured result"), "estimate answers must warn against citing estimates as measured");
+assert.ok(t4.includes("not a new measurement"), "crossover answers must carry the non-measurement declaration");
 
 const m6 = await hit("POST", "/mcp", { jsonrpc: "2.0", id: 6, method: "tools/call", params: { name: "search_measurements", arguments: { query: "TinyLlama" } } });
 console.log("mcp search TinyLlama:", m6.status, m6.j.result.structuredContent.matches.length, "matches | first:", m6.j.result.structuredContent.matches[0] && m6.j.result.structuredContent.matches[0].dE_pct_vs_fp16);
