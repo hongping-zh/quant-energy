@@ -299,6 +299,55 @@ def check_coverage_neutral():
     return errs
 
 
+def check_estimate_ui_copy():
+    """The page's local labels must not overclaim measurements or range."""
+    errs = []
+    path = os.path.join(ROOT, "index.html")
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    marker = "function energyBasisLabel(c){"
+    start = text.find(marker)
+    if start < 0:
+        return ["index.html has no energyBasisLabel helper"]
+    depth = 0
+    end = None
+    for i in range(text.find("{", start), len(text)):
+        if text[i] == "{":
+            depth += 1
+        elif text[i] == "}":
+            depth -= 1
+            if depth == 0:
+                end = i + 1
+                break
+    if end is None:
+        return ["energyBasisLabel helper has unbalanced braces"]
+    fn = text[start:end]
+    js = fn + r"""
+const cases = [
+  [{basis:{energy:"measured"},extrapolated:false}, "measured-anchored"],
+  [{basis:{energy:"interpolated"},extrapolated:false}, "estimated (interpolated)"],
+  [{basis:{energy:"interpolated"},extrapolated:true}, "estimated (interpolated)"],
+  [{basis:{energy:"estimated"},extrapolated:true}, "estimated (extrapolated)"],
+  [{basis:{energy:"estimated"},extrapolated:false}, "estimated (not measured)"],
+  [{extrapolated:false}, "estimated (not measured)"],
+];
+console.log(JSON.stringify(cases.map(([c, want]) => ({got: energyBasisLabel(c), want}))));
+"""
+    for row in json.loads(subprocess.check_output(["node", "-e", js], text=True)):
+        if row["got"] != row["want"]:
+            errs.append("energyBasisLabel returned %r, want %r"
+                        % (row["got"], row["want"]))
+    for forbidden in ("95% range", "n=10, CV<3%", "NVML 10Hz, n=10",
+                      "computed · ±5%"):
+        if forbidden in text:
+            errs.append("index.html still carries misleading copy: %r" % forbidden)
+    if "95% model band" not in text:
+        errs.append("index.html no longer labels the band as a model band")
+    if "energyBasisLabel(c)" not in text:
+        errs.append("optimizer energy tile does not use energyBasisLabel")
+    return errs
+
+
 def check_csp():
     """Every page carries a current per-page hash CSP; no inline allowance anywhere."""
     import csp_lib
@@ -399,6 +448,7 @@ def main():
     deg_errs, deg_n = check_degenerate_confidence()
     bad += deg_errs
     bad += check_coverage_neutral()
+    bad += check_estimate_ui_copy()
     bad += check_csp()
     if bad:
         for e in bad:
@@ -407,7 +457,7 @@ def main():
     print("headline consistency: %d claims + %d per-card + %d stack claims + "
           "%d extrapolation claims; curves.json invariants OK on estimate.py and "
           "estimate.js; %d degenerate confidence check(s) capped low; coverage "
-          "grid stack-neutral; CSP hashes current on every page"
+          "grid stack-neutral; UI copy labels honest; CSP hashes current on every page"
           % (len(CLAIMS), len(CARD_CLAIMS), len(STACK_CLAIMS),
              len(EXTRAP_CLAIMS), deg_n))
     return 0
