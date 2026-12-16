@@ -264,7 +264,7 @@ def render(cells):
     interval when stacks are unknown or mixed) and the measurement count (n), as of the matrix build
     <b>%(generated_at)s</b>. Source:
     <a href="https://github.com/hongping-zh/quant-energy/blob/main/data/coverage_matrix.csv" target="_blank" rel="noopener">data/coverage_matrix.csv</a>.
-    Every number states its window (generation-only), its thermal mode (t) and its software stack (bnb) in the cell tooltip.
+    Every number states its window (generation-only; bitsandbytes rows are the legacy container window with per-iteration prompt prefill, and current-main decode-only runs are a separate comparability class), its thermal mode (t) and its software stack (bnb) in the cell tooltip.
     <b>A direction only counts within one stack:</b> the RTX 5090 3B NF4 cell measured +11.7%% in the seed session
     (bnb/torch/cuda not recorded) and &#8722;8.0%%/&#8722;7.4%% when re-measured on bnb 0.50.2. Cells whose anchors carry an
     <i>unknown</i> stack or mix several stacks are therefore shown in neutral grey with an interval only &#8212; no

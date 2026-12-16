@@ -28,12 +28,16 @@ plus the provenance column and header; 2026-11-11.)
 Two things to keep in mind when reading it. The mean is **unweighted** across the runs feeding a
 cell — those runs come from different sessions and protocols, so the range column carries more
 information than the mean wherever the two differ. And every cell is on the **generation window**
-(model load, quantization and warm-up excluded): the bitsandbytes rows always were — the container
-starts NVML sampling after warm-up, and this grid once mislabelled them "whole-process" — and the
-llama.cpp row is now re-cut to the same window from its archived power traces (file below). The
-llama.cpp row is still kept below the rule in the rendered grid because it is a different runtime
-and workload shape (one 576-token generation per run vs the container's 10×256 tokens with
-per-iteration prefill), not because of a denominator change.
+(model load, quantization and warm-up excluded): the bitsandbytes rows are the **legacy container
+generation window**, where each of the 10 iterations re-prefills the prompt inside the sampler
+window (the container starts NVML sampling after warm-up, and this grid once mislabelled them
+"whole-process"); the llama.cpp row is re-cut to the same window from its archived power traces
+(file below). Current `main` and the pinned Colab notebook instead measure **decode-only** (prompt
+tiled/truncated to `context_length` 2048, prefilled once per arm outside the sampler, then 10×256
+greedy tokens decoded from the cached KV prefix) — a separate comparability class until the
+reference curves are refreshed. The llama.cpp row is still kept below the rule in the rendered grid
+because it is a different runtime and workload shape (one 576-token generation per run vs the
+container's 10×256 tokens), not because of a denominator change.
 
 ## `rtx4090_bnb_2026-09-25.csv` (+ `.summary.csv`)
 
@@ -210,7 +214,7 @@ each preceded by a forced cooldown to idle (all 45 converged, starting at ~25 W 
 
 The same 45 runs as the v2 session above, re-integrated over **three measurement windows** so that
 the llama.cpp side and the bitsandbytes container side of the coverage matrix are finally on one
-definition (the container's generation window). Built by `python3 build/make_window_comparison.py`
+definition (the container's legacy generation window, which includes per-iteration prompt prefill). Built by `python3 build/make_window_comparison.py`
 from the per-run 100 Hz power traces, vendored under `data/llamacpp_v2_traces/` because the Zenodo
 record archived only the aggregate CSVs.
 

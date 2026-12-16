@@ -45,6 +45,17 @@ jobs:
       - name: coverage page is current
         run: python3 build/make_coverage_page.py --check
 
+      # The Colab notebook is generated from build/make_colab_notebook.py and
+      # embeds build/colab_report.py verbatim. Fail when the committed notebook
+      # drifts, and validate a synthetic notebook report through the pinned
+      # schema-1.4-r12 schema + validator (the same gate the notebook applies
+      # before it writes energy.json).
+      - name: Colab notebook is current
+        run: python3 build/make_colab_notebook.py --check
+
+      - name: Colab notebook report validates against pinned r12 schema
+        run: python3 build/test_colab_notebook.py
+
       # Every page carries a per-page hash CSP (no unsafe-inline). Fail when
       # a page changed without refreshing its hashes.
       - name: CSP hashes match every page

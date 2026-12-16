@@ -102,13 +102,16 @@
       <li><b>Baseline:</b> an <b>FP16 run measured in the same session on the same card</b> — a quantized run on its
       own cannot produce a ΔE%.</li>
       <li><b>Measurement:</b> <b>NVML</b> GPU-package power at ≥&nbsp;10&nbsp;Hz, integrated over the decode loop
-      (the <b>generation window</b>: model load, quantization and warm-up excluded). Not wall power. State the window
-      and the output length with every energy claim — re-integrating one session over different windows moves its
-      64-token figure by up to 12.5 percentage points.</li>
+      (the <b>generation window</b>: model load, quantization and warm-up excluded; current <code>main</code> prefills
+      the 2048-token prompt once per arm <em>outside</em> the sampler window and measures decode-only, while the
+      published v1.1.0 anchors and <code>schema-1.4-r12</code> container assets re-prefilled the prompt in every
+      iteration inside the window). Not wall power. State the window and the output length with every energy claim —
+      re-integrating one session over different windows moves its 64-token figure by up to 12.5 percentage points.</li>
       <li><b>Required in the report:</b> GPU and architecture, driver, runtime/engine and version, model and
       <code>params_b</code>, precision, batch size, context length, J/token, tok/s, mean package watts — schema
-      <code>ecocompute-energy/1.2</code> (1.3 adds whole-run power-trace sidecars so the window can be re-cut post
-      hoc).</li>
+      <code>ecocompute-energy/1.4</code>, validated by <code>tools/validate.py</code> (1.3 added power-trace sidecars
+      so the window can be re-cut post hoc; 1.4 adds verifiable per-arm full-L0 sidecars for dataset-eligible
+      submissions).</li>
       <li><b>Thermal state (new in v1.1):</b> the report records a <code>thermal</code> block — the warmup count and
       temperature at start, steady state, end and peak — plus the <em>achieved</em> (not requested) sample rate, an
       enforced cooldown between arms and randomised arm order. These are corrections we had to make to our own
@@ -137,8 +140,14 @@
       <li><b>1 ·</b> Pick a configuration nobody has measured — the
       <a href="/measured/#matrix">coverage matrix</a> shows which ones (<b>29 of 64 cells</b> have data today).</li>
       <li><b>2 ·</b> Run it. Either the
-      <a href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/main/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">Colab notebook</a>
-      (no card needed) or the <a href="/container/">container</a> — both write the same <code>energy.json</code>.</li>
+      <a href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/site-2026-12-16/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">Colab notebook</a>
+      (no card needed; pinned to tag <code>site-2026-12-16</code>) or the <a href="/container/">container</a> — both
+      emit an <code>ecocompute-energy/1.4</code> report. The notebook is an independent re-implementation of the
+      decode-only protocol and validates its report against the pinned <code>schema-1.4-r12</code> schema and validator
+      before writing <code>energy.json</code>; it records its own Colab software stack rather than the container image's
+      pinned dependency set. The current <code>schema-1.4-r12</code> container assets still use the legacy
+      generation-window protocol (per-iteration prefill), while current <code>main</code> and the notebook are
+      decode-only — see <a href="/contribute/#comparability">comparability</a>.</li>
       <li><b>3 ·</b> Drop that file on <a href="/replications/#submit">/replications/</a>. It is parsed
       <b>in your browser</b>, drawn against the published curve, and one button copies the submission and opens a
       GitHub issue for you to send. There is no upload endpoint; nothing is submitted behind your back.</li>
@@ -268,8 +277,10 @@
     <a href="/estimate/">Your model</a> tab.</p>
 
     <h2>5 · Reproduce it on your GPU</h2>
-    <p>The measurement code is a container, not a description. The <b>EcoCompute energy MLCube</b> runs the same NVML
-    sampling on your hardware and writes an <code>energy.json</code> with the exact fields these charts read:</p>
+    <p>The measurement code is a container, not a description. The <b>EcoCompute energy MLCube</b> runs direct NVML
+    power sampling on your hardware and writes an <code>energy.json</code> the charts on this site can read (the
+    published <code>schema-1.4-r12</code> image uses the legacy generation window; current <code>main</code> measures
+    decode-only — see <a href="/contribute/#comparability">comparability</a>):</p>
 <pre>git clone https://github.com/hongping-zh/ecocompute-mlcube.git
 cd ecocompute-mlcube
 

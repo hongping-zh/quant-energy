@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-bI+Z7vfVYdc6eaZN0HmAC4MR/BHRpAt71nxGWKVG0LI='; style-src-attr 'unsafe-hashes' 'sha256-VA86JXuoxE2852CaLvtmxpbOYYzK6Ache4rkHI8bF2Q=' 'sha256-hsSQ7pDEIZZRztBwRVLn1RR1vR2dIh5dKAYl372mX9s=' 'sha256-xT6h2iOFCmc+b0YYoNajguP1/DpiqxRRQMAc8B17igQ=' 'sha256-yFm17FP/pOcoFnDJ6e/lDkt89Uo0EiwEBvr0FrWUIHQ='; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Variable matrix — precision × batch size, bitsandbytes · EcoCompute</title>
 <meta name="description" content="Which quantization precision and batch size combinations anyone has actually measured. Every published EcoCompute number is batch 1, so twelve of fifteen cells are empty — and an empty cell is an invitation, not a gap in the write-up." />
 <link rel="canonical" href="https://quantenergy.tech/variables/" />
@@ -66,7 +66,7 @@
 <div class="wrap">
   <div class="top">
     <div class="brand">Eco<span>Compute</span> · Variable matrix</div>
-    <nav class="nav"><a href="/">Tool</a><a href="/measured/">Evidence</a><a href="/changelog/">Changelog</a><a href="/container/">Container</a><a href="/replications/">Replications</a><a href="/method/">Protocol</a><a href="/cite/">Cite</a></nav>
+    <nav class="nav"><a href="/">Tool</a><a href="/container/">Container</a><a href="/replications/">Replications</a><a href="/method/">Methodology</a><a href="/cite/">Cite</a></nav>
   </div>
 
   <h1>12 of 15 cells have never been measured by anyone.</h1>
@@ -79,8 +79,8 @@
   <div class="stats">
     <div class="stat"><div class="v">3/15</div><div class="k">cells with data</div></div>
     <div class="stat"><div class="v">3</div><div class="k">saturated (≥ 3 points)</div></div>
-    <div class="stat"><div class="v">144</div><div class="k"><a href="/method/#glossary" title="Variable-matrix rows including FP16 baselines — a different denominator from the coverage matrix and the anchor count. Definition at /method/#glossary.">measurements, baselines included</a></div></div>
-    <div class="stat"><div class="v">2</div><div class="k">contributors</div></div>
+    <div class="stat"><div class="v">150</div><div class="k">measurements, baselines included</div></div>
+    <div class="stat"><div class="v">3</div><div class="k">contributors</div></div>
   </div>
 
   <div class="legend">
@@ -98,13 +98,13 @@
     <div class="colh">batch 16</div>
     <div class="colh">batch 32</div>
     <div class="rowh">FP16</div>
-    <a class="cell full" href="/replications/" title="FP16 at batch 1: 72 measurements, most recent 2026-08-23, by @gkgo, @hongping-zh"><div class="count">72</div><div class="cmeta"><span class="nw">latest 2026-08-23</span><br>@gkgo, @hongping‑zh</div><div class="action">saturated ✓</div></a>
+    <a class="cell full" href="/replications/" title="FP16 at batch 1: 75 measurements, most recent 2026-11-10, by @gkgoing, @hongping-zh, @oliveryanghoo"><div class="count">75</div><div class="cmeta"><span class="nw">latest 2026-11-10</span><br>@gkgoing, @hongping‑zh, @oliveryanghoo</div><div class="action">saturated ✓</div></a>
     <a class="cell empty" href="/container/" title="FP16 at batch 4: no measurement exists"><div class="count">0</div><div class="cmeta">never measured</div><div class="action">Measure it ▸</div></a>
     <a class="cell empty" href="/container/" title="FP16 at batch 8: no measurement exists"><div class="count">0</div><div class="cmeta">never measured</div><div class="action">Measure it ▸</div></a>
     <a class="cell empty" href="/container/" title="FP16 at batch 16: no measurement exists"><div class="count">0</div><div class="cmeta">never measured</div><div class="action">Measure it ▸</div></a>
     <a class="cell empty" href="/container/" title="FP16 at batch 32: no measurement exists"><div class="count">0</div><div class="cmeta">never measured</div><div class="action">Measure it ▸</div></a>
     <div class="rowh">NF4</div>
-    <a class="cell full" href="/replications/" title="NF4 at batch 1: 40 measurements, most recent 2026-08-23, by @gkgo, @hongping-zh"><div class="count">40</div><div class="cmeta"><span class="nw">latest 2026-08-23</span><br>@gkgo, @hongping‑zh</div><div class="action">saturated ✓</div></a>
+    <a class="cell full" href="/replications/" title="NF4 at batch 1: 43 measurements, most recent 2026-11-10, by @gkgoing, @hongping-zh, @oliveryanghoo"><div class="count">43</div><div class="cmeta"><span class="nw">latest 2026-11-10</span><br>@gkgoing, @hongping‑zh, @oliveryanghoo</div><div class="action">saturated ✓</div></a>
     <a class="cell empty" href="/container/" title="NF4 at batch 4: no measurement exists"><div class="count">0</div><div class="cmeta">never measured</div><div class="action">Measure it ▸</div></a>
     <a class="cell empty" href="/container/" title="NF4 at batch 8: no measurement exists"><div class="count">0</div><div class="cmeta">never measured</div><div class="action">Measure it ▸</div></a>
     <a class="cell empty" href="/container/" title="NF4 at batch 16: no measurement exists"><div class="count">0</div><div class="cmeta">never measured</div><div class="action">Measure it ▸</div></a>
@@ -120,10 +120,10 @@
 
   <p class="sub" style="margin-top:14px">Counts are measurements, not sessions: a cell measured three times on the same
   card reads 3, and a configuration repeated five times contributes 5. FP16 is dense because every quantized run also
-  measures its own FP16 baseline on the same card, and each baseline counts in its own right: 72 quantized
-  measurements plus 72 baselines. The “42 rows” quoted elsewhere on this site counts distinct
+  measures its own FP16 baseline on the same card, and each baseline counts in its own right: 75 quantized
+  measurements plus 75 baselines. The “42 rows” quoted elsewhere on this site counts distinct
   <em>configurations</em>, not repeats — same data, different unit. A quantized number with no same-session baseline
-  cannot produce a ΔE% and is not counted at all. Contributors so far: @gkgo, @hongping-zh.</p>
+  cannot produce a ΔE% and is not counted at all. Contributors so far: @gkgoing, @hongping-zh, @oliveryanghoo.</p>
 
   <div class="callout">
     <b>Why ≥ 3 and not 1?</b> One measurement is an anecdote about a card on a particular afternoon. Our own
@@ -137,7 +137,7 @@
   dataset and the large-batch datacentre leaderboards it cannot currently be compared with.</p>
 
   <div class="cta">
-    <a class="btn" href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/main/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">No GPU? Run it on a free Colab T4 →</a>
+    <a class="btn" href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/site-2026-12-16/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">No GPU? Run it on a free Colab T4 →</a>
     <a class="ghost" href="/container/">Run the container →</a>
   </div>
 

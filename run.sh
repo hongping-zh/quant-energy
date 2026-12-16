@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # EcoCompute one-liner wrapper — secure stub
 #
-# This file is a thin stub that downloads the real run.sh from a pinned,
-# immutable GitHub release, verifies its checksum, then executes it.
+# This file is a thin stub that downloads the real run.sh from a tag-pinned
+# GitHub release, verifies it against the SHA-256 hard-coded below, then executes it.
 #
 # Security model:
-#   - The actual logic lives in release run-v6 (immutable, cannot be changed)
-#   - This stub always downloads from that pinned release URL
-#   - Checksum verification prevents tampering
-#   - The container image defaults to the immutable r12 digest (ECOCOMPUTE_IMAGE
+#   - The actual logic lives in release run-v6 (tag-pinned). The SHA-256 below is
+#     the anchor: release assets have been re-uploaded before (recorded in the
+#     release notes), and a same-release checksum cannot detect a publisher
+#     replacing both files.
+#   - This stub always downloads from that fixed release URL
+#   - Checksum verification detects transfer damage and unexpected asset changes
+#   - The container image defaults to the pinned r12 digest (ECOCOMPUTE_IMAGE
 #     overrides it) and native mode to the r12 tag (ECOCOMPUTE_REF overrides it)
 #   - DNS hijack of quantenergy.tech cannot change what executes
 #
@@ -38,7 +41,7 @@ if [ "$ACTUAL" != "$CHECKSUM" ]; then
   exit 1
 fi
 
-# Default to the immutable image digest and release tag this site pins.
+# Default to the pinned image digest and release tag this site pins.
 # A caller-supplied ECOCOMPUTE_IMAGE or ECOCOMPUTE_REF still wins.
 export ECOCOMPUTE_IMAGE="${ECOCOMPUTE_IMAGE:-ghcr.io/hongping-zh/ecocompute-mlcube@sha256:b8b1e8571e59343a9b503fa26ccc1bdd58c4c8d0e19210b6cb0e35724de91f3e}"
 export ECOCOMPUTE_REF="${ECOCOMPUTE_REF:-schema-1.4-r12}"

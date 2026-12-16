@@ -184,7 +184,7 @@ sha256sum -c SHA256SUMS &amp;&amp; bash quickstart.sh</div>
       </details>
       <details>
         <summary>我没有 GPU，能用吗？</summary>
-        <p>能。在线估算器纯前端、零硬件；要拿到自己的实测数字，一个免费的 Colab T4 就够（20–35 分钟，产出与容器相同的 energy.json）。</p>
+        <p>能。在线估算器纯前端、零硬件；要拿到自己的实测数字，一个免费的 Colab T4 就够（20–35 分钟）。notebook 是同一套 Protocol v1.1 decode-only 测量的独立实现（2048-token prompt 每个 arm 只在采样窗口外 prefill 一次，再从缓存 KV 前缀 decode 10×256 个 greedy token），写盘前会对照固定的 <code>schema-1.4-r12</code> schema 与校验器验证，产出 <code>ecocompute-energy/1.4</code> 报告；它记录 Colab 实际软件栈，不等同于容器镜像及其固定依赖集。当前 <code>main</code> 的 decode-only 结果与旧 v1.1.0 anchor／r12 旧 generation-window 结果（每次迭代都重新 prefill）不直接可比，见<a href="/contribute/#comparability">可比性说明</a>。</p>
       </details>
       <details>
         <summary>结果能指导生产环境吗？</summary>

@@ -74,9 +74,11 @@ below `measured` accordingly.
 
 ## Notes
 
-- `batch=1, ctx<=2048` reproduce the measured curve. Larger values apply a transparent,
-  conservative model (savings shrink toward zero, never invent a penalty) and are flagged
-  `modelled` with lower confidence / a wider band.
+- `batch=1, ctx<=2048` reproduce the published fitted curve, which comes from legacy
+  generation-window anchors (per-iteration prompt prefill included); decode-only current-main
+  runs are a separate comparability class until the curves are refreshed. Larger values apply a
+  transparent, conservative model (savings shrink toward zero, never invent a penalty) and are
+  flagged `modelled` with lower confidence / a wider band.
 - Honesty labels are first-class: out-of-range or borrowed-architecture answers come back
   `estimated` with `low` confidence and explanatory `notes`.
 - For an HTTP version of the same estimation logic, see [`../api`](../api) (Cloudflare

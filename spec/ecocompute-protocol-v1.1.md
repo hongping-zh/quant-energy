@@ -73,7 +73,12 @@ Terms used by this specification:
 - **Session** — one sitting on one card: arms share the host, driver and library stack.
 - **Baseline** — the FP16 arm of the same model in the same session (§4.2).
 - **Generation window** — the measured interval: from the first generated token after warm-up to
-  the last. Model load, quantization and warm-up are excluded.
+  the last. Model load, quantization and warm-up are excluded. On the decode-only protocol (current
+  `main` and the Colab notebook) the prompt prefill also runs once per arm outside the window and
+  each measured iteration decodes from the cached KV prefix; legacy generation-window reports (the
+  v1.1.0 anchors and `schema-1.4-r12` container assets) re-run the prompt prefill inside every
+  measured iteration and include that prefill energy, and MUST be treated as a separate
+  comparability class.
 - **Thermal mode** — `cold` (cool to idle, fixed warm-up, measure) or `steady` (keep warming until
   three consecutive readings fall within 2 °C, then measure a hot card). Two different
   measurements, not two spellings of one.
@@ -82,7 +87,8 @@ Terms used by this specification:
 ## 3. The Measured Quantity
 
 Energy per configuration is obtained by sampling GPU-package power while the model generates
-tokens, and integrating power over wall-clock time of the generation window. The reported
+tokens, and integrating power over wall-clock time of the generation window (decode-only on current
+`main`; the v1.1.0 anchors and r12 assets include the per-iteration prompt prefill). The reported
 quantities are:
 
 - `energy_per_token_mj` — millijoules per generated token, per arm;
@@ -110,8 +116,8 @@ silently, and an estimator output MUST NOT be archived as a measurement.
    requires a measured report).
 5. **Integration method.** The integral MUST be the trapezoidal rule over consecutive power
    samples: E = Σ (P_i + P_{i+1})/2 · (t_{i+1} − t_i). Sample times MUST come from the
-   sampling thread's clock (wall-clock, per-sampler origin at construction), not from the
-   inference loop.
+   sampling thread's clock (monotonic or wall-clock, per-sampler origin at construction), not from
+   the inference loop.
 6. **Window boundaries.** The reported energy spans the interval from the first to the last
    sample inside the measurement window; it MUST NOT be extrapolated to the window edges
    (the uncovered lead-in is at most one sampling period). A run whose reported energy would
@@ -138,13 +144,22 @@ silently, and an estimator output MUST NOT be archived as a measurement.
 
 1. Single-stream decode, **batch 1**.
 2. **256 generated tokens** per run; 10 decode iterations after a warm-up; greedy decoding.
-3. The context length MUST be recorded.
+3. The context length MUST be recorded. On the decode-only protocol (current `main`) the prompt is
+   tiled or truncated to `context_length` (default 2048, clamped to the model's maximum positions)
+   and prefilled once per arm outside the measurement window; each measured iteration decodes from
+   the cached KV prefix. The prompt length and prefill energy are then not part of the reported
+   per-token energy.
 4. Warm-up MUST precede measurement (§4.4 excludes it from the window).
+5. A legacy generation-window report (per-iteration prefill inside the window, as in the v1.1.0
+   anchors and `schema-1.4-r12` container assets) MUST disclose that window in
+   `measurement.window_note`; it forms a separate comparability class from decode-only reports.
 
 ### 4.4 Measurement window — MUST
 
 1. The measurement window MUST be the **generation window**: model load, quantization and warm-up
-   excluded.
+   excluded. On the decode-only protocol the prompt prefill is also outside the window; a legacy
+   generation-window report whose window includes per-iteration prompt prefill MUST state that in
+   `measurement.window_note`.
 2. The window definition and the output length MUST be stated with every energy claim —
    re-integrating one session over different windows moves its 64-token figure by up to
    12.5 percentage points.
@@ -241,8 +256,11 @@ states rather than hides.
 
 ### 5.1 Pinned artifacts
 
-GitHub links in this document resolve to `main` for readability; `main` moves. The
-immutable references for this version of the protocol are:
+GitHub links in this document resolve to `main` for readability; `main` moves. The pinned
+references for this version of the protocol are tag-pinned and checksum-verified; release assets
+are not platform-immutable (re-uploads have happened and are recorded in the release notes), so the
+hard-coded SHA-256 values below and in the site `run.sh` wrapper are the anchor and a same-release
+`SHA256SUMS` detects transfer damage rather than a publisher replacing both files:
 
 | Artifact | Pin (2026-12-16, schema-1.4-r12) |
 |---|---|
@@ -271,6 +289,13 @@ window, thermal mode, locked vs unlocked clocks/power, or any workload field (ba
 context). Supplementary sessions measured on a different stack MUST be archived separately and
 MUST NOT be silently pooled into seed counts or fitted curves; versioning is by session archive
 and the changelog says which counts, if any, a session entered.
+
+Comparability classes for the measurement window: decode-only runs with `context_length = 2048` on
+`transformers` are the core class; reports at `context_length != 2048`, with a non-`transformers`
+engine, or measured under the legacy generation window (per-iteration prompt prefill, including the
+v1.1.0 anchors and `schema-1.4-r12` container assets) are separate and MUST NOT be pooled or
+plotted as directly comparable. Reference curves fitted to the legacy anchors remain legacy until
+refreshed under the decode-only protocol.
 
 ### 6.3 Card vs session identity
 
@@ -308,7 +333,17 @@ For a reader who just needs to know what to run and cite *today*, the current sn
 | Main dataset | v1.2.0 | [10.5281/zenodo.24709376](https://doi.org/10.5281/zenodo.24709376) | Published measurements (360+ configurations) |
 | Supplement | RTX 4090 deep dive v3 | [10.5281/zenodo.22037483](https://doi.org/10.5281/zenodo.22037483) | Deep re-test (Ada): repeatability, paired perplexity |
 
-> **Comparability note (r4):** `context_length` is now applied in the measured path. Runs at `context_length ≠ 2048` are **not directly comparable** with dataset v1.1.0, whose `context_length` was nominal (~20 token input regardless of the recorded value). The v1.1.0 anchors remain valid at their original context_length; new runs at different `context_length` form a separate comparability class.
+> **Comparability note (2026-12-16):** the measurement window and prompt length both differ across
+> classes. The v1.1.0 anchors and the published `schema-1.4-r12` container/quickstart assets are
+> **legacy generation-window** runs: a nominal ~20-token prompt (before PR #22) was re-prefilled in
+> every one of the 10 iterations and included in the reported energy. Current `main` (and the
+> pinned Colab notebook) measure **decode-only**: the prompt is tiled or truncated to
+> `context_length` (2048 by default) and prefilled once per arm outside the sampler, then 10
+> iterations decode 256 greedy tokens from the cached KV prefix. A 2048-token decode-only run is
+> **not directly comparable** with the v1.1.0 anchors or r12 legacy assets — both prompt length and
+> measurement window differ — so it forms a new comparability class until reference curves are
+> refreshed under decode-only. Runs at `context_length ≠ 2048`, non-`transformers` engines, or
+> legacy generation-window reports are exploratory / separate classes.
 
 The layers above version independently; the detailed correspondence across protocol revisions follows. Each dataset release states, in its metadata, the protocol version its sessions were measured under.
 

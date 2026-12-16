@@ -8,6 +8,10 @@ estimate(N, arch, precision, data=None, batch=1, ctx=2048, card=None) -> dict wi
   modelled (bool), weight_gb, weight_gb_fp16
 
 batch/ctx default to the measurement baseline (=> identical to the pure curve).
+The published curves are fitted to legacy generation-window anchors (per-iteration
+prompt prefill included; nominal ~20-token prompts in v1.1.0). Current main measures
+decode-only (2048-token prompt prefilled once per arm outside the sampler), a
+separate comparability class until reference curves are refreshed.
 card selects one card's per-card fit (data["per_card"]) instead of the pooled
 class curve; the default (None) answers from the pooled curve.
 When they deviate they apply a transparent, conservative MODEL (not measurements):
@@ -20,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CURVES = os.path.join(os.path.dirname(HERE), "curves.json")
 Z = 1.96  # ~95%
 BITS = {"FP16": 16, "INT8": 8, "NF4": 4}  # bits per weight (weight-only quant)
-CTX_BASE = 2048   # measurement context baseline
+CTX_BASE = 2048   # nominal measurement context baseline (legacy anchors)
 BATCH_HALF = 8    # batch where memory-bound savings ~halve
 
 

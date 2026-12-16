@@ -246,8 +246,10 @@ def build_comment(base, n_csv, csv_problems, old_rows, rows_md,
                 r["gpu"], r["arch"], r["model"], r["params"], r["prec"],
                 r["stack"], r["measured"], r["fit"], r["resid"]))
         parts += ["", "ΔE is energy per token vs the FP16 baseline on the same card; "
-                  "fitted values come from `build/estimate.py` (published curves, "
-                  "batch 1, ctx 2048). A magnitude residual (pp) is only shown when the "
+                  "fitted values come from `build/estimate.py` (published curves built "
+                  "from legacy generation-window anchors, batch 1, ctx 2048; decode-only "
+                  "current-main runs are a separate comparability class until the curves "
+                  "are refreshed). A magnitude residual (pp) is only shown when the "
                   "row's bitsandbytes version matches the curve's fit stack; rows from "
                   "another stack, or with either stack unrecorded, get a direction-only "
                   "cell instead — their distance from the curve is not attributable to "

@@ -250,9 +250,13 @@
       Read it with the same care as the rest of the site. Cells are the <b>unweighted mean</b> of the runs behind
       them and most are n&nbsp;=&nbsp;1 or 2, so the printed range matters more than the mean where one is shown.
       Every cell is on the <b>generation window</b> — model load, quantization and warm-up excluded: the
-      bitsandbytes rows always were (the container starts sampling after warm-up; this grid once mislabelled them
-      whole-process), and the llama.cpp row is re-cut from its archived 100&nbsp;Hz power traces
+      bitsandbytes rows are the legacy container generation window, where each of the 10 iterations re-prefills the
+      prompt inside the sampler window (this grid once mislabelled them whole-process); the llama.cpp row is re-cut
+      from its archived 100&nbsp;Hz power traces
       (<a href="/data/rtx4090_llamacpp_window_comparison_2026-09-24.summary.csv" target="_blank" rel="noopener">window comparison</a>).
+      Current <code>main</code> and the pinned Colab notebook instead measure <b>decode-only</b> (2048-token prompt
+      prefilled once per arm outside the sampler; 10×256 tokens decoded from the cached KV prefix), a separate
+      comparability class until these reference curves are refreshed.
       The llama.cpp row stays below a rule because it is a <em>different runtime and workload shape</em> —
       one 576-token generation per run against the container's 10×256 tokens — same window, still not one benchmark.
       All of it is GPU-package power, not wall AC, and none of it is a certified benchmark result.
@@ -288,7 +292,7 @@
       number rest on?”) and never substitute for each other.
     </p>
     <div class="cta" style="margin-top:14px">
-      <a class="btn" href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/main/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">Fill an empty cell on a free Colab T4 →</a>
+      <a class="btn" href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/site-2026-12-16/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">Fill an empty cell on a free Colab T4 →</a>
       <a class="ghost" href="https://github.com/hongping-zh/quant-energy/blob/main/data/coverage_matrix.csv" target="_blank" rel="noopener">Download the matrix as CSV</a>
       <span class="badge">A ? costs about half an hour of a free GPU. Contradictions are published as prominently as confirmations.</span>
     </div>

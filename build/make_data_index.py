@@ -14,9 +14,13 @@ encoded here:
 
   * every entry states its window, and entries with different windows are not
     comparable to each other;
-  * the bitsandbytes container rows are the container's *generation* window —
-    NVML sampling starts after the model is loaded, quantized and warmed up
-    (ecocompute-mlcube entrypoint.py, measure_once). Earlier prose on this
+  * the bitsandbytes container rows are the legacy container *generation*
+    window — NVML sampling starts after the model is loaded, quantized and
+    warmed up (ecocompute-mlcube entrypoint.py, measure_once), and each of the
+    10 iterations re-runs the prompt prefill inside the window. That is the
+    legacy protocol still shipped in schema-1.4-r12; current main and the pinned
+    Colab notebook measure decode-only (prompt prefilled once per arm outside
+    the sampler) and form a separate comparability class. Earlier prose on this
     site called these rows "whole-process"; the container source shows that
     label was wrong.
 
@@ -60,15 +64,19 @@ FILES = [
         "gpu": None,
         "gpu_arch": None,
         "session_date": "2026-09-09",
-        "measurement_window": "generation-only (all rows)",
+        "measurement_window": "generation-only (bnb rows legacy per-iteration prefill; llama.cpp re-cut)",
         "window_note": (
             "Every cell is on the generation window (the file name keeps its original "
-            "date): the bitsandbytes rows are the container window (sampling starts "
-            "after load, quantization and warm-up), and since 2026-09-24 the llama.cpp "
-            "row is re-cut from its archived 100 Hz power traces (see "
-            "rtx4090_llamacpp_window_comparison_2026-09-24). The llama.cpp row is "
-            "still listed separately because it is a different runtime and workload "
-            "shape (1x576 tokens vs 10x256), not a different denominator."
+            "date): the bitsandbytes rows are the legacy container window (sampling "
+            "starts after load, quantization and warm-up, and each of the 10 iterations "
+            "re-runs the prompt prefill inside the window), and since 2026-09-24 the "
+            "llama.cpp row is re-cut from its archived 100 Hz power traces (see "
+            "rtx4090_llamacpp_window_comparison_2026-09-24). Current main and the "
+            "pinned Colab notebook measure decode-only (prompt prefilled once per arm "
+            "outside the sampler) and form a separate comparability class until the "
+            "reference curves are refreshed. The llama.cpp row is still listed "
+            "separately because it is a different runtime and workload shape (1x576 "
+            "tokens vs 10x256), not a different denominator."
         ),
         "doi": None,
         "regenerate": "python3 build/make_coverage_matrix.py",
@@ -90,7 +98,7 @@ FILES = [
         "gpu": None,
         "gpu_arch": None,
         "session_date": "2026-11-30",
-        "measurement_window": "generation-only (see the per-row notes)",
+        "measurement_window": "legacy generation-window (see per-row notes; pre-2026-12 runs re-prefilled each iteration)",
         "doi": "10.5281/zenodo.24709376",
         "regenerate": None,
     },
@@ -161,10 +169,13 @@ FILES = [
         "gpu": "RTX 4090",
         "gpu_arch": "ada",
         "session_date": "2026-09-25",
-        "measurement_window": "generation-only (container)",
+        "measurement_window": "legacy generation-window (container, per-iteration prefill)",
         "window_note": (
-            "NVML sampling starts after load, quantization and warm-up; idle not "
-            "subtracted. Whole-run power-trace sidecars exist for all six arms "
+            "NVML sampling starts after load, quantization and warm-up; each of the 10 "
+            "iterations re-runs the prompt prefill inside the window (legacy "
+            "generation-window protocol; current main measures decode-only and is a "
+            "separate comparability class); idle not subtracted. Whole-run power-trace "
+            "sidecars exist for all six arms "
             "(3 trials x NF4+FP16), so any window can be re-cut post hoc. Trial B's "
             "nvidia-smi power-state log was captured post hoc on the same card "
             "(the pre-run capture was skipped by mistake); clocks and power caps "
@@ -188,7 +199,7 @@ FILES = [
         "gpu": "RTX 4090",
         "gpu_arch": "ada",
         "session_date": "2026-09-25",
-        "measurement_window": "generation-only (container)",
+        "measurement_window": "legacy generation-window (container, per-iteration prefill)",
         "doi": None,
     },
     # --- repeatability ledger, derived ----------------------------------------
@@ -209,7 +220,13 @@ FILES = [
         "gpu": None,
         "gpu_arch": None,
         "session_date": "2026-09-25",
-        "measurement_window": "generation-only (all rows)",
+        "measurement_window": "generation-only (mostly legacy container window, per-iteration prefill)",
+        "window_note": (
+            "Derived ledger over the published sessions, whose bitsandbytes rows use "
+            "the legacy container generation window (per-iteration prompt prefill "
+            "inside the window); current main decode-only runs are a separate "
+            "comparability class."
+        ),
         "doi": None,
         "regenerate": "python3 build/make_uncertainty_report.py",
     },
@@ -244,11 +261,13 @@ FILES = [
         "gpu": "RTX 4090",
         "gpu_arch": "ada",
         "session_date": "2026-09-30",
-        "measurement_window": "generation-only (container)",
+        "measurement_window": "legacy generation-window (container, per-iteration prefill)",
         "window_note": (
-            "NVML sampling starts after load, quantization and warm-up. No power-trace "
-            "sidecar exists for these runs, so unlike the 2026-09-24 window-comparison "
-            "session this window cannot be re-cut post hoc."
+            "NVML sampling starts after load, quantization and warm-up; each iteration "
+            "re-runs the prompt prefill inside the legacy container generation window "
+            "(current main measures decode-only, a separate comparability class). No "
+            "power-trace sidecar exists for these runs, so unlike the 2026-09-24 "
+            "window-comparison session this window cannot be re-cut post hoc."
         ),
         "doi": None,
         "companion_of": "data/rtx4090_anchor_2026-09-30.summary.csv",
@@ -267,7 +286,7 @@ FILES = [
         "gpu": "RTX 4090",
         "gpu_arch": "ada",
         "session_date": "2026-09-30",
-        "measurement_window": "generation-only (container)",
+        "measurement_window": "legacy generation-window (container, per-iteration prefill)",
         "doi": None,
     },
     # --- RTX 5090, 2026-09-19/20 ---------------------------------------------
@@ -286,13 +305,15 @@ FILES = [
         "gpu": "RTX 5090",
         "gpu_arch": "blackwell",
         "session_date": "2026-09-20",
-        "measurement_window": "generation-only (container)",
+        "measurement_window": "legacy generation-window (container, per-iteration prefill)",
         "window_note": (
             "NVML sampling starts after the model is loaded, quantized and warmed up; "
-            "each of the 10 iterations re-runs the ~10-token prompt prefill; idle "
-            "power is not subtracted. Earlier site prose called these rows "
-            "whole-process; the container source shows load and quantization are "
-            "outside the sampling window."
+            "each of the 10 iterations re-runs the ~10-token prompt prefill inside the "
+            "window (legacy generation-window protocol; current main measures "
+            "decode-only and is a separate comparability class); idle power is not "
+            "subtracted. Earlier site prose called these rows whole-process; the "
+            "container source shows load and quantization are outside the sampling "
+            "window."
         ),
         "doi": "10.5281/zenodo.22855133",
         "companion_of": "data/rtx5090_bnb_2026-09-20.summary.csv",
@@ -311,7 +332,7 @@ FILES = [
         "gpu": "RTX 5090",
         "gpu_arch": "blackwell",
         "session_date": "2026-09-20",
-        "measurement_window": "generation-only (container)",
+        "measurement_window": "legacy generation-window (container, per-iteration prefill)",
         "doi": "10.5281/zenodo.22855133",
     },
     {
@@ -431,12 +452,13 @@ FILES = [
         "gpu": "RTX 4090",
         "gpu_arch": "ada",
         "session_date": "2026-08-19",
-        "measurement_window": "generation-only (container)",
+        "measurement_window": "legacy generation-window (container, per-iteration prefill)",
         "window_note": (
             "NVML sampling starts after load, quantization and warm-up; each of the "
-            "10 iterations re-runs the ~10-token prompt prefill; idle not subtracted. "
-            "Earlier site prose called this whole-process; the container source shows "
-            "otherwise."
+            "10 iterations re-runs the ~10-token prompt prefill inside the legacy "
+            "container generation window (current main measures decode-only, a "
+            "separate comparability class); idle not subtracted. Earlier site prose "
+            "called this whole-process; the container source shows otherwise."
         ),
         "doi": "10.5281/zenodo.22037483",
     },
@@ -454,7 +476,7 @@ FILES = [
         "gpu": "RTX 4090",
         "gpu_arch": "ada",
         "session_date": "2026-08-20",
-        "measurement_window": "generation-only (container)",
+        "measurement_window": "legacy generation-window (container, per-iteration prefill)",
         "doi": "10.5281/zenodo.22037483",
         "companion_of": "data/rtx4090_int8_repeats_2026-08-20.summary.csv",
     },
@@ -470,7 +492,7 @@ FILES = [
         "gpu": "RTX 4090",
         "gpu_arch": "ada",
         "session_date": "2026-08-20",
-        "measurement_window": "generation-only (container)",
+        "measurement_window": "legacy generation-window (container, per-iteration prefill)",
         "doi": "10.5281/zenodo.22037483",
     },
     # --- community replications ----------------------------------------------
@@ -487,7 +509,7 @@ FILES = [
         "gpu": "RTX 3050 Ti (laptop)",
         "gpu_arch": "ampere",
         "session_date": "2026-08-23",
-        "measurement_window": "generation-only (container, per its own report)",
+        "measurement_window": "legacy generation-window (container, per-iteration prefill, per its own report)",
         "doi": None,
     },
     {
@@ -505,7 +527,7 @@ FILES = [
         "gpu": "Tesla V100S-PCIE-32GB",
         "gpu_arch": "volta",
         "session_date": "2026-11-10",
-        "measurement_window": "generation-only (container, per its own report)",
+        "measurement_window": "legacy generation-window (container, per-iteration prefill, per its own report)",
         "doi": None,
     },
     {
@@ -521,7 +543,7 @@ FILES = [
         "gpu": "Tesla V100S-PCIE-32GB",
         "gpu_arch": "volta",
         "session_date": "2026-11-10",
-        "measurement_window": "generation-only (container, per its own report)",
+        "measurement_window": "legacy generation-window (container, per-iteration prefill, per its own report)",
         "doi": None,
     },
     {
@@ -536,7 +558,7 @@ FILES = [
         "gpu": "Tesla V100S-PCIE-32GB",
         "gpu_arch": "volta",
         "session_date": "2026-11-10",
-        "measurement_window": "generation-only (container, per its own report)",
+        "measurement_window": "legacy generation-window (container, per-iteration prefill, per its own report)",
         "doi": None,
     },
 ]
@@ -659,14 +681,19 @@ NOTES = [
         "output length."
     ),
     (
-        "The bitsandbytes container rows are the container's generation window: "
+        "The bitsandbytes container rows are the legacy container generation window: "
         "NVML sampling starts after the model is loaded, quantized and warmed up, "
-        "and each iteration re-runs the prefill of a ~10-token prompt (idle power "
-        "not subtracted). They were earlier described on this site as "
+        "and each of the 10 iterations re-runs the prompt prefill inside the window "
+        "(idle power not subtracted). They were earlier described on this site as "
         "whole-process at a fixed output length; the container source "
         "(ecocompute-mlcube entrypoint.py, measure_once) shows that label was "
-        "wrong. From container schema 1.3, runs can opt into a power-trace sidecar "
-        "so the window can be re-cut post hoc."
+        "wrong. Current main (after schema-1.4-r12) and the pinned Colab notebook "
+        "measure decode-only - prompt tiled/truncated to context_length 2048 and "
+        "prefilled once per arm outside the sampler, then 10x256 greedy tokens from "
+        "the cached KV prefix - which is a separate comparability class from these "
+        "legacy rows and from the v1.1.0 anchors until reference curves are "
+        "refreshed. From container schema 1.3, runs can opt into a power-trace "
+        "sidecar so the window can be re-cut post hoc."
     ),
     (
         "All figures are GPU-package joules from NVML software telemetry: no CPU, "

@@ -13,14 +13,19 @@ Sources, all already published here:
   data/rtx4090_llamacpp_window_comparison_2026-09-24.summary.csv
                                                        llama.cpp, n=5, generation window
 
-Every cell is on the generation window now: the bitsandbytes rows always were
-(the container starts NVML sampling after load, quantization and warm-up - the
-"whole-process" label this grid once carried was wrong), and the llama.cpp row
-is re-cut from its archived 100 Hz power traces by
-build/make_window_comparison.py. The llama.cpp block is still drawn separately
-because it is a different runtime and workload shape (one 576-token generation
-per run vs the container's 10 x 256 tokens with per-iteration prefill) - same
-measurement window, different animal, do not read across the line carelessly.
+Every cell is on the generation window now: the bitsandbytes rows are the legacy
+container generation window (the container starts NVML sampling after load,
+quantization and warm-up - the "whole-process" label this grid once carried was
+wrong - and each of the 10 iterations re-prefills the prompt inside that
+window), and the llama.cpp row is re-cut from its archived 100 Hz power traces by
+build/make_window_comparison.py. Current main and the pinned Colab notebook
+instead measure decode-only (2048-token prompt prefilled once per arm outside
+the sampler; 10 x 256 tokens decoded from the cached KV prefix), a separate
+comparability class until the reference curves are refreshed. The llama.cpp
+block is still drawn separately because it is a different runtime and workload
+shape (one 576-token generation per run vs the container's 10 x 256 tokens) -
+same measurement window, different animal, do not read across the line
+carelessly.
 
     python3 build/make_coverage_matrix.py
 """
@@ -178,7 +183,7 @@ def csv_body(cells):
     for (method, arch) in ROWS:
         denom = ("generation-only (re-cut from the raw trace)"
                  if method.startswith("llama.cpp")
-                 else "generation-only (container window)")
+                 else "legacy generation-window (container, per-iteration prefill)")
         for size in SIZES:
             c = cells[(method, arch)][size]
             if not c["deltas"]:
