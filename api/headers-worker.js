@@ -36,6 +36,9 @@
  *
  * This file is a recipe, not a deployed artifact of the site; it lives in the
  * repo so the exact policy is versioned next to the code it protects.
+ * STATUS (2026-12-16): not deployed. quantenergy.tech still resolves to GitHub
+ * Pages, so live responses carry none of these headers and only the pages'
+ * <meta> CSP is in force (which cannot express frame-ancestors or HSTS).
  */
 
 const GITHUB_PAGES_ORIGIN = "hongping-zh.github.io"; // the CNAME target

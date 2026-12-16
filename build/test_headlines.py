@@ -386,6 +386,67 @@ def check_card(claim):
     return errs
 
 
+def check_h1_h2_copy_consistency():
+    """H1/H2 (review 2026-12-16): generated and hand-maintained pages must keep
+    the decode-only/legacy comparability disclosure, and the pinned Colab
+    notebook must keep its r12 validation gate. Generated pages are also
+    guarded inside make_coverage_page.py / make_colab_notebook.py --check;
+    this catches the committed copies drifting away from those statements."""
+    import make_colab_notebook as mcn
+    import make_coverage_page as mcp
+    errs = []
+    try:
+        page = mcp.render(mcp.load_cells())
+        for marker in mcp.DISCLOSURE_MARKERS:
+            if marker not in page:
+                errs.append("generated coverage page lost H1 marker %r" % marker)
+    except Exception as exc:
+        errs.append("coverage page render/disclosure check failed: %s" % exc)
+    required = {
+        "coverage/index.html": (
+            "legacy container window with per-iteration prompt prefill",
+            "current-main decode-only runs are a separate comparability class"),
+        "measured/index.html": (
+            "legacy container generation window", "decode-only",
+            "separate comparability class"),
+        "contribute/index.html": (
+            "separate comparability classes", "legacy", "decode-only",
+            "not directly comparable"),
+        "method/index.html": (
+            "legacy generation window", "decode-only", "comparability"),
+        "spec/ecocompute-protocol-v1.1.md": (
+            "legacy generation-window", "decode-only",
+            "not directly comparable", "comparability class"),
+    }
+    for rel, phrases in required.items():
+        path = os.path.join(ROOT, rel)
+        if not os.path.isfile(path):
+            errs.append("missing H1 page %s" % rel)
+            continue
+        text = open(path, encoding="utf-8").read().lower()
+        # tolerate source line wraps and markdown emphasis around a phrase
+        text = " ".join(text.replace("*", "").replace("`", "").split())
+        for phrase in phrases:
+            if phrase.lower() not in text:
+                errs.append("%s lost H1 disclosure phrase %r" % (rel, phrase))
+    notebook_text = mcn.render()
+    for phrase in ("schema-1.4-r12", "load_pinned_validator", "decode-only",
+                   "pinned schema-1.4-r12"):
+        if phrase not in notebook_text:
+            errs.append("generated Colab notebook lost H2 marker %r" % phrase)
+    if "blob/main/notebooks/ecocompute-measure.ipynb" in notebook_text:
+        errs.append("generated Colab notebook links to mutable main")
+    nb_path = os.path.join(ROOT, "notebooks", "ecocompute-measure.ipynb")
+    if not os.path.isfile(nb_path):
+        errs.append("missing notebooks/ecocompute-measure.ipynb")
+    else:
+        committed = open(nb_path, encoding="utf-8").read()
+        for phrase in ("schema-1.4-r12", "load_pinned_validator", "decode-only"):
+            if phrase not in committed:
+                errs.append("committed Colab notebook lost H2 marker %r" % phrase)
+    return errs
+
+
 def main():
     bad = check_data_invariants()
     for claim in CLAIMS:
@@ -399,6 +460,7 @@ def main():
     deg_errs, deg_n = check_degenerate_confidence()
     bad += deg_errs
     bad += check_coverage_neutral()
+    bad += check_h1_h2_copy_consistency()
     bad += check_csp()
     if bad:
         for e in bad:
@@ -407,7 +469,7 @@ def main():
     print("headline consistency: %d claims + %d per-card + %d stack claims + "
           "%d extrapolation claims; curves.json invariants OK on estimate.py and "
           "estimate.js; %d degenerate confidence check(s) capped low; coverage "
-          "grid stack-neutral; CSP hashes current on every page"
+          "grid stack-neutral; H1/H2 window disclosures current; CSP hashes current on every page"
           % (len(CLAIMS), len(CARD_CLAIMS), len(STACK_CLAIMS),
              len(EXTRAP_CLAIMS), deg_n))
     return 0

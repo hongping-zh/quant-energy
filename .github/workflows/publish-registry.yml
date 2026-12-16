@@ -5,6 +5,9 @@ name: Publish MCP server to the official registry
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -12,7 +15,7 @@ jobs:
       id-token: write   # OIDC: proves repo ownership (hongping-zh) to the registry
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Download mcp-publisher
         run: |

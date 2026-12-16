@@ -220,6 +220,12 @@ until they are gone, and delete the namespace whenever convenient).
 Without the binding the endpoint still returns `202` (best-effort, never blocks the beacon).
 `api/test_worker.mjs` covers both paths. See also `api/headers-worker.js` — the deployment
 recipe for the four missing security headers (GitHub Pages cannot set response headers).
+**Status check (2026-12-16): not deployed.** Live responses from `https://quantenergy.tech/` still
+come straight from GitHub Pages (`server: GitHub.com`) with no `Content-Security-Policy`,
+`Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options` or `Permissions-Policy`
+header; only each page's `<meta>` CSP is active. A `<meta>` CSP cannot carry `frame-ancestors`
+or HSTS, so those protections exist only once the domain is moved to a Cloudflare zone and this
+Worker is routed, as described in `api/headers-worker.js`.
 
 ### Caching and throttling
 

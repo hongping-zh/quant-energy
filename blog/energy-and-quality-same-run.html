@@ -78,6 +78,18 @@
     <a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">DOI 10.5281/zenodo.22037483</a>
     (CC&nbsp;BY&nbsp;4.0, raw <code>energy.json</code> included).</p>
 
+    <div class="callout">
+      <strong>Update (2026-12-16) — measurement window.</strong> This note's 2026-08-19 session ran the
+      legacy container generation window: a nominal ~20-token prompt was re-prefilled in each of the 10
+      iterations <em>inside</em> the NVML sampling window, so prefill was not excluded from the reported
+      joules (an earlier version of the caveat below said it was). Current <code>main</code> and the pinned
+      Colab notebook measure <b>decode-only</b> — the prompt is prefilled once per arm outside the sampler —
+      while the published <code>schema-1.4-r12</code> container assets still use the legacy generation
+      window. The paired energy and perplexity numbers in this note are historical records and are
+      unchanged; decode-only runs are a separate comparability class (see
+      <a href="/contribute/#comparability">comparability</a>).
+    </div>
+
     <h2>The result</h2>
     <table>
       <tr><th>Model</th><th>N</th><th>NF4 Δenergy</th><th>NF4 Δppl</th><th>INT8 Δenergy</th><th>INT8 Δppl</th></tr>
@@ -172,7 +184,8 @@
       GPTQ and TensorRT-LLM have different kernels and may behave differently — an INT8 result here is
       a result about <em>this</em> INT8 implementation.</li>
       <li><strong>GPU package power only</strong>, via NVML: no CPU, DRAM, PSU losses, PUE or CO₂e.
-      Prefill is excluded; this is decode.</li>
+      The reported window is the legacy container generation window described in the update above,
+      not a modern decode-only window.</li>
     </ul>
 
     <h2>Reproduce it, or contradict it</h2>

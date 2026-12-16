@@ -1139,6 +1139,20 @@ def main(argv=None):
     out = ROOT / "notebooks" / "ecocompute-measure.ipynb"
     text = render()
     if "--check" in argv:
+        # H2 (review 2026-12-16): the generated notebook must stay pinned to
+        # r12's schema/validator and state its decode-only window; a template
+        # edit that drops either must fail even if the notebook was regenerated.
+        required = (
+            "schema-1.4-r12", "load_pinned_validator", "decode-only",
+            "pinned schema-1.4-r12",
+        )
+        missing = [m for m in required if m not in text]
+        if missing:
+            print("FAIL: notebook template lost H2 marker(s): %s" % ", ".join(missing))
+            return 1
+        if "blob/main/notebooks/ecocompute-measure.ipynb" in text:
+            print("FAIL: notebook links must not point at the mutable main branch")
+            return 1
         if not out.is_file():
             print(f"missing {out}")
             return 1

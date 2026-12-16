@@ -27,6 +27,22 @@ from csp_lib import apply_csp  # noqa: E402
 CSV_PATH = os.path.join(ROOT, "data", "coverage_matrix.csv")
 OUT_PATH = os.path.join(ROOT, "coverage", "index.html")
 
+# H1 (review 2026-12-16): the page must keep stating the window and the
+# comparability split. --check compares committed vs generated; without this
+# guard a template edit could drop the sentence and regenerate in lockstep.
+DISCLOSURE_MARKERS = (
+    "legacy container window with per-iteration prompt prefill",
+    "current-main decode-only runs are a separate comparability class",
+)
+
+
+def check_disclosures(page_html):
+    missing = [m for m in DISCLOSURE_MARKERS if m not in page_html]
+    if missing:
+        raise ValueError("coverage page is missing required H1 window disclosure: %s"
+                         % "; ".join(missing))
+    return page_html
+
 SUBMIT_URL = "https://github.com/hongping-zh/ecocompute-mlcube/issues/new"
 RUN_PREFIX = "curl -sSL https://quantenergy.tech/run.sh | bash -s --"
 
@@ -320,11 +336,15 @@ document.addEventListener("click", function (event) {
         "grid_rows": "\n      ".join(grid_rows),
         "cards": "\n".join(cards),
     }
-    return apply_csp(page)
+    return check_disclosures(apply_csp(page))
 
 
 def main():
-    page = render(load_cells())
+    try:
+        page = render(load_cells())
+    except ValueError as exc:
+        print("FAIL: %s" % exc, file=sys.stderr)
+        return 1
     if "--check" in sys.argv:
         try:
             with open(OUT_PATH, encoding="utf-8") as fh:
