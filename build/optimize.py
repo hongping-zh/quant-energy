@@ -160,6 +160,8 @@ def score_candidate(N, arch, precision, batch, ctx, data):
         "vram_gb": vram,
         "basis": {"energy": energy_basis, "latency": "modelled (roofline)", "vram": "computed"},
         "confidence": overall,
+        "directional": est.get("directional", True),
+        "extrapolated": bool(est.get("extrapolated")),
         "recommendation": est.get("recommendation", "baseline" if precision == "FP16" else None),
     }
 

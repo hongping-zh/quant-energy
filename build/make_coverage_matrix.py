@@ -25,15 +25,12 @@ measurement window, different animal, do not read across the line carelessly.
     python3 build/make_coverage_matrix.py
 """
 import csv
+import difflib
 import glob
+import io
 import json
 import os
-
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib.patches import Rectangle
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -167,39 +164,81 @@ def load(cells):
             float(r["vs_fp16_pct_gen_th50"]), int(r["n_replicates"]), "RTX 4090", None)
 
 
+def csv_body(cells):
+    """The CSV payload shared by the writer and --check (no timestamps)."""
+    rows = [
+        ["# schema_version: coverage-matrix-csv/3 "
+         "(v3: stack column with the bitsandbytes version behind each cell; "
+         "v2: provenance column, neutral filename; v1: coverage_matrix_2026-09-09.csv)"],
+        ["method", "gpu_arch", "params_b", "vs_fp16_energy_pct_mean",
+         "vs_fp16_energy_pct_min", "vs_fp16_energy_pct_max",
+         "n_measurements", "gpus", "delta_perplexity_pct_mean", "thermal_mode",
+         "stack", "provenance", "denominator"],
+    ]
+    for (method, arch) in ROWS:
+        denom = ("generation-only (re-cut from the raw trace)"
+                 if method.startswith("llama.cpp")
+                 else "generation-only (container window)")
+        for size in SIZES:
+            c = cells[(method, arch)][size]
+            if not c["deltas"]:
+                continue
+            d = c["deltas"]
+            rows.append([method, arch, size, round(sum(d) / len(d), 1),
+                         round(min(d), 1), round(max(d), 1), c["n"],
+                         "; ".join(sorted(c["gpus"])),
+                         round(sum(c["dppl"]) / len(c["dppl"]), 2) if c["dppl"] else "",
+                         thermal_label(c["thermal"]),
+                         "+".join(sorted(c["stacks"])) if c["stacks"] else "unknown",
+                         "; ".join(sorted(c["prov"])) if c["prov"] else "maintainer",
+                         denom])
+    return rows
+
+
+def _render_rows(rows):
+    buf = io.StringIO()
+    csv.writer(buf).writerows(rows)
+    return buf.getvalue().splitlines()
+
+
 def write_csv(cells, path, source_commit):
     import datetime
-    with open(path, "w", newline="") as fh:
-        w = csv.writer(fh)
-        # Reproducibility header (RFC 4180-style '#' preamble lines): when this
-        # file was generated, from which commit, and in which layout version.
-        now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        w.writerow([f"# generated_at: {now}"])
-        w.writerow([f"# source_commit: {source_commit}"])
-        w.writerow(["# schema_version: coverage-matrix-csv/3 "
-                    "(v3: stack column with the bitsandbytes version behind each cell; "
-                    "v2: provenance column, neutral filename; v1: coverage_matrix_2026-09-09.csv)"])
-        w.writerow(["method", "gpu_arch", "params_b", "vs_fp16_energy_pct_mean",
-                    "vs_fp16_energy_pct_min", "vs_fp16_energy_pct_max",
-                    "n_measurements", "gpus", "delta_perplexity_pct_mean", "thermal_mode",
-                    "stack", "provenance", "denominator"])
-        for (method, arch) in ROWS:
-            denom = ("generation-only (re-cut from the raw trace)"
-                     if method.startswith("llama.cpp")
-                     else "generation-only (container window)")
-            for size in SIZES:
-                c = cells[(method, arch)][size]
-                if not c["deltas"]:
-                    continue
-                d = c["deltas"]
-                w.writerow([method, arch, size, round(sum(d) / len(d), 1),
-                            round(min(d), 1), round(max(d), 1), c["n"],
-                            "; ".join(sorted(c["gpus"])),
-                            round(sum(c["dppl"]) / len(c["dppl"]), 2) if c["dppl"] else "",
-                            thermal_label(c["thermal"]),
-                            "+".join(sorted(c["stacks"])) if c["stacks"] else "unknown",
-                            "; ".join(sorted(c["prov"])) if c["prov"] else "maintainer",
-                            denom])
+    # Reproducibility header (RFC 4180-style '#' preamble lines): when this
+    # file was generated, from which commit, and in which layout version.
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    rows = [[f"# generated_at: {now}"], [f"# source_commit: {source_commit}"]] + csv_body(cells)
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        csv.writer(fh).writerows(rows)
+
+
+def check_csv(cells):
+    """CI gate: the committed CSV must equal a fresh regeneration from source data.
+
+    The two reproducibility preamble lines (generated_at, source_commit) are
+    allowed to differ; every schema/layout/data line must match exactly.
+    """
+    path = os.path.join(ROOT, "data", "coverage_matrix.csv")
+    try:
+        with open(path, encoding="utf-8-sig", newline="") as fh:
+            raw = fh.read()
+    except FileNotFoundError:
+        print("FAIL: %s is missing - run build/make_coverage_matrix.py" % path,
+              file=sys.stderr)
+        return 1
+    committed = [l for l in raw.splitlines()
+                 if not l.startswith("# generated_at:")
+                 and not l.startswith("# source_commit:")]
+    want = _render_rows(csv_body(cells))
+    if committed == want:
+        print("coverage matrix CSV matches its source data (%d rows)" % len(want))
+        return 0
+    print("FAIL: data/coverage_matrix.csv is stale relative to its source data - "
+          "run python3 build/make_coverage_matrix.py", file=sys.stderr)
+    diff = difflib.unified_diff(committed, want, fromfile="data/coverage_matrix.csv",
+                                tofile="regenerated", lineterm="")
+    for line in list(diff)[:60]:
+        print(line, file=sys.stderr)
+    return 1
 
 
 def colour(delta):
@@ -211,6 +250,12 @@ def colour(delta):
 
 
 def render(cells, path):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
     n_rows, n_cols = len(ROWS), len(SIZES)
     fig, ax = plt.subplots(figsize=(11.6, 5.4 + 0.5 * (n_rows - 7)), dpi=140)
     fig.patch.set_facecolor(BG)
@@ -355,19 +400,22 @@ def render(cells, path):
 
 def main():
     import subprocess
+    cells = cells_init()
+    load(cells)
+    if "--check" in sys.argv[1:]:
+        return check_csv(cells)
     try:
         source_commit = subprocess.run(
             ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
             capture_output=True, text=True, check=True).stdout.strip()
     except Exception:
         source_commit = "unknown"
-    cells = cells_init()
-    load(cells)
     csv_path = os.path.join(ROOT, "data", "coverage_matrix.csv")
     write_csv(cells, csv_path, source_commit)
     print(f"wrote {csv_path}")
     render(cells, os.path.join(ROOT, "assets", "coverage-matrix.png"))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

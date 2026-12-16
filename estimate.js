@@ -230,7 +230,7 @@
     // it cannot support a high-confidence point estimate
     if (c.degenerate) confidence = "low";
 
-    var rec, verdict, scope = cardUsed ? "on this card" : "on this card class";
+    var rec, verdict, scope = cardUsed ? "on " + cardUsed : "on this card class";
     // Scope, always: this card (class) on the stack its anchors were measured on —
     // never a verdict for an arbitrary card.
     if (hi < 0) { rec = "quantize"; verdict = precision + " ≈ " + delta.toFixed(0) + "% energy — saves " + scope + "; worth quantizing."; }
@@ -252,6 +252,14 @@
         : "";
       rec = "depends";
       verdict = precision + " ≈ " + (delta >= 0 ? "+" : "") + delta.toFixed(0) + "% energy, but the anchors' software stack was not recorded —" + span + " the sign is not attributable to one stack, so no quantize/stay-FP16 call is made.";
+    }
+
+    // A fitted point outside the measured range is an extrapolation, not a
+    // directional measurement. The stack-unknown gate above keeps priority.
+    var extrapolated = basis === "estimated" && !borrowedFrom;
+    if (extrapolated && !stackUnknown) {
+      rec = "depends";
+      verdict = precision + " ≈ " + (delta >= 0 ? "+" : "") + delta.toFixed(0) + "% energy, extrapolated beyond the measured " + fmtNum(c.n_min) + "–" + fmtNum(c.n_max) + "B range — no directional recommendation; measure on your stack.";
     }
 
     var notes = [];
@@ -278,7 +286,7 @@
       else if (c.crossover_status === "not_crossed")
         notes.push("This curve does not cross zero at any measured or extrapolated size: quantization costs energy at every model size on this architecture and precision.");
       else
-        notes.push("Crossover is not pinned down within the measured range for this architecture.");
+        notes.push("Crossover not pinned down within the measured range for this architecture.");
     }
     var pc = CURVES.per_card && CURVES.per_card[srcArch];
     if (pc && !cardUsed && basis !== "measured") {
@@ -302,7 +310,8 @@
       delta_pct: +delta.toFixed(1), ci: [+lo.toFixed(1), +hi.toFixed(1)], basis: basis, confidence: confidence,
       recommendation: rec, verdict: verdict, crossover_b: c.crossover_b, anchors: c.anchors, arch_used: srcArch,
       modelled: modelled, weight_gb: weightGB(N, precision), weight_gb_fp16: weightGB(N, "FP16"), notes: notes,
-      stack: stack, stack_detail: stackDetail, stack_range: stackRange, directional: !stackUnknown
+      stack: stack, stack_detail: stackDetail, stack_range: stackRange,
+      directional: !stackUnknown && !extrapolated, extrapolated: extrapolated
     };
     if (cardUsed) out.card_used = cardUsed;
     return out;

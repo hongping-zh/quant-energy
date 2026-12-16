@@ -121,7 +121,7 @@
   -e HOME=/workspace/models/.hf -e HF_HOME=/workspace/models/.hf \
   -v "$PWD/ecocompute-out:/workspace/outputs" \
   -v "$HOME/.cache/ecocompute-hf:/workspace/models/.hf" \
-  ghcr.io/hongping-zh/ecocompute-mlcube@sha256:8827c6021dd36f66286ae515cc88b088546d4bbc44e59066cf1c360db8b03ded \
+  ghcr.io/hongping-zh/ecocompute-mlcube@sha256:b8b1e8571e59343a9b503fa26ccc1bdd58c4c8d0e19210b6cb0e35724de91f3e \
   energy_estimate --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 \
   --params_b 1.1 --precision NF4 --gpu_arch auto \
   --iterations 10 --warmup 2 --output_dir /workspace/outputs --share</code></pre>
@@ -134,8 +134,8 @@
 
     <h3>方式二：无 Docker（AutoDL / vast.ai 等租卡）—— 校验后运行</h3>
     <p>从不可变的 release 下载脚本、对 SHA-256 校验和验签后再执行——你跑的是一份固定且可校验的版本，而不是 <code>main</code> 分支此刻的内容。租卡环境通常不能嵌套 Docker，脚本会自动克隆仓库、在数据盘上建 venv 并运行（想先看它会做什么：<code>bash quickstart.sh --dry-run</code>）：</p>
-<pre><code>curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.3-r3/quickstart.sh
-curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.3-r3/SHA256SUMS
+<pre><code>curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.4-r12/quickstart.sh
+curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.4-r12/SHA256SUMS
 sha256sum -c SHA256SUMS && bash quickstart.sh</code></pre>
     <ul>
       <li>脚本自己判定：有可用 Docker 就走镜像，没有就走 venv（native）模式，并打印它选了哪条。</li>
@@ -143,7 +143,7 @@ sha256sum -c SHA256SUMS && bash quickstart.sh</code></pre>
       <li>需要 <code>git</code> 和 <code>python3</code>；Python &lt; 3.9 装不上发布钉版，报告会标注「与镜像运行不可比」。用 <code>ECO_PYTHON</code> 指定 ≥3.9 的解释器；venv 建好后不能换解释器，所以要配合 <code>ECO_RECREATE_VENV=1</code>。</li>
       <li><b>下模型之前会先验一次真的 4-bit kernel。</b> <code>bitsandbytes</code> 必须与 torch 的 CUDA 线匹配，否则量化运行会在模型下载完之后才炸。检查失败时脚本先升级 <code>bitsandbytes</code>（一个小 wheel，走你已配好的国内源），不行才回退去 cu121 索引重装 torch（约 2.5 GB，租卡常拉不动）。<b>两条都失败就在下载模型之前停下</b>，不让你花时间换一份 <code>basis ≠ measured</code> 的报告；确实想跑用 <code>ECOCOMPUTE_ALLOW_FALLBACK=1</code>。升级过 bitsandbytes 就离开了发布钉版，报告会写明，ΔE% 不能直接和镜像运行比；想严格用 <code>ECO_KEEP_PINS=1</code>。</li>
     </ul>
-    <p class="meta">耗时要说实话：测量本身几分钟，第一次的时间几乎全在下载。我们唯一完整计时过的一次是<b>租来的 4090、native 模式、57 分钟</b>（约 2 GB 模型 5.5 分钟，其余是 ~3 GB 的 torch/CUDA wheel）。缓存全热之后同机重跑是 <b>1 分 48 秒</b>。docker 路径我们没计过时，就不编一个数字给你。</p>
+    <p class="meta">耗时要说实话：测量本身几分钟，第一次的时间几乎全在下载。我们唯一完整计时过的一次是<b>租来的 4090、native 模式、57 分钟</b>（约 2 GB 模型 5.5 分钟，其余是 ~3 GB 的 torch/CUDA wheel）。缓存全热之后同机重跑通常需要数分钟：两个测量臂各自前面都有一段强制冷却（上限 240 秒/臂，卡回到空闲即提前结束；早先 1 分 48 秒的计时早于强制冷却）。docker 路径我们没计过时，就不编一个数字给你。</p>
 
     <h3>方式三：从源码（完全可控）</h3>
 <pre><code>git clone https://github.com/hongping-zh/ecocompute-mlcube.git
@@ -190,7 +190,7 @@ cat workspace/outputs/energy.json</code></pre>
   -e HOME=/workspace/models/.hf -e HF_HOME=/workspace/models/.hf \
   -v "$PWD/ecocompute-out:/workspace/outputs" \
   -v "$HOME/.cache/ecocompute-hf:/workspace/models/.hf" \
-  ghcr.io/hongping-zh/ecocompute-mlcube@sha256:8827c6021dd36f66286ae515cc88b088546d4bbc44e59066cf1c360db8b03ded \
+  ghcr.io/hongping-zh/ecocompute-mlcube@sha256:b8b1e8571e59343a9b503fa26ccc1bdd58c4c8d0e19210b6cb0e35724de91f3e \
   energy_estimate --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 \
   --params_b 1.1 --precision INT8 --gpu_arch auto \
   --iterations 10 --warmup 2 --output_dir /workspace/outputs --share</code></pre>
@@ -264,7 +264,7 @@ cat workspace/outputs/energy.json</code></pre>
     </ul>
 
     <footer>
-      本手册对应 <code>quickstart.sh</code> 与 <code>entrypoint.py</code> 的当前行为（schema <code>ecocompute-energy/1.3</code>）；英文详版见<a href="/container/">容器页</a>，站点整体的中文导览见<a href="/blog/zh-guide.html">中文使用说明</a>。
+      本手册对应 <code>quickstart.sh</code> 与 <code>entrypoint.py</code> 的当前行为（schema <code>ecocompute-energy/1.4</code>）；英文详版见<a href="/container/">容器页</a>，站点整体的中文导览见<a href="/blog/zh-guide.html">中文使用说明</a>。
       <br>容器：<a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">ecocompute-mlcube</a> · 论文：<a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6854700" target="_blank" rel="noopener">SSRN #6854700</a> · 主数据集 v1.2.0：<a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a>
     <br>MLCommons, MLPerf and MLCube are trademarks of MLCommons Association, used nominatively.
     </footer>

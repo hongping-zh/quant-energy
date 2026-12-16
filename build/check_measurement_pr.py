@@ -11,9 +11,9 @@ creates or updates that comment on the pull request via gh (CI only).
         --base origin/main --post
 
 New reports are graded by the vendored ecocompute-mlcube validator
-(build/vendor/mlcube/, schema from release schema-1.3-r11, validator from
-post-r11 main commit f5bd3aa: built-in stdlib schema checker and the
-measured-only provenance boundary):
+(build/vendor/mlcube/, schema and validator from release schema-1.4-r12,
+commit e22d9a9: schema 1.4, full-L0 per-arm targets, verifiable dataset
+sidecars, power/throughput, thermal-peak, model_format and quality checks):
 schema-invalid reports and Protocol v1.1 violations fail the check the same
 way a malformed row does.
 The check is blocking; a maintainer who decides to accept a non-conformant
@@ -44,7 +44,8 @@ REQUIRED_COLS = ("gpu", "arch", "model", "params_b", "precision",
 VENDOR = os.path.join(HERE, "vendor", "mlcube")
 # Conformance is defined against schema 1.2+ (the validator's own floor);
 # older archived reports stay on the structural checks only.
-REPORT_VERSIONS = ("ecocompute-energy/1.2", "ecocompute-energy/1.3")
+REPORT_VERSIONS = ("ecocompute-energy/1.2", "ecocompute-energy/1.3",
+                   "ecocompute-energy/1.4")
 
 _validator = None
 _schema = None

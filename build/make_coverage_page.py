@@ -283,7 +283,7 @@ def render(cells):
     Neutral grey = stack unknown or mixed: interval only, no direction. Click "claim" to jump to the recipe.</p>
   </div>
 
-  <h1 style="font-size:22px;margin:6px 0 12px">Empty cells - pick one</h1>
+  <h2 style="font-size:22px;margin:6px 0 12px">Empty cells - pick one</h2>
   %(cards)s
 
   <footer>

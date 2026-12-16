@@ -47,9 +47,9 @@
     <tr><td>Version</td><td>1.1 — issued 2026-09-25</td></tr>
     <tr><td>Author</td><td>Hongping Zhang · ORCID <a href="https://orcid.org/0009-0000-2529-4613">0009-0000-2529-4613</a></td></tr>
     <tr><td>License</td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td></tr>
-    <tr><td>Validation</td><td><code>ecocompute-energy/1.2</code> or later (live: <code>1.3</code>)</td></tr>
+    <tr><td>Validation</td><td><code>ecocompute-energy/1.2</code> or later (live: <code>1.4</code>)</td></tr>
     <tr><td>Canonical</td><td><a href="https://doi.org/10.5281/zenodo.22958675">DOI 10.5281/zenodo.22958675</a> (concept: <a href="https://doi.org/10.5281/zenodo.22958674">10.5281/zenodo.22958674</a>) · rendered at <code>quantenergy.tech/spec/</code></td></tr>
-    <tr><td>Machine contract</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/schema/energy.schema.json"><code>ecocompute-mlcube/schema/energy.schema.json</code></a> — pinned: release <code>schema-1.3-r11</code>, commit <code>3890d75</code>, SHA-256 <code>8546a969…4a2471</code> (full pins in §5.1)</td></tr>
+    <tr><td>Machine contract</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/schema/energy.schema.json"><code>ecocompute-mlcube/schema/energy.schema.json</code></a> — pinned: release <code>schema-1.4-r12</code>, commit <code>e22d9a9</code>, SHA-256 <code>094bec15…2c7d0f</code> (full pins in §5.1)</td></tr>
   </table>
 </header>
 
@@ -187,8 +187,11 @@ an estimator output <span class="kw must">MUST NOT</span> be archived as a measu
   claim — re-integrating one session over different windows moves its 64-token figure by up to 12.5 percentage
   points.</li>
   <li>A submission <span class="kw may">MAY</span> attach whole-run power-trace sidecars (schema
-  <code>1.3</code>) with phase markers (load → quantization → warm-up → measure → quality) so the window can be
-  re-cut post hoc without re-running; this is <span class="kw should">RECOMMENDED</span>.</li>
+  <code>1.3</code> or later) with phase markers (load → quantization → warm-up → measure → quality) so the
+  window can be re-cut post hoc without re-running; this is <span class="kw should">RECOMMENDED</span>. Under
+  <code>dataset-eligible</code> the sidecar <span class="kw must">MUST</span> carry the verifiable full-L0
+  fields (<code>sha256</code>, <code>bytes</code>, <code>sample_window</code>, <code>integral</code>) and
+  match the bytes on disk.</li>
 </ol>
 
 <h3 id="s4-5-report-validation">4.5 Report contents and validation — <span class="kw must">MUST</span></h3>
@@ -198,8 +201,8 @@ an estimator output <span class="kw must">MUST NOT</span> be archived as a measu
   J/token, tok/s, mean package watts, and the <code>software</code> block recording the full version set
   actually used.</li>
   <li>The report <span class="kw must">MUST</span> pass validation against <code>ecocompute-energy/1.2</code> or
-  any later version (the live schema at time of issue is <code>1.3</code>; <code>1.3</code> validators accept
-  <code>1.2</code> reports). See §5.</li>
+  any later version (the live schema at time of issue is <code>1.4</code>; <code>1.4</code> validators accept
+  <code>1.2</code>/<code>1.3</code> reports and <code>1.3</code> reports remain valid). See §5.</li>
   <li>A run on a different stack from the published pins is real but <span class="kw must">MUST</span> be
   flagged as not directly comparable (the <code>software</code> block diffs it; §6.2 governs pooling).</li>
 </ol>
@@ -207,7 +210,8 @@ an estimator output <span class="kw must">MUST NOT</span> be archived as a measu
 <h3 id="s4-6-thermal-state">4.6 Thermal state — <span class="kw must">MUST</span></h3>
 <ol>
   <li>The report <span class="kw must">MUST</span> record a <code>thermal</code> block: the warm-up count and
-  temperature at start, steady state, end and peak.</li>
+  temperature at start, steady state, end and peak. The peak <span class="kw must">MUST</span> be at least
+  every recorded reading (start, steady, end).</li>
   <li>Arms <span class="kw must">MUST</span> be separated by an enforced cooldown; the arm order
   <span class="kw must">MUST</span> be randomised or counterbalanced (this project's own data shows order and
   thermal state move results). A fixed order is a <b>deviation</b> that <span class="kw must">MUST</span> be
@@ -244,7 +248,7 @@ quantization formats (GPTQ, AWQ, FP8, <code>Q4_K_M</code>). Such measurements:</
   dataset.</li>
 </ol>
 <p>A submitter <span class="kw may">MAY</span> additionally record the draft <code>environment</code> block
-(schema <code>1.4-draft</code>: power limit, clocks, idle temperature, GPU UUID). This is
+(not yet in the live schema: power limit, clocks, idle temperature, GPU UUID). This is
 <span class="kw may">OPTIONAL</span> at v1.1 and <span class="kw should">RECOMMENDED</span> for Standard-candidate
 submissions (§5, level C): the 2026-09 two-card re-test found that power limit, clock state and physical card
 identity were the three context fields whose absence cost the most when reconstructing a session.</p>
@@ -258,8 +262,10 @@ are not the same thing.</b> The machine-readable contract is
 <a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/tools/validate.py"><code>ecocompute-mlcube/tools/validate.py</code></a>
 (<code>ecocompute validate --profile v1.1-core</code>) in the container repository. The schema sees
 structure; the validator sees the cross-field <span class="kw must">MUST</span>s the schema cannot
-express (same-session FP16 baseline, thermal block present and honest, pin-mismatch flagging). The
-reference implementation is the
+express (same-session FP16 baseline, thermal block present and honest, pin-mismatch flagging,
+power/throughput consistency, thermal-peak sanity, model_format vs the precision label, quality-block
+arithmetic, and — for <code>dataset-eligible</code> — verifiable full-L0 sidecars checked against the
+files on disk). The reference implementation is the
 <a href="https://github.com/hongping-zh/ecocompute-mlcube">EcoCompute energy MLCube</a>, which validates every
 report it writes before emitting it, and whose test suite includes deliberately malformed reports (missing
 <code>results</code>, <code>basis: "measured"</code> with a fallback source, mismatched scenario labels) that
@@ -268,25 +274,25 @@ must fail. A schema change that lets any of them pass is itself a bug.</div>
 checked by a different mechanism:</p>
 <table class="grid">
   <tr><th>Level</th><th>Name</th><th>Criteria</th><th>Checked by</th><th>May be used for</th></tr>
-  <tr><td>A</td><td>Schema-valid</td><td>Passes <code>ecocompute-energy/1.3</code> validation; required keys present and consistent (version-conditional: at 1.3, <code>tokens_per_run</code>/<code>iterations</code>/<code>warmup</code>/<code>context_length</code>/<code>software</code> required; <code>sample_rate_hz</code> ≥ 10)</td><td>the JSON schema</td><td>Chart overlay; browser-side comparison; archived as-is</td></tr>
-  <tr><td>B</td><td>Protocol-conformant <span style="color:var(--mut)">(submittable)</span></td><td>A <b>plus</b> every §4 <span class="kw must">MUST</span>: same-session FP16 baseline, <code>basis: measured</code>, <code>measurement_source: direct-nvml</code>, batch 1 / 256 tokens / warm-up recorded, full <code>software</code> version set, thermal state not violated (or violation disclosed)</td><td>the semantic validator (<code>--profile v1.1-core</code>)</td><td>Publication in <code>/replications/</code>, credited; enters the next dataset release after review</td></tr>
-  <tr><td>C</td><td>Dataset-eligible <span style="color:var(--mut)">(Standard-candidate, draft)</span></td><td>B <b>plus</b> power-trace sidecar, achieved sample rate, complete <code>environment</code> block, and n ≥ 3 independent sessions or ≥ 2 physical cards for the configuration — cross-session/cross-card spread reported</td><td>validator (<code>--profile dataset-eligible</code>) <b>plus dataset-level review</b>; replication counts live in the build CSV, not in one report</td><td>Counted toward the v1.0 micro-standard bar</td></tr>
+  <tr><td>A</td><td>Schema-valid</td><td>Passes <code>ecocompute-energy/1.4</code> validation (1.3 remains valid); required keys present and consistent (version-conditional: at 1.3/1.4, <code>tokens_per_run</code>/<code>iterations</code>/<code>warmup</code>/<code>context_length</code>/<code>software</code> required; <code>sample_rate_hz</code> is the achieved rate, may be fractional, and must be ≥ 10 for conformance)</td><td>the JSON schema</td><td>Chart overlay; browser-side comparison; archived as-is</td></tr>
+  <tr><td>B</td><td>Protocol-conformant <span style="color:var(--mut)">(submittable)</span></td><td>A <b>plus</b> every §4 <span class="kw must">MUST</span>: same-session FP16 baseline, <code>basis: measured</code>, <code>measurement_source: direct-nvml</code>, batch 1 / 256 tokens / warm-up recorded, full <code>software</code> version set, thermal state not violated (or violation disclosed), power/throughput consistent with the headline, thermal peak at least every recorded reading, <code>engine.model_format</code> consistent with the precision label, quality block arithmetic/provenance</td><td>the semantic validator (<code>--profile v1.1-core</code>)</td><td>Publication in <code>/replications/</code>, credited; enters the next dataset release after review</td></tr>
+  <tr><td>C</td><td>Dataset-eligible <span style="color:var(--mut)">(Standard-candidate, draft)</span></td><td>B <b>plus</b> a verifiable full-L0 measure-window power-trace sidecar for every required arm (<code>sha256</code>/<code>bytes</code>/<code>sample_window</code>/<code>integral</code>, recomputed against the files on disk), achieved sample rate, complete <code>environment</code> block, and n ≥ 3 independent sessions or ≥ 2 physical cards for the configuration — cross-session/cross-card spread reported</td><td>validator (<code>--profile dataset-eligible</code>) <b>plus dataset-level review</b>; replication counts live in the build CSV, not in one report</td><td>Counted toward the v1.0 micro-standard bar</td></tr>
 </table>
-<p>Level-C criteria beyond level B are draft and tracked in the container issue tracker; the
-<code>environment</code> block and the <code>thermal</code> block are not yet emitted by the container
-at schema <code>1.3</code> — until the container emits them, even the maintainer's own 2026-09-25
-re-test reports grade as schema-valid but not protocol-conformant, which the validator states
-rather than hides.</p>
+<p>Level-C criteria beyond level B are draft and tracked in the container issue tracker; the draft
+<code>environment</code> block is not yet in the live schema or emitted by the container. The
+<code>thermal</code> block has been emitted since r9/r10. Reports from before those blocks existed
+(including the maintainer's own 2026-09-25 re-test) grade as schema-valid but not
+protocol-conformant, which the validator states rather than hides.</p>
 
 <h3 id="s5-1-pinned-artifacts">5.1 Pinned artifacts</h3>
 <p>GitHub links in this document resolve to <code>main</code> for readability; <code>main</code> moves.
 The immutable references for this version of the protocol are:</p>
 <table class="grid">
-  <tr><th>Artifact</th><th>Pin (2026-12-15, schema-1.3-r11)</th></tr>
-  <tr><td>Report schema</td><td>release <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r11"><code>schema-1.3-r11</code></a> · commit <code>3890d75</code> · SHA-256 <code>8546a9690d3141d621c7a806713600e78a2b3574d18f0e77893ae8f5c94a2471</code> (content unchanged in r11; hash over the LF blob)</td></tr>
-  <tr><td>Semantic validator</td><td><code>tools/validate.py</code> at release <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r11"><code>schema-1.3-r11</code></a> · commit <code>3890d75</code> · SHA-256 <code>cf4110aed5ad16d2031da8bd169d16296202de8c9b4f1b3e5f19856fc16b0e2d</code> (post-r11 <code>main</code> adds a built-in stdlib schema checker so the validator works without <code>jsonschema</code>, as in the production image, and closes the basis-relabel bypass — measured provenance is two-way, conformance is reserved for measured reports, and the 4.2 / 4.7.7 checks are ungated by the declared <code>basis</code>: commit <code>f5bd3aa</code>, SHA-256 <code>ceb800a7418060d63272db02b849c38866ccbf96546147266f24bea9b41c48da</code>)</td></tr>
-  <tr><td>Reference container image</td><td><code>ghcr.io/hongping-zh/ecocompute-mlcube@sha256:8827c6021dd36f66286ae515cc88b088546d4bbc44e59066cf1c360db8b03ded</code> (CI-built from <code>3890d75</code>; non-root default user; ships <code>tools/validate.py</code> and <code>schema/energy.schema.json</code>; SHA256SUMS.all pins the schema, validator and quickstart)</td></tr>
-  <tr><td>Quickstart (pinned run)</td><td>release asset <code>quickstart.sh</code> · SHA-256 <code>50d83401bf8c463df77d9a27944f4025b312af15d98de5d0d3fb9ef08bc46086</code> · run with <code>ECOCOMPUTE_REF=schema-1.3-r11</code> · accepts <code>ECOCOMPUTE_IMAGE=&lt;image@digest&gt;</code> (the site's <code>run.sh</code> wrapper exports the digest above by default)</td></tr>
+  <tr><th>Artifact</th><th>Pin (2026-12-16, schema-1.4-r12)</th></tr>
+  <tr><td>Report schema</td><td>release <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r12"><code>schema-1.4-r12</code></a> · commit <code>e22d9a9</code> · SHA-256 <code>094bec1555f559ada7979bc0a47b0752388f74a237876d4156d0f07f632c7d0f</code> (schema 1.4, hash over the LF blob; 1.3 reports remain valid)</td></tr>
+  <tr><td>Semantic validator</td><td><code>tools/validate.py</code> at release <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r12"><code>schema-1.4-r12</code></a> · commit <code>e22d9a9</code> · SHA-256 <code>df5b2d557a2627f53b55914a51c6433ed473d5f5e4b0356658bf74dfef89a59e</code> (built-in stdlib schema checker so validation works without <code>jsonschema</code>, as in the production image; basis-relabel guard kept; r12 adds full-L0 per-arm targets, verifiable dataset sidecars with on-disk digest/byte checks, power/throughput consistency, thermal-peak sanity, <code>engine.model_format</code> vs precision and quality-block checks)</td></tr>
+  <tr><td>Reference container image</td><td><code>ghcr.io/hongping-zh/ecocompute-mlcube@sha256:b8b1e8571e59343a9b503fa26ccc1bdd58c4c8d0e19210b6cb0e35724de91f3e</code> (CI-built from <code>b47a367</code> — release commit <code>e22d9a9</code> plus the Dockerfile non-root UID fix; non-root default user; ships <code>tools/validate.py</code> and <code>schema/energy.schema.json</code>; SHA256SUMS.all pins the schema, validator and quickstart)</td></tr>
+  <tr><td>Quickstart (pinned run)</td><td>release asset <code>quickstart.sh</code> · SHA-256 <code>2f98de953c69e2aa02a47a2643a9f26c8dba4ef32d94a8f2d31112307221680c</code> · run with <code>ECOCOMPUTE_REF=schema-1.4-r12</code> · accepts <code>ECOCOMPUTE_IMAGE=&lt;image@digest&gt;</code> (the site's <code>run.sh</code> wrapper exports the digest above by default)</td></tr>
   <tr><td>SBOM</td><td><code>sbom.cdx.json</code> (CycloneDX 1.6, from the pinned <code>requirements.lock.txt</code>) — published with the release assets</td></tr>
 </table>
 <p>A claim of "protocol-conformant" against this document is a claim against these pins (or a later
@@ -332,8 +338,8 @@ or not.</p>
 <table class="grid">
     <tr><th>Layer</th><th>Current version</th><th>DOI / release</th><th>Role</th></tr>
     <tr><td>Protocol</td><td>v1.1</td><td><a href="https://doi.org/10.5281/zenodo.22958675" target="_blank" rel="noopener">10.5281/zenodo.22958675</a></td><td>Normative requirements</td></tr>
-    <tr><td>Report schema</td><td><code>ecocompute-energy/1.3</code></td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r11" target="_blank" rel="noopener">GitHub release schema-1.3-r11</a></td><td>Machine validation</td></tr>
-    <tr><td>Container</td><td>schema-1.3-r11</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.3-r11" target="_blank" rel="noopener">GitHub release schema-1.3-r11</a> · <code>ghcr.io/hongping-zh/ecocompute-mlcube@sha256:8827c6021dd36f66286ae515cc88b088546d4bbc44e59066cf1c360db8b03ded</code></td><td>Executable measurement</td></tr>
+    <tr><td>Report schema</td><td><code>ecocompute-energy/1.4</code></td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r12" target="_blank" rel="noopener">GitHub release schema-1.4-r12</a></td><td>Machine validation</td></tr>
+    <tr><td>Container</td><td>schema-1.4-r12</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r12" target="_blank" rel="noopener">GitHub release schema-1.4-r12</a> · <code>ghcr.io/hongping-zh/ecocompute-mlcube@sha256:b8b1e8571e59343a9b503fa26ccc1bdd58c4c8d0e19210b6cb0e35724de91f3e</code></td><td>Executable measurement</td></tr>
     <tr><td>Main dataset</td><td>v1.2.0</td><td><a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a></td><td>Published measurements (360+ configurations)</td></tr>
     <tr><td>Supplement</td><td>RTX 4090 deep dive v3</td><td><a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">10.5281/zenodo.22037483</a></td><td>Deep re-test (Ada): repeatability, paired perplexity</td></tr>
   </table>
@@ -342,7 +348,7 @@ or not.</p>
 <table class="grid">
   <tr><th>Protocol</th><th>Report schema</th><th>Thermal block</th><th>Environment block</th><th>Companion datasets (concept DOI)</th></tr>
   <tr><td>v1.0 (implicit, 2026-07 seed sessions)</td><td><code>ecocompute-energy/1.2</code></td><td>absent (thermal state unknown)</td><td>absent</td><td>seed dataset v1.1.0 (archived) <a href="https://doi.org/10.5281/zenodo.19647290">10.5281/zenodo.19647290</a></td></tr>
-  <tr><td><b>v1.1 (this document)</b></td><td><code>1.2</code> accepted, <code>1.3</code> live</td><td><b>required</b> (§4.6)</td><td>draft <code>1.4-draft</code>, optional (§4.8)</td><td>main dataset v1.2.0 <a href="https://doi.org/10.5281/zenodo.24709376">24709376</a> · RTX 4090 deep dive <a href="https://doi.org/10.5281/zenodo.22037483">22037483</a> (concept <a href="https://doi.org/10.5281/zenodo.22019741">22019741</a>) · RTX 5090 re-test <a href="https://doi.org/10.5281/zenodo.22855133">22855133</a></td></tr>
+  <tr><td><b>v1.1 (this document)</b></td><td><code>1.2</code>/<code>1.3</code> accepted, <code>1.4</code> live</td><td><b>required</b> (§4.6)</td><td>draft, optional (§4.8)</td><td>main dataset v1.2.0 <a href="https://doi.org/10.5281/zenodo.24709376">24709376</a> · RTX 4090 deep dive <a href="https://doi.org/10.5281/zenodo.22037483">22037483</a> (concept <a href="https://doi.org/10.5281/zenodo.22019741">22019741</a>) · RTX 5090 re-test <a href="https://doi.org/10.5281/zenodo.22855133">22855133</a></td></tr>
 </table>
 <p>Dataset DOIs and the protocol DOI are separate. Each dataset release states, in its metadata, the protocol
 version its sessions were measured under; the table above is the normative correspondence.</p>

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-eeFuaLmFTSpNi9uyv1vsxjVSYp6ohUGmNkPDv60Tfhc='; style-src 'self' 'sha256-sbBhvEipMtVyQxCQnvMjBaZPKDhN9U4No3D1mDRqalk='; style-src-attr 'none'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
-<title>Schema — the EcoCompute report contract, and the v1.3 environment draft</title>
-<meta name="description" content="The machine-checkable contract behind every EcoCompute energy report: current schema ecocompute-energy/1.3, the draft environment block (power limit, clocks, temperatures, GPU UUID) for the v1.0 bar, required-field checklists, and the version-migration and compliance rules." />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AlheA+DBgpg1KQhcXlI+MsTroI2Heie2rZ3B6bdJHR0='; style-src 'self' 'sha256-sbBhvEipMtVyQxCQnvMjBaZPKDhN9U4No3D1mDRqalk='; style-src-attr 'none'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<title>Schema — the EcoCompute report contract, and the v1.4 environment draft</title>
+<meta name="description" content="The machine-checkable contract behind every EcoCompute energy report: current schema ecocompute-energy/1.4, the draft environment block (power limit, clocks, temperatures, GPU UUID) for the v1.0 bar, required-field checklists, and the version-migration and compliance rules." />
 <link rel="canonical" href="https://quantenergy.tech/schema/" />
-<meta property="og:title" content="Schema — the EcoCompute report contract, and the v1.3 environment draft" />
+<meta property="og:title" content="Schema — the EcoCompute report contract, and the v1.4 environment draft" />
 <meta property="og:description" content="What a valid energy.json must contain, what makes two reports comparable, and the draft environment block for the v1.0 bar." />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://quantenergy.tech/schema/" />
@@ -19,7 +19,7 @@
 {
   "@context":"https://schema.org",
   "@type":"TechArticle",
-  "headline":"The EcoCompute report schema and the v1.3 environment draft",
+  "headline":"The EcoCompute report schema and the v1.4 environment draft",
   "author":{"@type":"Person","name":"Hongping Zhang","identifier":"https://orcid.org/0009-0000-2529-4613"},
   "mainEntityOfPage":"https://quantenergy.tech/schema/",
   "image":"https://quantenergy.tech/preview.png",
@@ -64,9 +64,9 @@
       <nav class="nav"><a href="/">Tool</a><a href="/measured/">Evidence</a><a href="/changelog/">Changelog</a><a href="/blog/">Findings</a><a href="/about/">About</a><a href="/contribute/">Contribute</a></nav>
     </div>
 
-    <h1>The report contract, and the v1.3 environment draft</h1>
+    <h1>The report contract, and the v1.4 environment draft</h1>
     <p class="sub">This page is part of the <a href="/method/">spec layer</a>: the machine-checkable half of the protocol.
-    The live schema is <code>ecocompute-energy/1.3</code>, maintained in the container repository at
+    The live schema is <code>ecocompute-energy/1.4</code> (1.3 reports remain valid), maintained in the container repository at
     <a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/schema/energy.schema.json" target="_blank" rel="noopener"><code>schema/energy.schema.json</code></a> —
     the container validates every report it writes against it before emitting it. What follows is (a) what a valid
     report must contain today, (b) the <b>draft</b> environment block proposed for the v1.0 bar, and (c) the
@@ -79,10 +79,10 @@
       <em>required</em> part of the number, so "a measurement" is a typed object, not a headline.
     </div>
 
-    <h2>1 · Required today — <code>ecocompute-energy/1.3</code></h2>
+    <h2>1 · Required today — <code>ecocompute-energy/1.4</code></h2>
     <p>A report is schema-valid if and only if it passes validation against the live schema. The top-level required
     keys are:</p>
-    <pre><code>schema_version          "ecocompute-energy/1.3"
+    <pre><code>schema_version          "ecocompute-energy/1.4"
 benchmark               "ecocompute-energy-methodology"
 scenario                "SingleStream" | "Offline"   (nominal, from batch size; not LoadGen-enforced —
                         scenario_note says so)
@@ -103,7 +103,7 @@ results                 total_energy_joules, tokens_generated, energy_per_token_
     full version set actually used and diffs it against the published pins — a run on a different stack is real, but
     is flagged as not directly comparable with pinned-image runs. Since 1.3, a <code>power_trace</code> block may
     carry whole-run 10&nbsp;Hz sidecar CSVs with phase markers (load → quantization → warm-up → measure → quality),
-    so the measurement window can be re-cut post hoc without re-running.</p>
+    so the measurement window can be re-cut post hoc without re-running. Schema 1.4 (r12) adds the <code>ecocompute-energy/1.4</code> tag while 1.3 reports stay valid, types <code>sample_rate_hz</code> as the achieved fractional rate, and gates the r12 validator rules: a verifiable full-L0 measure-window sidecar per required arm, on-disk sidecar digest/byte checks in <code>dataset-eligible</code>, power/throughput consistency (§4.7.9), thermal-peak sanity (§4.6.5), <code>engine.model_format</code> vs the precision label (§4.3.2), and quality-block arithmetic/provenance (§4.5.5). A measured report without a power-trace block stays conformant; once an arm's sidecar is claimed, every L0 field must be present and consistent.</p>
 
     <h2>2 · Draft — the <code>environment</code> block for the v1.0 bar</h2>
     <div class="draft">
@@ -153,9 +153,10 @@ results                 total_energy_joules, tokens_generated, energy_per_token_
       <tr>
         <td class="lvl a">A</td>
         <td>Schema-valid</td>
-        <td>Passes <code>ecocompute-energy/1.3</code> validation; all §1 required keys present and consistent
-        (version-conditional: at 1.3, <code>tokens_per_run</code>/<code>iterations</code>/<code>warmup</code>/
-        <code>context_length</code>/<code>software</code> are required; <code>sample_rate_hz</code> ≥ 10)</td>
+        <td>Passes <code>ecocompute-energy/1.4</code> validation (1.3 remains valid); all §1 required keys present and consistent
+        (version-conditional: at 1.3/1.4, <code>tokens_per_run</code>/<code>iterations</code>/<code>warmup</code>/
+        <code>context_length</code>/<code>software</code> are required; <code>sample_rate_hz</code> is the achieved rate, may be
+        fractional, and must be ≥ 10 for conformance)</td>
         <td>the JSON schema</td>
         <td>Overlay on the charts; browser-side comparison; archived as-is</td>
       </tr>
@@ -166,17 +167,20 @@ results                 total_energy_joules, tokens_generated, energy_per_token_
         (<code>vs_fp16_energy_pct</code> present), stated <code>basis: measured</code>,
         <code>measurement_source: direct-nvml</code>, batch 1 / 256 tokens / warm-up recorded, full
         <code>software</code> version set, thermal block present and honest (cooldown respected, or the
-        violation disclosed in a note)</td>
+        violation disclosed in a note), power/throughput consistent with the headline, thermal peak at least
+        every recorded reading, <code>engine.model_format</code> consistent with the precision label, and
+        quality-block arithmetic/provenance</td>
         <td>the semantic validator (<code>--profile v1.1-core</code>)</td>
         <td>Publication in <a href="/replications/">/replications/</a>, credited; enters the next dataset release after review</td>
       </tr>
       <tr>
         <td class="lvl c">C</td>
         <td>Dataset-eligible <span class="meta">(Standard-candidate, draft)</span></td>
-        <td>Level B <b>plus</b>: whole-run power-trace sidecar, achieved sample rate recorded, the §2
-        <code>environment</code> block complete (power limit, clocks, idle temperature, GPU UUID), and the
-        configuration has n&nbsp;≥&nbsp;3 independent sessions or ≥&nbsp;2 physical cards —
-        cross-session/cross-card spread reported, not implied</td>
+        <td>Level B <b>plus</b>: a verifiable full-L0 measure-window power-trace sidecar for every required arm
+        (<code>sha256</code>/<code>bytes</code>/<code>sample_window</code>/<code>integral</code>, recomputed against
+        the files on disk), achieved sample rate, the §2 <code>environment</code> block complete (power limit,
+        clocks, idle temperature, GPU UUID), and the configuration has n&nbsp;≥&nbsp;3 independent sessions or
+        ≥&nbsp;2 physical cards — cross-session/cross-card spread reported, not implied</td>
         <td>validator (<code>--profile dataset-eligible</code>) <b>plus dataset-level review</b> — replication counts and cross-card spread live in the build CSV, not in one report</td>
         <td>Counted toward the <a href="/method/">v1.0 micro-standard bar</a> (per-configuration ≥3 sessions, ≥2–3 cards per architecture)</td>
       </tr>
@@ -202,8 +206,9 @@ results                 total_energy_joules, tokens_generated, energy_per_token_
       re-cut, baseline recomputation), the re-derivation is a new artifact with its own provenance entry, and the
       <a href="/changelog/">changelog</a> records what moved and why. The 2026-09-24 window unification followed this
       rule: the llama.cpp row was re-cut into a new CSV, the original archive untouched.</li>
-      <li><b>Backward compatibility:</b> v1.3 validators accept v1.2 reports (the added blocks are optional at v1.3);
-      v1.2 validators reject v1.3 reports. Submissions at either version are accepted at compliance level A/B.</li>
+      <li><b>Backward compatibility:</b> v1.4 validators accept v1.2 and v1.3 reports (the added blocks are
+      optional; 1.3 reports remain valid), while v1.3 validators reject v1.4 reports. Submissions at 1.2, 1.3
+      or 1.4 are accepted at compliance level A/B.</li>
       <li><b>What invalidates a comparison</b> (a pair of reports may both be valid yet not comparable): different
       <code>software</code> stacks (kernel changes move NF4/INT8 results — the 2026-09-20 5090 re-test is the worked
       example), different measurement windows, different thermal modes, locked vs unlocked clocks/power, or a
@@ -222,7 +227,7 @@ results                 total_energy_joules, tokens_generated, energy_per_token_
 
     <h2>5 · Machine-readable copies</h2>
     <ul>
-      <li><b>Measurement report schema (live, 1.3):</b>
+      <li><b>Measurement report schema (live, 1.4):</b>
       <a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/schema/energy.schema.json" target="_blank" rel="noopener"><code>ecocompute-mlcube/schema/energy.schema.json</code></a> —
       JSON Schema draft-07; the container runs builtin validation on every report.</li>
       <li><b>Semantic validator (live, hardened 2026-09-27):</b>
@@ -233,7 +238,10 @@ results                 total_energy_joules, tokens_generated, energy_per_token_
       chain <code>total = per-token × tokens</code> whenever those fields are present (§4.7.7), 256 tokens /
       10 iterations / greedy decoding (§4.3), a stated generation window
       (§4.4), the 1.2+ conformance floor (§4.5.2), full temperature + cooldown records for measured thermal
-      blocks (§4.6.1) and a recorded arm order or disclosed deviation (§4.6.2). A report that does not
+      blocks (§4.6.1), a recorded arm order or disclosed deviation (§4.6.2), full-L0 measure-window
+      sidecars per required arm (and on-disk digest/byte checks under <code>dataset-eligible</code>),
+      power/throughput consistency (§4.7.9), thermal-peak sanity (§4.6.5), <code>engine.model_format</code>
+      vs the precision label (§4.3.2) and quality-block arithmetic/provenance (§4.5.5). A report that does not
       record a required fact is schema-valid, never protocol-conformant.
       <code>ecocompute validate --profile v1.1-core</code> is the container alias. Its test
       suite includes the real 2026-09-25 re-test report (graded schema-valid, three gaps: thermal,
@@ -244,8 +252,8 @@ results                 total_energy_joules, tokens_generated, energy_per_token_
       as behaviour, with <code>--arm_order fixed</code> kept only as an explicitly disclosed
       deviation. A measured container report can therefore reach protocol-conformant, not merely
       schema-valid.</li>
-      <li><b>Environment block (draft, §2):</b> proposed as <code>ecocompute-energy/1.4-draft</code>; tracked in the
-      container issues; not yet emitted by the container.</li>
+      <li><b>Environment block (draft, §2):</b> still a draft, not part of the live 1.4 schema and not yet
+      emitted by the container; tracked in the container issues.</li>
       <li><b>Estimator output schema:</b>
       <a href="/schema/quantization-energy-report-schema.yaml"><code>quantization-energy-report-schema.yaml</code></a> —
       describes the /?tab=estimate tool response. It is a <em>model output</em>: its <code>measurement_method</code>

@@ -28,8 +28,10 @@ const opts = q.card ? { card: q.card } : undefined;
 const r = est.estimate(q.N, q.arch, q.precision, opts);
 console.log(JSON.stringify({delta_pct: r.delta_pct, basis: r.basis,
                             confidence: r.confidence,
-                            recommendation: r.recommendation, card_used: r.card_used,
+                            recommendation: r.recommendation, verdict: r.verdict,
+                            notes: r.notes, card_used: r.card_used,
                             stack: r.stack, directional: r.directional,
+                            extrapolated: r.extrapolated,
                             stack_range: r.stack_range}));
 """
 
@@ -80,12 +82,24 @@ STACK_CLAIMS = [
      "Ampere NF4 anchors come from the seed session with blank stack columns"),
 ]
 
+# Extrapolation is not a directional measurement: outside the fitted curve's
+# measured range the estimator must refuse a quantize / stay-FP16 call even
+# when the anchors' software stack is known (e.g. 0.3B on Ada, below 0.5B).
+# (N, arch, precision, recommendation, why)
+EXTRAP_CLAIMS = [
+    (0.3, "ada", "NF4", "depends",
+     "0.3B is below Ada NF4's 0.5-7B measured range"),
+    (0.3, "ada", "INT8", "depends",
+     "0.3B is below Ada INT8's 0.5-7B measured range"),
+]
+
 
 def _parity(why, py, js, errs):
     if abs(py["delta_pct"] - js["delta_pct"]) > DRIFT_TOL:
         errs.append("Python/JS drift: %s vs %s (%s)"
                     % (py["delta_pct"], js["delta_pct"], why))
-    for field in ("confidence", "stack", "directional", "stack_range"):
+    for field in ("confidence", "stack", "directional", "extrapolated",
+                  "stack_range", "recommendation", "verdict", "notes"):
         if py.get(field) != js.get(field):
             errs.append("Python/JS drift in %s: %r vs %r (%s)"
                         % (field, py.get(field), js.get(field), why))
@@ -109,6 +123,32 @@ def check_stack(claim):
         if not directional_want and r.get("recommendation") != "depends":
             errs.append("%s recommendation=%r but a stack-unknown cell must be "
                         "'depends' (%s)" % (name, r.get("recommendation"), why))
+    _parity(why, py, js, errs)
+    return errs
+
+
+def check_extrap(claim):
+    N, arch, prec, rec_want, why = claim
+    py = est.estimate(N, arch, prec)
+    js = js_estimate(N, arch, prec)
+    errs = []
+    for name, r in (("estimate.py", py), ("estimate.js", js)):
+        if r.get("basis") != "estimated":
+            errs.append("%s basis=%r, want 'estimated' (%s)"
+                        % (name, r.get("basis"), why))
+        if r.get("recommendation") != rec_want:
+            errs.append("%s recommendation=%r, want %r (%s)"
+                        % (name, r.get("recommendation"), rec_want, why))
+        if r.get("extrapolated") is not True:
+            errs.append("%s extrapolated=%r, want True (%s)"
+                        % (name, r.get("extrapolated"), why))
+        if r.get("directional") is not False:
+            errs.append("%s directional=%r, want False (%s)"
+                        % (name, r.get("directional"), why))
+        v = r.get("verdict") or ""
+        if "extrapolated beyond the measured" not in v or "no directional recommendation" not in v:
+            errs.append("%s verdict=%r lacks the extrapolation refusal (%s)"
+                        % (name, v, why))
     _parity(why, py, js, errs)
     return errs
 
@@ -354,6 +394,8 @@ def main():
         bad += check_card(claim)
     for claim in STACK_CLAIMS:
         bad += check_stack(claim)
+    for claim in EXTRAP_CLAIMS:
+        bad += check_extrap(claim)
     deg_errs, deg_n = check_degenerate_confidence()
     bad += deg_errs
     bad += check_coverage_neutral()
@@ -362,11 +404,12 @@ def main():
         for e in bad:
             print("FAIL: %s" % e, file=sys.stderr)
         return 1
-    print("headline consistency: %d claims + %d per-card + %d stack claims; "
-          "curves.json invariants OK on estimate.py and estimate.js; "
-          "%d degenerate confidence check(s) capped low; coverage grid stack-neutral; "
-          "CSP hashes current on every page"
-          % (len(CLAIMS), len(CARD_CLAIMS), len(STACK_CLAIMS), deg_n))
+    print("headline consistency: %d claims + %d per-card + %d stack claims + "
+          "%d extrapolation claims; curves.json invariants OK on estimate.py and "
+          "estimate.js; %d degenerate confidence check(s) capped low; coverage "
+          "grid stack-neutral; CSP hashes current on every page"
+          % (len(CLAIMS), len(CARD_CLAIMS), len(STACK_CLAIMS),
+             len(EXTRAP_CLAIMS), deg_n))
     return 0
 
 

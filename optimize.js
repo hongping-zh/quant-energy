@@ -172,6 +172,7 @@
       // never be presented as a directional verdict.
       stack: est.stack || null,
       directional: est.directional !== false,
+      extrapolated: est.extrapolated === true,
       recommendation: est.recommendation || (precision === "FP16" ? "baseline" : undefined)
     };
   }
@@ -291,8 +292,12 @@
 
     var best = feas[0];
     result.recommended = decorate(best, "objective-optimal under the given constraints");
-    if (best.precision !== "FP16" && best.directional === false)
-      result.notes.push("Software-stack provenance: the fit behind the quantized arm recorded no bnb/torch/cuda versions, so the energy ordering here is a point estimate from unattributed anchors — not a directional verdict. Re-measure on your stack (https://quantenergy.tech/coverage/).");
+    if (best.precision !== "FP16" && best.directional === false) {
+      if (best.extrapolated)
+        result.notes.push("Extrapolation: this model size is outside the fit's measured range, so the energy ordering here is an estimate, not a directional verdict. Re-measure on your stack (https://quantenergy.tech/coverage/).");
+      else
+        result.notes.push("Software-stack provenance: the fit behind the quantized arm recorded no bnb/torch/cuda versions, so the energy ordering here is a point estimate from unattributed anchors — not a directional verdict. Re-measure on your stack (https://quantenergy.tech/coverage/).");
+    }
     result.alternatives = feas.slice(1, 4).map(function (c) {
       var d = decorate(c, "alternative");
       d.vs_recommended = {

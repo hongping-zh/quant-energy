@@ -301,7 +301,7 @@ components:
       type: object
       required: [schema_version, system_under_test, workload, measurement, results]
       properties:
-        schema_version: { type: string, example: "ecocompute-energy/1.3" }
+        schema_version: { type: string, example: "ecocompute-energy/1.4" }
         system_under_test:
           type: object
           properties:
