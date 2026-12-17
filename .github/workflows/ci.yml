@@ -37,6 +37,12 @@ jobs:
       - name: headline claims vs estimator (Python + JS)
         run: python3 build/test_headlines.py
 
+      # N3: released schema-1.4-r13 reports lack window_class, so under
+      # Protocol v1.2 they are unclassified and not protocol-conformant.
+      # Guard against copy claiming otherwise and keep the warning + rerun path.
+      - name: r13 conformance copy and fail-closed gate
+        run: python3 build/test_site_claims.py
+
       # The committed coverage matrix CSV must still equal a fresh
       # regeneration from the published source CSVs and replication reports.
       # (--check skips matplotlib, so it needs no extra packages in CI.)
