@@ -4,7 +4,9 @@
  * and is callable as a tool/API by anything (browser, Node, an LLM agent).
  *
  *   estimate(N, arch, precision, opts?) -> { delta_pct, ci, basis, confidence,
- *                                            recommendation, verdict, anchors, ... }
+ *                                            window_class, recommendation, verdict, anchors, ... }
+ *   window_class is always "legacy-generation-window": the curves are fitted to
+ *   legacy anchors and are not comparable to decode-only measurements.
  *   opts.card picks a per-card fit (CURVES.per_card) over the pooled class curve.
  *
  * CURVES is calibrated OFFLINE by build/fit_curves.py from build/measured.csv
@@ -308,6 +310,9 @@
 
     var out = {
       delta_pct: +delta.toFixed(1), ci: [+lo.toFixed(1), +hi.toFixed(1)], basis: basis, confidence: confidence,
+      // The curves are fitted to legacy generation-window anchors, not
+      // decode-only measurements: label the class on every answer.
+      window_class: "legacy-generation-window",
       recommendation: rec, verdict: verdict, crossover_b: c.crossover_b, anchors: c.anchors, arch_used: srcArch,
       modelled: modelled, weight_gb: weightGB(N, precision), weight_gb_fp16: weightGB(N, "FP16"), notes: notes,
       stack: stack, stack_detail: stackDetail, stack_range: stackRange,

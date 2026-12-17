@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RYx+KnH40Q4OJunwgO+Ot3OZ1rALY2hGdARZVvx9tIo='; style-src 'self' 'sha256-hHE82wXPnsAwHCedIuKFYvrde1bDfgPNN28KVYha1u8='; style-src-attr 'none'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
 <title>Protocol — the EcoCompute measurement spec, by version</title>
-<meta name="description" content="The EcoCompute measurement protocol by version: current Protocol v1.1 (NVML power sampling, FP16 baselines, thermal and window rules), rendered on this site and canonically archived on Zenodo. The machine-checkable half lives in the schema." />
+<meta name="description" content="The EcoCompute measurement protocol by version: current Protocol v1.2 (site edition; decode-only default, machine-readable measurement.window_class, NVML power sampling, FP16 baselines, thermal rules), rendered on this site; Protocol v1.1 is archived on Zenodo. The machine-checkable half lives in the schema." />
 <link rel="canonical" href="https://quantenergy.tech/spec/" />
 <meta property="og:title" content="Protocol — the EcoCompute measurement spec, by version" />
-<meta property="og:description" content="Protocol v1.1: how every EcoCompute energy number is measured. Rendered spec, canonical Zenodo DOIs, and what the schema layer checks." />
+<meta property="og:description" content="Protocol v1.2: decode-only default, machine-readable measurement.window_class, how every EcoCompute energy number is measured. Rendered spec, DOIs, and what the schema layer checks." />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://quantenergy.tech/spec/" />
 <meta property="og:image" content="https://quantenergy.tech/preview.png" />
@@ -60,20 +60,22 @@
 
     <h1>The measurement protocol, by version</h1>
     <p class="sub">This is the entry point for the EcoCompute measurement protocol — the rules that make an energy
-    number a measurement rather than a headline. The current spec is <b>Protocol v1.1</b>.</p>
+    number a measurement rather than a headline. The current spec is <b>Protocol v1.2</b> (site edition).</p>
 
     <div class="callout">
-      <b>Protocol v1.1 (current)</b> — the complete methodology: NVML on-device power sampling at
+      <b>Protocol v1.2 (current, site edition)</b> — the complete methodology: NVML on-device power sampling at
       ≥&nbsp;10&nbsp;Hz, a same-session FP16 baseline for every non-FP16 arm, 256-token / 10-iteration
-      measurement windows, thermal and cooldown rules, and honest failure states.
+      decode-only measurement windows (prompt prefilled once per arm outside the sampler), the machine-readable
+      <code>measurement.window_class</code> requirement, thermal and cooldown rules, and honest failure states.
       <ul>
-        <li><b>Read it here:</b> <a href="/spec/ecocompute-protocol-v1.1.html"><code>ecocompute-protocol-v1.1</code></a> (rendered spec)</li>
-        <li><b>Cite it by DOI, not URL:</b> version
-        <a href="https://doi.org/10.5281/zenodo.22958675" target="_blank" rel="noopener">10.5281/zenodo.22958675</a> ·
-        concept <a href="https://doi.org/10.5281/zenodo.22958674" target="_blank" rel="noopener">10.5281/zenodo.22958674</a>
-        (Zenodo archive is canonical; this page and the rendered spec are conveniences)</li>
+        <li><b>Read it here:</b> <a href="/spec/ecocompute-protocol-v1.2.html"><code>ecocompute-protocol-v1.2</code></a> (rendered spec)</li>
+        <li><b>Citation:</b> v1.2 is a site edition with a Zenodo deposit pending — cite its URL until archived.
+        The archived Protocol v1.1 record remains the historical reference for legacy generation-window reports:
+        version <a href="https://doi.org/10.5281/zenodo.22958675" target="_blank" rel="noopener">10.5281/zenodo.22958675</a> ·
+        concept <a href="https://doi.org/10.5281/zenodo.22958674" target="_blank" rel="noopener">10.5281/zenodo.22958674</a></li>
         <li><b>Machine-checkable half:</b> the <a href="/schema/">report schema</a> and the semantic validator —
-        the schema checks structure, the validator checks the protocol's MUSTs</li>
+        the schema checks structure (including the <code>window_class</code> enum), the validator checks the protocol's MUSTs
+        (a measured report without <code>measurement.window_class</code> fails closed)</li>
       </ul>
     </div>
 
@@ -83,7 +85,7 @@
       <tr>
         <td><b>Protocol</b></td>
         <td>The methodology in prose: measurement rules, baselines, windows, thermal discipline, compliance levels</td>
-        <td><a href="/spec/ecocompute-protocol-v1.1.html">v1.1 rendered</a> · <a href="https://doi.org/10.5281/zenodo.22958675" target="_blank" rel="noopener">Zenodo DOI</a></td>
+        <td><a href="/spec/ecocompute-protocol-v1.2.html">v1.2 rendered</a> · <a href="/spec/ecocompute-protocol-v1.1.html">v1.1 archived</a> · <a href="https://doi.org/10.5281/zenodo.22958675" target="_blank" rel="noopener">v1.1 Zenodo DOI</a> (v1.2 DOI pending)</td>
       </tr>
       <tr>
         <td><b>Schema</b></td>
@@ -104,8 +106,9 @@
 
     <p class="meta">If you arrived at this page from a citation saying the spec is "rendered at
     <code>quantenergy.tech/spec/</code>" — that is this page; the rendered protocol itself is one click away above.
-    Protocol versions are versioned rather than rewritten in place: revisions ship as dated Zenodo versions under the
-    concept DOI, and the <a href="/changelog/">changelog</a> records what moved.</p>
+    Protocol versions are versioned rather than rewritten in place: archived versions (v1.1) are dated Zenodo
+    records under the concept DOI, v1.2 is published here as a site edition with a Zenodo deposit pending, and the
+    <a href="/changelog/">changelog</a> records what moved.</p>
 
     <footer>
       EcoCompute is an independent research project by <a href="https://hongping-zh.github.io/" target="_blank" rel="noopener">Hongping Zhang</a>

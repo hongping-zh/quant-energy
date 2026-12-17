@@ -21,8 +21,8 @@ assets and dataset DOIs it belongs to (`version_correspondence`):
 
 | Layer | Files archived today | Protocol / assets | Measurement window | Dataset DOIs |
 |---|---|---|---|---|
-| `legacy` | all files under `data/` | EcoCompute Protocol v1.1, frozen 2026-09-25 (DOI 10.5281/zenodo.22958675); `schema-1.4-r12` and earlier container/quickstart assets; standalone scripts; llama.cpp studies | legacy container generation window (per-iteration prompt prefill inside the window) for anchors, container sessions and replications; each file also names its own `comparability_class` for the standalone/llama.cpp classes | v1.1.0 seed rows `10.5281/zenodo.19647290`; main dataset v1.2.0 `10.5281/zenodo.24709376`; RTX 4090 deep dive `10.5281/zenodo.22037483`; RTX 4090 llama.cpp v2 `10.5281/zenodo.22295184`; RTX 5090 session `10.5281/zenodo.22855133` |
-| `decode-only` | none yet | Protocol v1.1 live text amended 2026-12-17 for decode-only (the frozen Zenodo v1.1 record predates r13; an independent protocol version release is pending); `schema-1.4-r13` container/quickstart assets, current `main`, pinned Colab notebook | decode-only: prompt tiled/truncated to `context_length` 2048 and prefilled once per arm outside the sampler, then 10×256 greedy tokens from the cached KV prefix | none yet |
+| `legacy` | all files under `data/` | EcoCompute Protocol v1.1, frozen 2026-09-25 (DOI 10.5281/zenodo.22958675; archived historical reference for legacy generation-window reports, superseded for measurement-window semantics by Protocol v1.2); `schema-1.4-r12` and earlier container/quickstart assets; standalone scripts; llama.cpp studies | legacy container generation window (per-iteration prompt prefill inside the window) for anchors, container sessions and replications; each file also names its own `comparability_class` for the standalone/llama.cpp classes | v1.1.0 seed rows `10.5281/zenodo.19647290`; main dataset v1.2.0 `10.5281/zenodo.24709376`; RTX 4090 deep dive `10.5281/zenodo.22037483`; RTX 4090 llama.cpp v2 `10.5281/zenodo.22295184`; RTX 5090 session `10.5281/zenodo.22855133` |
+| `decode-only` | none yet | Protocol v1.2 (site edition, 2026-12-17; Zenodo deposit/DOI pending; the frozen Zenodo v1.1 record predates r13); `schema-1.4-r13` container/quickstart assets, current `main`, pinned Colab notebook; measured reports declare `measurement.window_class: "decode-only"` (r13 reports carry the prose note only and are unclassified until rerun) | decode-only: prompt tiled/truncated to `context_length` 2048 and prefilled once per arm outside the sampler, then 10×256 greedy tokens from the cached KV prefix | none yet |
 
 Every entry in `files[]` carries both `layer` and `comparability_class`; the
 classes are defined once in `comparability_classes`, and `layers[]` lists the
@@ -30,8 +30,10 @@ files and classes of each layer. The llama.cpp files labelled "decode-only
 (differenced E(576)-E(64))" are their own historical class
 (`llama-cpp-decode-only-differenced`), not the `schema-1.4-r13` container
 decode-only class. The version table in
-[`spec/ecocompute-protocol-v1.1.md` §8](../spec/ecocompute-protocol-v1.1.md) is
-the human-readable counterpart; `data/index.json` is the machine-readable one.
+[`spec/ecocompute-protocol-v1.2.md` §8](../spec/ecocompute-protocol-v1.2.md) is
+the human-readable counterpart (the archived v1.1 text remains at
+[`spec/ecocompute-protocol-v1.1.md`](../spec/ecocompute-protocol-v1.1.md));
+`data/index.json` is the machine-readable one.
 
 ## `coverage_matrix.csv`
 

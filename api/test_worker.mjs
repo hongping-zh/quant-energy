@@ -13,7 +13,7 @@ async function hit(method, url, body, env) {
 }
 
 const a = await hit("GET", "/v1/estimate?params_b=7&arch=blackwell&precision=nf4");
-console.log("GET 7B blackwell:", a.status, a.j.delta_pct, a.j.basis, a.j.confidence);
+console.log("GET 7B blackwell:", a.status, a.j.delta_pct, a.j.basis, a.j.confidence, a.j.window_class);
 
 const b = await hit("GET", "/v1/estimate?q=" + encodeURIComponent("13B on A100 int8 batch 32 ctx 8k"));
 console.log("GET q=:", b.status, b.j.input, b.j.delta_pct, b.j.modelled);
@@ -92,7 +92,7 @@ console.log("mcp tools/list:", m2.status, toolNames, "| schemas:", m2.j.result.t
 
 const m3 = await hit("POST", "/mcp", { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "estimate_quantization_energy", arguments: { params_b: 7, arch: "ada", precision: "NF4" } } });
 const t3 = m3.j.result.content[0].text;
-console.log("mcp estimate 7B ada:", m3.status, m3.j.result.content[0].type, "| -28.5 in text:", t3.includes("-28"), "| basis:", t3.includes("basis: measured"), "| scope:", t3.includes("package power"), "| structured:", m3.j.result.structuredContent && m3.j.result.structuredContent.delta_pct);
+console.log("mcp estimate 7B ada:", m3.status, m3.j.result.content[0].type, "| -28.5 in text:", t3.includes("-28"), "| basis:", t3.includes("basis: measured"), "| scope:", t3.includes("package power"), "| window class text:", t3.includes("window class: legacy-generation-window"), "| structured:", m3.j.result.structuredContent && m3.j.result.structuredContent.delta_pct, m3.j.result.structuredContent && m3.j.result.structuredContent.window_class);
 
 const m3b = await hit("POST", "/mcp", { jsonrpc: "2.0", id: 33, method: "tools/call", params: { name: "estimate_quantization_energy", arguments: { q: "13B on A100 int8 batch 32" } } });
 console.log("mcp estimate via q:", m3b.status, m3b.j.result.structuredContent && m3b.j.result.structuredContent.delta_pct, m3b.j.result.structuredContent && m3b.j.result.structuredContent.basis);
@@ -109,7 +109,7 @@ const t5 = m5.j.result.content[0].text;
 console.log("mcp coverage:", m5.status, "| measured:", t5.includes("measured (direct NVML)"), "| estimated:", t5.includes("borrowed"), "| gaps:", t5.includes("gaps"), "| hopper:", t5.includes("Hopper"));
 
 const m6 = await hit("POST", "/mcp", { jsonrpc: "2.0", id: 6, method: "tools/call", params: { name: "search_measurements", arguments: { query: "TinyLlama" } } });
-console.log("mcp search TinyLlama:", m6.status, m6.j.result.structuredContent.matches.length, "matches | first:", m6.j.result.structuredContent.matches[0] && m6.j.result.structuredContent.matches[0].dE_pct_vs_fp16);
+console.log("mcp search TinyLlama:", m6.status, m6.j.result.structuredContent.matches.length, "matches | first:", m6.j.result.structuredContent.matches[0] && m6.j.result.structuredContent.matches[0].dE_pct_vs_fp16, "| class:", m6.j.result.structuredContent.matches[0] && m6.j.result.structuredContent.matches[0].window_class);
 
 const m6b = await hit("POST", "/mcp", { jsonrpc: "2.0", id: 61, method: "tools/call", params: { name: "search_measurements", arguments: { query: "A800" } } });
 console.log("mcp search A800:", m6b.status, m6b.j.result.structuredContent.matches.length, "matches");
@@ -148,5 +148,21 @@ console.log("mcp funnel points:", mpts.length === 3 ? "3-ok" : "WRONG-" + mpts.l
   "| free-text leak:", mpts[2] && JSON.stringify(mprops[2]).includes('"q"') || mprops[2] && mprops[2].params_b ? "LEAK" : "clean-ok");
 const mnoenv = await hit("POST", "/mcp", { jsonrpc: "2.0", id: 45, method: "tools/call", params: { name: "get_quantization_crossover", arguments: {} } });
 console.log("mcp funnel no-binding:", mnoenv.status, mnoenv.j.result.content ? "noop-ok" : "BROKEN");
+
+// Every estimator surface must name the curve's measurement-window class so an
+// external agent cannot mix legacy generation-window estimates with decode-only
+// reports. Fail the smoke test if any surface drops it.
+const classFailures = [];
+const LEGACY = "legacy-generation-window";
+for (const [name, obj] of [["GET /v1/estimate", a.j], ["GET q=", b.j], ["POST /v1/estimate", c.j]]) {
+  if (obj.window_class !== LEGACY) classFailures.push(`${name} window_class=${JSON.stringify(obj.window_class)}`);
+}
+if (m3.j.result.structuredContent.window_class !== LEGACY) classFailures.push("MCP estimate structuredContent.window_class");
+if (!t3.includes("not comparable to decode-only")) classFailures.push("MCP estimate text lacks decode-only caveat");
+if (m4.j.result.structuredContent.window_class !== LEGACY) classFailures.push("MCP crossover structuredContent.window_class");
+if (m5.j.result.structuredContent.window_class !== LEGACY) classFailures.push("MCP coverage structuredContent.window_class");
+if (!m6.j.result.structuredContent.matches.every((r) => r.window_class === LEGACY)) classFailures.push("MCP search match window_class");
+if (o1.j.window_class !== LEGACY || o1.j.recommended.energy_window_class !== LEGACY) classFailures.push("optimize window_class");
+if (classFailures.length) { console.error("FAIL: " + classFailures.join("; ")); process.exit(1); }
 
 console.log("\nOK");

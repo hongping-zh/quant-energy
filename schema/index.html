@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AlheA+DBgpg1KQhcXlI+MsTroI2Heie2rZ3B6bdJHR0='; style-src 'self' 'sha256-sbBhvEipMtVyQxCQnvMjBaZPKDhN9U4No3D1mDRqalk='; style-src-attr 'none'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
 <title>Schema — the EcoCompute report contract, and the v1.4 environment draft</title>
-<meta name="description" content="The machine-checkable contract behind every EcoCompute energy report: current schema ecocompute-energy/1.4, the draft environment block (power limit, clocks, temperatures, GPU UUID) for the v1.0 bar, required-field checklists, and the version-migration and compliance rules." />
+<meta name="description" content="The machine-checkable contract behind every EcoCompute energy report: current schema ecocompute-energy/1.4 with the machine-readable measurement.window_class field, the draft environment block (power limit, clocks, temperatures, GPU UUID) for the v1.0 bar, required-field checklists, and the version-migration and compliance rules." />
 <link rel="canonical" href="https://quantenergy.tech/schema/" />
 <meta property="og:title" content="Schema — the EcoCompute report contract, and the v1.4 environment draft" />
 <meta property="og:description" content="What a valid energy.json must contain, what makes two reports comparable, and the draft environment block for the v1.0 bar." />
@@ -156,17 +156,19 @@ results                 total_energy_joules, tokens_generated, energy_per_token_
         <td>Passes <code>ecocompute-energy/1.4</code> validation (1.3 remains valid); all §1 required keys present and consistent
         (version-conditional: at 1.3/1.4, <code>tokens_per_run</code>/<code>iterations</code>/<code>warmup</code>/
         <code>context_length</code>/<code>software</code> are required; <code>sample_rate_hz</code> is the achieved rate, may be
-        fractional, and must be ≥ 10 for conformance)</td>
+        fractional, and must be ≥ 10 for conformance; <code>measurement.window_class</code>, when present, must be
+        <code>decode-only</code> or <code>legacy-generation-window</code>)</td>
         <td>the JSON schema</td>
         <td>Overlay on the charts; browser-side comparison; archived as-is</td>
       </tr>
       <tr>
         <td class="lvl b">B</td>
         <td>Protocol-conformant <span class="meta">(submittable)</span></td>
-        <td>Level A <b>plus</b>: every Protocol v1.1 MUST holds — same-session FP16 baseline
+        <td>Level A <b>plus</b>: every Protocol v1.1 MUST and the Protocol v1.2 window-class MUST hold — same-session FP16 baseline
         (<code>vs_fp16_energy_pct</code> present), stated <code>basis: measured</code>,
         <code>measurement_source: direct-nvml</code>, batch 1 / 256 tokens / warm-up recorded, full
-        <code>software</code> version set, thermal block present and honest (cooldown respected, or the
+        <code>software</code> version set, the measured report declares <code>measurement.window_class</code>
+        (<code>decode-only</code> or <code>legacy-generation-window</code>; missing fails closed), thermal block present and honest (cooldown respected, or the
         violation disclosed in a note), power/throughput consistent with the headline, thermal peak at least
         every recorded reading, <code>engine.model_format</code> consistent with the precision label, and
         quality-block arithmetic/provenance</td>
@@ -208,10 +210,14 @@ results                 total_energy_joules, tokens_generated, energy_per_token_
       rule: the llama.cpp row was re-cut into a new CSV, the original archive untouched.</li>
       <li><b>Backward compatibility:</b> v1.4 validators accept v1.2 and v1.3 reports (the added blocks are
       optional; 1.3 reports remain valid), while v1.3 validators reject v1.4 reports. Submissions at 1.2, 1.3
-      or 1.4 are accepted at compliance level A/B.</li>
+      or 1.4 are accepted at compliance level A/B. The 2026-12-17 post-r13 additive change keeps
+      <code>ecocompute-energy/1.4</code> and adds optional <code>measurement.window_class</code>; the semantic validator
+      requires it for measured reports (missing fails closed as a protocol violation), while a value outside the enum is
+      schema-invalid and prose in <code>measurement.window_note</code> never classifies a report.</li>
       <li><b>What invalidates a comparison</b> (a pair of reports may both be valid yet not comparable): different
       <code>software</code> stacks (kernel changes move NF4/INT8 results — the 2026-09-20 5090 re-test is the worked
-      example), different measurement windows, different thermal modes, locked vs unlocked clocks/power, or a
+      example), different measurement windows (including different <code>measurement.window_class</code> values —
+      decode-only and legacy-generation-window are separate comparability classes), different thermal modes, locked vs unlocked clocks/power, or a
       workload field mismatch (batch, tokens, context). The site states the stack and window with every displayed
       number for exactly this reason.</li>
       <li><b>Deprecation:</b> a schema version is deprecated when a successor has been the container default for two
@@ -219,7 +225,7 @@ results                 total_energy_joules, tokens_generated, energy_per_token_
       new submissions at deprecated versions are flagged in review.</li>
       <li><b>Failure tests:</b> the container repository carries schema tests including deliberately malformed
       reports (missing <code>results</code>, <code>basis: measured</code> with a fallback source, mismatched
-      scenario labels) that must fail validation. A schema change that lets any of them pass is itself a bug.</li>
+      scenario labels, a measured report without <code>window_class</code>) that must fail validation. A schema change that lets any of them pass is itself a bug.</li>
       <li><b>Pooling rule (data policy, not schema):</b> supplementary sessions measured on a different stack are
       archived separately and never silently pooled into seed counts or fitted curves — versioning is by session
       archive, and the changelog entry says which counts, if any, a session entered.</li>
@@ -232,12 +238,12 @@ results                 total_energy_joules, tokens_generated, energy_per_token_
       JSON Schema draft-07; the container runs builtin validation on every report.</li>
       <li><b>Semantic validator (live, hardened 2026-09-27):</b>
       <a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/tools/validate.py" target="_blank" rel="noopener"><code>ecocompute-mlcube/tools/validate.py</code></a> —
-      checks every machine-checkable Protocol v1.1 MUST the schema cannot express, with clause-numbered
+      checks every machine-checkable Protocol v1.2 MUST the schema cannot express, with clause-numbered
       violations: measured provenance and two-way basis/source consistency (§4.1.4), NVML method and
       ≥&nbsp;10&nbsp;Hz (§4.1), an FP16 baseline for <em>every</em> non-FP16 precision (§4.2), the headline
       chain <code>total = per-token × tokens</code> whenever those fields are present (§4.7.7), 256 tokens /
-      10 iterations / greedy decoding (§4.3), a stated generation window
-      (§4.4), the 1.2+ conformance floor (§4.5.2), full temperature + cooldown records for measured thermal
+      10 iterations / greedy decoding (§4.3), a stated generation window and the machine-readable
+      <code>measurement.window_class</code> for measured reports (§4.4), the 1.2+ conformance floor (§4.5.2), full temperature + cooldown records for measured thermal
       blocks (§4.6.1), a recorded arm order or disclosed deviation (§4.6.2), full-L0 measure-window
       sidecars per required arm (and on-disk digest/byte checks under <code>dataset-eligible</code>),
       power/throughput consistency (§4.7.9), thermal-peak sanity (§4.6.5), <code>engine.model_format</code>
@@ -254,15 +260,21 @@ results                 total_energy_joules, tokens_generated, energy_per_token_
       schema-valid. <code>measurement.window</code> stays <code>"generation"</code>; the decode-only window on
       current <code>main</code>, the pinned Colab notebook and the schema-1.4-r13 container and quickstart assets
       (prompt prefilled once per arm outside the sampler) is disclosed in
-      <code>measurement.window_note</code>. The published v1.1.0 anchors and r12-and-earlier container
-      assets are legacy generation-window runs with per-iteration prompt prefill; decode-only reports are a separate
-      comparability class until the reference curves are refreshed.</li>
+      <code>measurement.window_note</code> and, on current <code>main</code>, declared in the machine-readable
+      <code>measurement.window_class</code> (<code>decode-only</code> or <code>legacy-generation-window</code>; required
+      for measured reports, missing fails closed, non-enum schema-invalid). Reports from the released
+      <code>schema-1.4-r13</code> image state the window in <code>window_note</code> only and are unclassified under
+      Protocol v1.2. The published v1.1.0 anchors and r12-and-earlier container assets are legacy generation-window
+      runs with per-iteration prompt prefill; decode-only reports are a separate comparability class until the
+      reference curves are refreshed.</li>
       <li><b>Environment block (draft, §2):</b> still a draft, not part of the live 1.4 schema and not yet
       emitted by the container; tracked in the container issues.</li>
       <li><b>Estimator output schema:</b>
       <a href="/schema/quantization-energy-report-schema.yaml"><code>quantization-energy-report-schema.yaml</code></a> —
       describes the /?tab=estimate tool response. It is a <em>model output</em>: its <code>measurement_method</code>
-      field says "interpolated from measured anchors" and it must never be archived as a measurement.</li>
+      field says "interpolated from measured anchors" and it must never be archived as a measurement.
+      Its <code>window_class</code> is always <code>legacy-generation-window</code> (Protocol v1.2 §6.2),
+      so an estimate must not be compared with decode-only measurements.</li>
     </ul>
 
     <footer>

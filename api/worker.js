@@ -170,9 +170,9 @@ function handleOptimize(p, cache = CACHE_NO) {
 const OPENAPI = {
   openapi: "3.0.0",
   info: { title: "EcoCompute should-I-quantize API", version: "1.0.0",
-    description: "Deterministic estimate of weight-only quantization energy change (ΔE% vs FP16), calibrated to measured GPU data." },
+    description: "Deterministic estimate of weight-only quantization energy change (ΔE% vs FP16), calibrated to measured GPU data. Every estimate declares window_class=legacy-generation-window: fitted to legacy generation-window anchors, not comparable to decode-only measurements." },
   paths: {
-    "/mcp": { post: { summary: "MCP endpoint (JSON-RPC 2.0, stateless streamable HTTP)", description: "tools: estimate_quantization_energy, get_quantization_crossover, list_data_coverage, search_measurements — every answer carries basis, confidence and evidence boundaries.", responses: { "200": { description: "JSON-RPC response" } } } },
+    "/mcp": { post: { summary: "MCP endpoint (JSON-RPC 2.0, stateless streamable HTTP)", description: "tools: estimate_quantization_energy, get_quantization_crossover, list_data_coverage, search_measurements — every answer carries basis, confidence, evidence boundaries and window_class=legacy-generation-window (curves and anchors are legacy generation-window runs, not comparable to decode-only measurements).", responses: { "200": { description: "JSON-RPC response" } } } },
     "/v1/estimate": {
       get: {
         summary: "Estimate ΔE% for quantizing a model on a GPU architecture",
@@ -184,7 +184,7 @@ const OPENAPI = {
           { name: "ctx", in: "query", schema: { type: "integer", default: 2048 } },
           { name: "q", in: "query", schema: { type: "string" }, description: "plain-English query, e.g. '13B on A100 int8 batch 32'" },
         ],
-        responses: { "200": { description: "estimate" } },
+        responses: { "200": { description: "estimate; carries basis, confidence and window_class=legacy-generation-window (legacy generation-window anchors, not comparable to decode-only measurements)" } },
       },
     },
     "/v1/architectures": { get: { summary: "List supported architectures, precisions and measured ranges", responses: { "200": { description: "ok" } } } },
@@ -221,6 +221,7 @@ const SCOPE_NOTE =
   "this estimator interpolates its measured anchors, whose seed rows are archived as v1.1.0, doi.org/10.5281/zenodo.19647290) · " +
   "doi.org/10.5281/zenodo.22037483 (RTX 4090 deep dive) · " +
   "doi.org/10.5281/zenodo.22855133 (RTX 5090 deep dive). " +
+  "Comparability: the fitted curves and measured anchors are legacy generation-window runs (per-iteration prompt prefill included); every estimate declares window_class=legacy-generation-window and is NOT directly comparable to decode-only measurements (schema 1.4 measurement.window_class=decode-only). " +
   "Your card not covered? Measure it and submit: github.com/hongping-zh/ecocompute-mlcube (CC BY 4.0).";
 const CROSSOVER_NOTE =
   "A crossover belongs to a card + software-stack combination, not to an architecture: a September 2026 re-run on a newer " +
@@ -249,6 +250,7 @@ function toolEstimate(args) {
     `  task-level ΔE vs FP16: ${r.delta_pct}%${band}\n` +
     `  recommendation: ${r.recommendation}\n` +
     `  basis: ${r.basis} · confidence: ${r.confidence}\n` +
+    `  window class: ${r.window_class} (legacy generation-window anchors; not comparable to decode-only runs)\n` +
     stackLine + `\n` +
     SCOPE_NOTE;
   return { content: [mcpText(text)], structuredContent: { input, ...r } };
@@ -287,7 +289,7 @@ function toolCrossover(args) {
   }
   const text = "Weight-only quantization crossover by architecture (ΔE vs FP16):\n  " + lines.join("\n  ") + "\n\n" +
     CROSSOVER_NOTE + "\n\n" + SCOPE_NOTE;
-  return { content: [mcpText(text)], structuredContent: { crossovers: lines, per_card: CURVES.per_card || {}, note: CROSSOVER_NOTE } };
+  return { content: [mcpText(text)], structuredContent: { crossovers: lines, per_card: CURVES.per_card || {}, note: CROSSOVER_NOTE, window_class: "legacy-generation-window" } };
 }
 
 function toolCoverage() {
@@ -309,7 +311,7 @@ function toolCoverage() {
     "  estimated (borrowed curves, lower confidence):\n    " + estimated.join("\n    ") + "\n" +
     "  gaps (no data — say so, do not extrapolate):\n    " + gaps.join("\n    ") + "\n\n" +
     SCOPE_NOTE;
-  return { content: [mcpText(text)], structuredContent: { measured, estimated, gaps } };
+  return { content: [mcpText(text)], structuredContent: { measured, estimated, gaps, window_class: "legacy-generation-window" } };
 }
 
 function toolSearch(args) {
@@ -321,13 +323,13 @@ function toolSearch(args) {
     for (const [p, c] of Object.entries(byPrec)) {
       for (const a of c.anchors) {
         const hay = `${a.model || ""} ${a.gpu || ""} ${arch} ${p} ${a.N}`.toLowerCase();
-        if (hay.includes(q)) rows.push({ arch, arch_label: CURVES.arch_label[arch], precision: p, params_b: a.N, dE_pct_vs_fp16: a.dE, model: a.model, gpu: a.gpu, runs: a.n });
+        if (hay.includes(q)) rows.push({ arch, arch_label: CURVES.arch_label[arch], precision: p, params_b: a.N, dE_pct_vs_fp16: a.dE, model: a.model, gpu: a.gpu, runs: a.n, window_class: "legacy-generation-window" });
       }
     }
   }
   if (!rows.length)
-    return { content: [mcpText(`No measured anchor matches "${args.query}". That is a data gap, not a zero — call list_data_coverage to see the map, and consider contributing a measurement (github.com/hongping-zh/ecocompute-mlcube).`)] , structuredContent: { matches: [] } };
-  const text = "Measured anchors matching \"" + args.query + "\" (ΔE = task-level energy change vs FP16):\n" +
+    return { content: [mcpText(`No measured anchor matches "${args.query}". That is a data gap, not a zero — call list_data_coverage to see the map, and consider contributing a measurement (github.com/hongping-zh/ecocompute-mlcube).`)] , structuredContent: { matches: [], window_class: "legacy-generation-window" } };
+  const text = "Measured anchors matching \"" + args.query + "\" (legacy generation-window; ΔE = task-level energy change vs FP16):\n" +
     rows.map((r) => `  ${r.params_b}B ${r.precision} on ${r.arch_label}: ${r.dE_pct_vs_fp16}% · ${r.model} @ ${r.gpu} (n=${r.runs})`).join("\n") +
     "\n\n" + SCOPE_NOTE;
   return { content: [mcpText(text)], structuredContent: { matches: rows } };
@@ -337,7 +339,7 @@ function mcpTools() {
   return [
     {
       name: "estimate_quantization_energy",
-      description: "Estimate the task-level energy change (ΔE% vs FP16) of weight-only quantization (NF4 or INT8) for a model of a given size on a GPU architecture class, from measured-anchored curves. This is a model calibrated to measurements — not a measurement itself; do not cite its output as a measured result. The answer carries basis (measured/interpolated/estimated), confidence and evidence boundaries.",
+      description: "Estimate the task-level energy change (ΔE% vs FP16) of weight-only quantization (NF4 or INT8) for a model of a given size on a GPU architecture class, from measured-anchored curves. This is a model calibrated to measurements — not a measurement itself; do not cite its output as a measured result. The answer carries basis (measured/interpolated/estimated), confidence, evidence boundaries and window_class=legacy-generation-window (the curves are fitted to legacy generation-window anchors and are not comparable to decode-only 2048-token measurements).",
       inputSchema: {
         type: "object",
         properties: {
@@ -352,7 +354,7 @@ function mcpTools() {
     },
     {
       name: "get_quantization_crossover",
-      description: "Get the model-size crossover for NF4/INT8 per architecture: below it quantization costs energy, above it saves. Crossovers belong to a card + software stack, not an architecture — the answer says so. Estimates, not measurements: do not cite as measured results.",
+      description: "Get the model-size crossover for NF4/INT8 per architecture: below it quantization costs energy, above it saves. Crossovers belong to a card + software stack, not an architecture — the answer says so. Derived from legacy generation-window anchors (window_class=legacy-generation-window), not comparable to decode-only runs. Estimates, not measurements: do not cite as measured results.",
       inputSchema: {
         type: "object",
         properties: { arch: { type: "string", enum: ["turing", "ada", "blackwell", "ampere", "hopper"], description: "optional: limit to one architecture" } },
@@ -360,12 +362,12 @@ function mcpTools() {
     },
     {
       name: "list_data_coverage",
-      description: "List what is actually measured (GPU architecture × precision × size range, NVML direct), what is borrowed/estimated, and where the gaps are. Use this before trusting an estimate at the edges of coverage, and to answer 'is there data for my GPU?' honestly.",
+      description: "List what is actually measured (GPU architecture × precision × size range, NVML direct legacy generation-window anchors, window_class=legacy-generation-window), what is borrowed/estimated, and where the gaps are. Use this before trusting an estimate at the edges of coverage, and to answer 'is there data for my GPU?' honestly.",
       inputSchema: { type: "object", properties: {} },
     },
     {
       name: "search_measurements",
-      description: "Search the measured anchors by model name, GPU name, architecture or size. Returns ΔE% vs FP16 per anchor with run counts — the raw measured evidence behind the curves (this is the one tool whose output is actual measurements).",
+      description: "Search the measured anchors by model name, GPU name, architecture or size. Returns ΔE% vs FP16 per anchor with run counts and window_class=legacy-generation-window (legacy generation-window anchors; not comparable to decode-only runs) — the raw measured evidence behind the curves (this is the one tool whose output is actual measurements).",
       inputSchema: {
         type: "object",
         properties: { query: { type: "string", description: "model ('TinyLlama'), GPU ('4090'), architecture ('ampere') or size ('7')" } },
@@ -388,7 +390,7 @@ function mcpCallTool(name, args) {
 const MCP_INSTRUCTIONS =
   "EcoCompute estimates the task-level energy change of LLM weight-only quantization (NF4/INT8) vs FP16, from NVML-measured anchors. " +
   "Estimates are a model calibrated to those anchors — they are not measurements, and must not be cited as measured results. " +
-  "Every answer labels its basis (measured/interpolated/estimated) and confidence; numbers are GPU package power, not wall power. " +
+  "Every answer labels its basis (measured/interpolated/estimated), confidence and window_class=legacy-generation-window (the curves are fitted to legacy generation-window anchors and are not comparable to decode-only measurements); numbers are GPU package power, not wall power. " +
   "When a GPU/precision/size combination has no measurement, the tools say so instead of extrapolating — call list_data_coverage for the map. " +
   "Users with an uncovered GPU are invited to contribute a measurement: github.com/hongping-zh/ecocompute-mlcube (CC BY 4.0).";
 

@@ -28,6 +28,7 @@ const opts = q.card ? { card: q.card } : undefined;
 const r = est.estimate(q.N, q.arch, q.precision, opts);
 console.log(JSON.stringify({delta_pct: r.delta_pct, basis: r.basis,
                             confidence: r.confidence,
+                            window_class: r.window_class,
                             recommendation: r.recommendation, verdict: r.verdict,
                             notes: r.notes, card_used: r.card_used,
                             stack: r.stack, directional: r.directional,
@@ -99,10 +100,15 @@ def _parity(why, py, js, errs):
         errs.append("Python/JS drift: %s vs %s (%s)"
                     % (py["delta_pct"], js["delta_pct"], why))
     for field in ("confidence", "stack", "directional", "extrapolated",
-                  "stack_range", "recommendation", "verdict", "notes"):
+                  "stack_range", "recommendation", "verdict", "notes",
+                  "window_class"):
         if py.get(field) != js.get(field):
             errs.append("Python/JS drift in %s: %r vs %r (%s)"
                         % (field, py.get(field), js.get(field), why))
+    if py.get("window_class") != "legacy-generation-window":
+        errs.append("estimate() must label its curves window_class="
+                    "'legacy-generation-window', got %r (%s)"
+                    % (py.get("window_class"), why))
 
 
 def check_stack(claim):
@@ -420,6 +426,10 @@ def check_h1_h2_copy_consistency():
             "legacy generation window", "decode-only", "comparability",
             "schema-1.4-r13 container and quickstart assets measure decode-only"),
         "spec/ecocompute-protocol-v1.1.md": (
+            "legacy generation-window", "decode-only",
+            "not directly comparable", "comparability class",
+            "schema-1.4-r13 container and quickstart assets measure decode-only"),
+        "spec/ecocompute-protocol-v1.2.md": (
             "legacy generation-window", "decode-only",
             "not directly comparable", "comparability class",
             "schema-1.4-r13 container and quickstart assets measure decode-only"),

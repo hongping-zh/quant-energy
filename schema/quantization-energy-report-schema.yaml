@@ -1,5 +1,5 @@
 # Quantization Energy Report Schema
-# Version: 1.0.0
+# Version: 1.1.0
 # Repository: https://github.com/hongping-zh/ecocompute-ai
 
 $schema: "http://json-schema.org/draft-07/schema#"
@@ -90,6 +90,17 @@ properties:
     type: string
     description: Description of measurement methodology
     example: "NVML 10Hz, n=10 iterations, CV<3%, 256 tokens/run"
+
+  window_class:
+    type: string
+    description: >
+      Machine-readable comparability class of the estimate (Protocol v1.2 sections 4.4 and 6.2).
+      The estimator is always "legacy-generation-window": its fitted curves come from
+      legacy generation-window anchors (per-iteration prompt prefill included) and must
+      not be compared with decode-only measurements.
+    enum:
+      - legacy-generation-window
+    example: "legacy-generation-window"
 
   confidence_interval:
     type: array

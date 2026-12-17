@@ -121,7 +121,7 @@ def test_pinned_files_and_urls():
     for url in (cr.PINNED_SCHEMA_URL, cr.PINNED_VALIDATOR_URL):
         assert "/schema-1.4-r13/" in url, url
     assert cr.SCHEMA_VERSION == "ecocompute-energy/1.4"
-    assert cr.PROTOCOL_VERSION == "ecocompute-protocol/1.1"
+    assert cr.PROTOCOL_VERSION == "ecocompute-protocol/1.2"
     assert len(cr.PINNED_SCHEMA_SHA256) == 64 and len(cr.PINNED_VALIDATOR_SHA256) == 64
 
 
@@ -152,6 +152,8 @@ def test_offline_pinned_cache_and_nf4_report_validate(tmpdir):
 
     measurement = report["measurement"]
     assert measurement["window"] == "generation"
+    assert measurement["window_class"] == "decode-only"
+    assert report["protocol_version"] == "ecocompute-protocol/1.2"
     assert "decode-only" in measurement["window_note"]
     assert "prefilled once per arm" in measurement["window_note"]
     assert measurement["sample_rate_hz"] == 50.0, measurement["sample_rate_hz"]
@@ -195,6 +197,7 @@ def test_offline_pinned_cache_and_nf4_report_validate(tmpdir):
     assert trace["format"] == "csv"
     assert trace["columns"] == ["t_s", "power_w"]
     assert trace["l0_revision"] == "1.3-r7"
+    assert trace["window_class"] == "decode-only"
     assert "decode-only" in trace["window_note"]
     assert [f["role"] for f in trace["files"]] == ["primary", "fp16_baseline"]
     for entry in trace["files"]:
@@ -571,6 +574,7 @@ def test_colab_links_are_pinned_and_current_copy_has_no_immutable_claim():
         "index.html", "404.html", "container/index.html", "contribute/index.html",
         "method/index.html", "measured/index.html", "replications/index.html",
         "zh/index.html", "run.sh", "spec/ecocompute-protocol-v1.1.md",
+        "spec/ecocompute-protocol-v1.2.md",
     ]
     for rel in current_facing:
         text = (ROOT / rel).read_text(encoding="utf-8").lower()

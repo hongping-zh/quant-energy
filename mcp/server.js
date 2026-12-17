@@ -53,7 +53,8 @@ server.registerTool(
     title: "Should I quantize?",
     description:
       "Estimate the energy change (ΔE% vs FP16) of weight-only quantization (NF4/INT8) for a given model size and GPU architecture class. " +
-      "Returns a point estimate, 95% range, an honesty label (measured/interpolated/estimated), confidence, and a recommendation. " +
+      "Returns a point estimate, 95% range, an honesty label (measured/interpolated/estimated), confidence, a recommendation, and " +
+      "window_class=legacy-generation-window (the curves are fitted to legacy generation-window anchors and are not comparable to decode-only measurements). " +
       "This is a model calibrated to real measured GPU data — not a measurement itself; do not cite its output as a measured result. " +
       "Optionally accepts a plain-English query.",
     inputSchema: {
@@ -91,7 +92,7 @@ server.registerTool(
   "list_architectures",
   {
     title: "List supported GPU architectures",
-    description: "List the GPU architecture classes, available precisions, measured size ranges and crossover points the estimator knows about.",
+    description: "List the GPU architecture classes, available precisions, measured size ranges and crossover points the estimator knows about. Measured anchors are legacy generation-window runs (window_class=legacy-generation-window).",
     inputSchema: {},
   },
   async () => {
@@ -108,7 +109,8 @@ server.registerTool(
       "Given a GPU architecture and model size plus optional latency/VRAM/throughput budgets and an objective, " +
       "search the (precision x batch x context) space and return the objective-optimal config, alternatives, and the " +
       "energy<->latency Pareto front. Energy is measured-anchored; latency & throughput are a roofline MODEL (not measured); " +
-      "VRAM is a standard calculation. Each config carries per-field basis + confidence.",
+      "VRAM is a standard calculation. Each config carries per-field basis + confidence and energy_window_class=legacy-generation-window " +
+      "(legacy generation-window curves, not comparable to decode-only measurements).",
     inputSchema: {
       params_b: z.number().positive().describe("Model size in billions of parameters, e.g. 7"),
       arch: z.enum(ARCHES).describe("GPU architecture class"),
@@ -141,7 +143,8 @@ function summarize(r) {
   const caution = Array.isArray(r.notes) && r.notes.length ? ` Note: ${r.notes[0]}` : "";
   return `${r.input.params_b}B on ${CURVES.arch_label[r.input.arch] || r.input.arch}, ${r.input.precision}: ` +
     `ΔE% ${sign}${r.delta_pct}% (95% range ${r.ci[0]}..${r.ci[1]}) — ${r.basis}/${r.confidence}` +
-    (r.modelled ? " · modelled" : "") + `. Recommendation: ${r.recommendation}. ${r.verdict}${caution}`;
+    (r.modelled ? " · modelled" : "") + (r.window_class ? ` · ${r.window_class}` : "") +
+    `. Recommendation: ${r.recommendation}. ${r.verdict}${caution}`;
 }
 function errOut(msg) {
   return { content: [{ type: "text", text: "Error: " + msg }], isError: true };

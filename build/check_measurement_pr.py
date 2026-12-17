@@ -15,8 +15,13 @@ New reports are graded by the vendored ecocompute-mlcube validator
 commit 98c0ae0: schema 1.4 unchanged, strict 10 Hz achieved-rate floor,
 full-L0 per-arm targets, verifiable dataset sidecars, power/throughput,
 thermal-peak, model_format and quality checks):
-schema-invalid reports and Protocol v1.1 violations fail the check the same
-way a malformed row does.
+schema-invalid reports and Protocol violations fail the check the same
+way a malformed row does. Under Protocol v1.2 §4.4 a measured report (schema
+1.2+) must also declare the machine-readable measurement.window_class
+(decode-only or legacy-generation-window); a missing or unknown class fails
+closed. Residuals against the fitted legacy curves are only shown for
+legacy-generation-window reports: decode-only and unclassified reports are a
+separate comparability class and get a non-comparable cell instead.
 The check is blocking; a maintainer who decides to accept a non-conformant
 report must override the CI result explicitly.
 
@@ -47,6 +52,7 @@ VENDOR = os.path.join(HERE, "vendor", "mlcube")
 # older archived reports stay on the structural checks only.
 REPORT_VERSIONS = ("ecocompute-energy/1.2", "ecocompute-energy/1.3",
                    "ecocompute-energy/1.4")
+WINDOW_CLASSES = ("decode-only", "legacy-generation-window")
 
 _validator = None
 _schema = None
@@ -135,7 +141,12 @@ def stack_relation(run_bnb, est):
     return ("same" if str(run_bnb) == str(curve_stack) else "cross"), curve_stack
 
 
-def residual_cell(measured, fit, note, relation="same", curve_stack=""):
+def residual_cell(measured, fit, note, relation="same", curve_stack="",
+                  window_class="legacy-generation-window"):
+    if window_class != "legacy-generation-window":
+        if window_class == "decode-only":
+            return "not comparable (decode-only vs legacy curve)"
+        return "not comparable (window class unclassified)"
     if fit is None:
         return "— (%s)" % note if note else "—"
     r = measured - fit
@@ -205,6 +216,29 @@ def check_reports(base):
                     problems.append(
                         "`%s`: %s with the vendored validator - %s"
                         % (name, verdict, detail))
+            # Protocol v1.2 §4.4: the vendored schema-1.4-r13 validator predates
+            # the additive window_class field, so the measurement gate enforces
+            # the machine-readable class here. Missing fails closed; it must
+            # never be inferred from the free-text window_note.
+            mblk = d.get("measurement") if isinstance(d.get("measurement"), dict) else {}
+            wclass = mblk.get("window_class")
+            res0 = d.get("results") if isinstance(d.get("results"), dict) else {}
+            measured_claim = (res0.get("basis") == "measured"
+                              or mblk.get("measurement_source") == "direct-nvml")
+            if measured_claim and wclass is None:
+                problems.append(
+                    "`%s`: measurement.window_class not stated for a measured "
+                    "report (Protocol v1.2 §4.4; declare decode-only or "
+                    "legacy-generation-window - window_note is not enough)"
+                    % name)
+            elif wclass is not None and wclass not in WINDOW_CLASSES:
+                problems.append(
+                    "`%s`: measurement.window_class %r is not one of %s "
+                    "(Protocol v1.2 §4.4)"
+                    % (name, wclass, ", ".join(WINDOW_CLASSES)))
+        mblk = d.get("measurement") if isinstance(d.get("measurement"), dict) else {}
+        wclass = mblk.get("window_class")
+        wclass_known = wclass if wclass in WINDOW_CLASSES else None
         measured, fit_cell, resid = None, "—", "—"
         stack_txt = "—"
         res = d.get("results") if isinstance(d.get("results"), dict) else {}
@@ -218,7 +252,8 @@ def check_reports(base):
             rel, curve_stack = stack_relation(run_bnb, est)
             stack_txt = "bnb %s / fit %s" % (run_bnb or "not recorded", curve_stack)
             fit_cell = pct(fit) if fit is not None else "—"
-            resid = residual_cell(measured, fit, note, rel, curve_stack)
+            resid = residual_cell(measured, fit, note, rel, curve_stack,
+                                  wclass_known)
         rows.append({
             "file": name, "gpu": gpu or "?", "model": model or "?",
             "prec": prec or "?", "stack": stack_txt,
@@ -250,7 +285,9 @@ def build_comment(base, n_csv, csv_problems, old_rows, rows_md,
                   "fitted values come from `build/estimate.py` (published curves built "
                   "from legacy generation-window anchors, batch 1, ctx 2048; decode-only "
                   "current-main and r13-container runs are a separate comparability class until the curves "
-                  "are refreshed). A magnitude residual (pp) is only shown when the "
+                  "are refreshed). Reports must declare measurement.window_class (Protocol v1.2 §4.4); "
+                  "a missing or unknown class fails the check. A magnitude residual (pp) is only shown for "
+                  "legacy-generation-window reports when the "
                   "row's bitsandbytes version matches the curve's fit stack; rows from "
                   "another stack, or with either stack unrecorded, get a direction-only "
                   "cell instead — their distance from the curve is not attributable to "

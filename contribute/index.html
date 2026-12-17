@@ -122,7 +122,7 @@
 
     <div class="card">
       <h3>No GPU? Use Colab</h3>
-      <p>A free Colab T4 is enough. The <a href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/site-2026-12-17/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">Colab notebook</a> (pinned to tag <code>site-2026-12-17</code>) is an independent re-implementation of the same Protocol v1.1 decode-only measurement: a 2048-token prompt is tiled or truncated to the requested context length, clamped to the model's maximum positions, prefilled once per arm outside the sampler, then each of 10 iterations decodes 256 greedy tokens from the cached KV prefix. It validates the report against the pinned <code>schema-1.4-r13</code> schema and validator before writing <code>energy.json</code>, and records its actual software stack (Colab is not the container image or its dependency set). Budget 20–35 minutes.</p>
+      <p>A free Colab T4 is enough. The <a href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/site-2026-12-17/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">Colab notebook</a> (pinned to tag <code>site-2026-12-17</code>) is an independent re-implementation of the same Protocol v1.2 decode-only measurement: a 2048-token prompt is tiled or truncated to the requested context length, clamped to the model's maximum positions, prefilled once per arm outside the sampler, then each of 10 iterations decodes 256 greedy tokens from the cached KV prefix. It validates the report against the pinned <code>schema-1.4-r13</code> schema and validator before writing <code>energy.json</code>, records its actual software stack (Colab is not the container image or its dependency set), and declares <code>protocol_version: "ecocompute-protocol/1.2"</code> and <code>measurement.window_class: "decode-only"</code> (the pinned r13 validator predates the field and accepts it as an additive property). Budget 20–35 minutes.</p>
     </div>
 
     <h3>What makes a high-value replication</h3>
@@ -140,15 +140,15 @@
       <p style="margin:0 0 8px"><b>Core submission</b> (2048-token decode-only protocol class):</p>
       <ul style="margin:0 0 12px;padding-left:20px">
         <li><code>context_length = 2048</code>, engine <code>transformers</code> (or absent)</li>
-        <li>Report states the decode-only window (see <code>measurement.window_note</code>); still a new class until curves are refreshed under this protocol</li>
+        <li>Report declares <code>measurement.window_class: "decode-only"</code> (schema 1.4; Protocol v1.2 §4.4) and states the window in <code>measurement.window_note</code>; reports from the released r13 container carry the prose note only and are unclassified until rerun. Still a new class until curves are refreshed under this protocol</li>
       </ul>
       <p style="margin:0 0 8px"><b>Exploratory / separate comparability class:</b></p>
       <ul style="margin:0;padding-left:20px">
-        <li><code>context_length ≠ 2048</code>, or a non-<code>transformers</code> engine (schema 1.3-r6), or a legacy generation-window report (including the v1.1.0 anchors and r12-and-earlier container/quickstart runs, which re-prefilled the prompt in every iteration)</li>
+        <li><code>context_length ≠ 2048</code>, or a non-<code>transformers</code> engine (schema 1.3-r6), or a legacy generation-window report (<code>measurement.window_class: "legacy-generation-window"</code>; including the v1.1.0 anchors and r12-and-earlier container/quickstart runs, which re-prefilled the prompt in every iteration)</li>
         <li>Not directly comparable with the v1.1.0 anchors or with 2048-token decode-only runs; plotted and analyzed separately</li>
         <li>Still valuable — fills the variable matrix — but plotted and analyzed separately.</li>
       </ul>
-      <p style="margin:8px 0 0;font-size:13px;color:var(--muted)">See <a href="/spec/ecocompute-protocol-v1.1.html#comparability" target="_blank" rel="noopener">Protocol v1.1 §Comparability</a> for details.</p>
+      <p style="margin:8px 0 0;font-size:13px;color:var(--muted)">See <a href="/spec/ecocompute-protocol-v1.2.html#comparability" target="_blank" rel="noopener">Protocol v1.2 §Comparability</a> for details (archived v1.1: <a href="/spec/ecocompute-protocol-v1.1.html#comparability" target="_blank" rel="noopener">v1.1 §Comparability</a>).</p>
     </div>
 
     <h2><span class="tag tag-code" style="vertical-align:middle;margin-right:8px">Code</span> Contribute code</h2>

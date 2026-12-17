@@ -319,6 +319,12 @@ components:
           properties:
             sample_rate_hz: { type: integer, minimum: 10 }
             tokens_per_run: { type: integer }
+            window: { type: string, enum: [generation, whole-process] }
+            window_class:
+              type: string
+              enum: [legacy-generation-window, decode-only]
+              description: Machine-readable measurement-window class (Protocol v1.2 §4.4). Reports without it are unclassified and must not be pooled with decode-only runs.
+            window_note: { type: string }
         software:
           type: object
           properties:

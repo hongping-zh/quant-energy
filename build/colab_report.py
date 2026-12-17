@@ -14,7 +14,7 @@ import pathlib
 import urllib.request
 
 SCHEMA_VERSION = "ecocompute-energy/1.4"
-PROTOCOL_VERSION = "ecocompute-protocol/1.1"
+PROTOCOL_VERSION = "ecocompute-protocol/1.2"
 PINNED_MLCUBE_REF = "schema-1.4-r13"
 NOTEBOOK_PIN = "site-2026-12-17"
 PINNED_SCHEMA_SHA256 = "094bec1555f559ada7979bc0a47b0752388f74a237876d4156d0f07f632c7d0f"
@@ -159,7 +159,7 @@ def build_software(python_version, packages, torch_cuda, nvidia_driver):
         "matches_reference_pins": not differs,
         "differs_from_reference_pins": differs,
         "comparability_note": (
-            "This notebook is an independent re-implementation of Protocol v1.1's "
+            "This notebook is an independent re-implementation of Protocol v1.2's "
             "decode-only measurement for Colab, not the EcoCompute MLCube container "
             "image: its Python runtime and dependency set differ from the container "
             "by construction (torch is recorded but not pin-compared). "
@@ -266,6 +266,7 @@ def build_report(primary, baseline, gpu_name, gpu_arch, host, model_name,
             "deadlines instead of sleeping after each read."
         ),
         "window": "generation",
+        "window_class": "decode-only",
         "window_note": DECODE_ONLY_WINDOW_NOTE,
         "tokens_per_run": TOKENS_PER_RUN,
         "tokens_per_run_note": (
@@ -366,6 +367,7 @@ def build_report(primary, baseline, gpu_name, gpu_arch, host, model_name,
             "columns": ["t_s", "power_w"],
             "sample_rate_hz": sample_rate_hz,
             "window": "generation",
+            "window_class": "decode-only",
             "window_note": (
                 "reported energy = trapezoidal integral of a dedicated sampler "
                 "running over the decode-only window (the prompt was prefilled "

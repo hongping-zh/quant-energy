@@ -166,6 +166,7 @@
       bound: rl ? rl.bound : null,
       vram_gb: vram,
       basis: { energy: energyBasis, latency: "modelled (roofline)", vram: "computed" },
+      energy_window_class: "legacy-generation-window",
       confidence: overall,
       // Stack provenance rides along: a quantized arm whose fit recorded no
       // bnb/torch/cuda versions may be ranked by its point estimate but must
@@ -277,6 +278,7 @@
         constraints: cons, grid: { precisions: precisions, batches: batches, contexts: contexts, candidates: all.length } },
       basis: { energy: "measured-anchored (dE% x measured FP16 baseline)",
         latency: "modelled (roofline; datasheet mem-bandwidth/compute)", vram: "computed (weights + KV cache)" },
+      window_class: "legacy-generation-window",
       feasible_count: feas.length,
       notes: []
     };

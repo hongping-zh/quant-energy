@@ -58,7 +58,7 @@ will call `should_i_quantize` and answer from the returned numbers.
 should_i_quantize { params_b: 7, arch: "blackwell", precision: "NF4" }
 -> 7B on Blackwell (RTX 5090), NF4: ΔE% -11.4% (95% range -16.2..-6.7) — measured/high.
    Recommendation: depends (anchors' software stack not recorded; no quantize/stay-FP16 call).
-   { delta_pct, ci, basis, confidence, recommendation, verdict, weight_gb, notes, ... }
+   { delta_pct, ci, basis, confidence, window_class, recommendation, verdict, weight_gb, notes, ... }
 ```
 
 Each result is also returned as `structuredContent` for programmatic consumers.
@@ -70,7 +70,11 @@ measurement. **Do not cite its output as a measured result.** The tool exists to
 make a *decision* (quantize or not), not to produce quotable energy numbers; for
 those, run the container and cite the dataset (see `../container`). Every answer
 carries its basis (`measured` / `interpolated` / `estimated`) — treat anything
-below `measured` accordingly.
+below `measured` accordingly — and its measurement-window class: every result
+declares `window_class: "legacy-generation-window"` because the fitted curves
+are calibrated to legacy generation-window anchors. Do not mix these numbers
+with decode-only (2048-token prompt prefilled once per arm) measurements, whose
+reports declare `measurement.window_class: "decode-only"` under Protocol v1.2.
 
 ## Notes
 

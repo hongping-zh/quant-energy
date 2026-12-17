@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-bnGllFi5ImS/4Cy0aWF1jdOCdAJgcjcyw8MLRMf3kJw='; style-src-attr 'none'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EcoCompute Protocol v1.2 — A Micro-Benchmark Specification for Quantization Energy in LLM Inference</title>
+<meta name="description" content="The normative text of the EcoCompute Protocol v1.2 (site edition): decode-only default measurement window, the machine-readable measurement.window_class requirement, workload, baseline, measurement, reporting and validation requirements in RFC 2119/8174 style." />
+<meta name="author" content="Hongping Zhang" />
+<style>
+  :root{--ink:#1a2233;--mut:#5b6779;--line:#d7dce5;--acc:#0b5cad;--must:#b42318;--may:#086b53}
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);font:16px/1.65 Georgia,"Times New Roman",serif}
+  .page{max-width:780px;margin:0 auto;padding:48px 26px 64px}
+  header.doc{border-bottom:3px double var(--ink);padding-bottom:18px;margin-bottom:26px}
+  h1{font-size:25px;line-height:1.3;margin:0 0 2px}
+  .subtitle{font-size:15.5px;color:var(--mut);font-style:italic;margin:0 0 16px}
+  table.docinfo{width:100%;border-collapse:collapse;font-family:ui-sans-serif,system-ui,Arial,sans-serif;font-size:12.5px}
+  table.docinfo td{border:1px solid var(--line);padding:5px 9px;vertical-align:top}
+  table.docinfo td:first-child{width:110px;font-weight:700;background:#f4f6fa;color:var(--mut)}
+  h2{font-size:19px;margin:34px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+  h3{font-size:16px;margin:22px 0 4px}
+  h4{font-size:14.5px;margin:18px 0 4px}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0;padding-left:26px}
+  li{margin:4px 0}
+  a{color:var(--acc)}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:13.5px;background:#f2f4f8;border:1px solid #e4e8f0;border-radius:3px;padding:0 4px}
+  .kw{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:13.5px;font-weight:700}
+  .kw.must{color:var(--must)} .kw.should{color:var(--acc)} .kw.may{color:var(--may)}
+  table.grid{width:100%;border-collapse:collapse;font-family:ui-sans-serif,system-ui,Arial,sans-serif;font-size:13px;margin:12px 0}
+  table.grid th,table.grid td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  table.grid th{background:#f4f6fa;color:var(--mut);font-weight:600}
+  .note{border-left:3px solid var(--acc);background:#f4f8fd;padding:12px 16px;margin:14px 0;font-size:14.5px}
+  .abstract{font-size:15.5px}
+  footer.doc{border-top:3px double var(--ink);margin-top:40px;padding-top:14px;font-size:13px;color:var(--mut)}
+  @media print{body{font-size:11.5pt}.page{padding:0}a{color:inherit;text-decoration:none}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="doc">
+  <h1>EcoCompute Protocol v1.2</h1>
+  <p class="subtitle">A Micro-Benchmark Specification for Quantization Energy in LLM Inference — decode-only default and machine-readable measurement-window class</p>
+  <table class="docinfo">
+    <tr><td>Status</td><td>Normative specification — <b>site edition</b> (issued 2026-12-17): the §4 core, §5 levels and the machine-readable window class are stable; the <code>environment</code> block, the container's thermal-block emission and the level-C criteria remain draft as in v1.1</td></tr>
+    <tr><td>Version</td><td>1.2 — issued 2026-12-17</td></tr>
+    <tr><td>Supersedes</td><td>Protocol v1.1 (issued 2026-09-25; archived at <a href="https://doi.org/10.5281/zenodo.22958675">DOI 10.5281/zenodo.22958675</a>) for measurement-window semantics; v1.1 remains the historical reference for legacy generation-window reports</td></tr>
+    <tr><td>Author</td><td>Hongping Zhang · ORCID <a href="https://orcid.org/0009-0000-2529-4613">0009-0000-2529-4613</a></td></tr>
+    <tr><td>License</td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td></tr>
+    <tr><td>Validation</td><td><code>ecocompute-energy/1.2</code> or later (live: <code>1.4</code>)</td></tr>
+    <tr><td>Archive</td><td>Zenodo deposit pending; cite this site edition by URL <a href="https://quantenergy.tech/spec/ecocompute-protocol-v1.2.html">quantenergy.tech/spec/ecocompute-protocol-v1.2.html</a> until archived. The archived v1.1 record stays at <a href="https://doi.org/10.5281/zenodo.22958675">DOI 10.5281/zenodo.22958675</a></td></tr>
+    <tr><td>Machine contract</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/schema/energy.schema.json"><code>ecocompute-mlcube/schema/energy.schema.json</code></a> and <a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/tools/validate.py"><code>tools/validate.py</code></a> on current <code>main</code> after r13 — SHA-256 <code>86a9a109…3f31e9bf</code> and <code>5c468fe2…de6b9257</code> over the LF blobs (full pins and the released r13 artifact hashes in §5.1)</td></tr>
+  </table>
+</header>
+
+<h2>Abstract</h2>
+<p>This document specifies the EcoCompute Protocol: how to measure the effect of weight-only
+quantization (e.g. NF4, INT8) on the energy cost of large-language-model inference on a GPU, so
+that two measurements taken by different people on different cards can be compared. The protocol
+fixes the workload (single-stream decode, batch 1, 256 generated tokens), the baseline (an FP16
+run in the same session on the same card), the measurement source (NVML GPU-package power sampled
+at ≥ 10 Hz), the measurement window (generation only, <strong>decode-only by default</strong>: the prompt is
+prefilled once per arm outside the sampler and each measured iteration decodes from the cached KV
+prefix), and the report contents (validated against a machine-checkable JSON schema). Version 1.2
+adds a <strong>machine-readable measurement-window class</strong>: every measured report MUST declare
+<code>measurement.window_class</code> as <code>decode-only</code> or <code>legacy-generation-window</code>, and the two classes are
+separate comparability classes that MUST NOT be pooled or compared directly. Requirements are
+stated in the RFC 2119/8174 style. This document <strong>is</strong> the protocol, not a description of one: a
+measurement that satisfies its MUST requirements and passes its validation entry point is an
+EcoCompute measurement.</p>
+<h2>Status of This Document</h2>
+<p>This is the normative text of EcoCompute Protocol v1.2 (site edition, 2026-12-17). The website
+<code>quantenergy.tech</code> keeps a human-readable guide with worked examples at <code>/method/</code>, the measured
+evidence at <code>/measured/</code>, data changes at <code>/changelog/</code>, and exploratory write-ups at <code>/blog/</code> —
+but the normative text is <strong>this document</strong>; the web pages are reader's guides. Where a page and
+this document disagree, this document governs.</p>
+<p>Protocol v1.1 was issued on 2026-09-25 and archived at
+<a href="https://doi.org/10.5281/zenodo.22958675">DOI 10.5281/zenodo.22958675</a>. Its §4.4 defines the
+generation window with per-iteration prompt prefill (now named the <strong>legacy generation-window</strong>
+class). The live v1.1 page was later amended in place to describe the decode-only cut, but the
+archived v1.1 record predates that cut; this v1.2 edition is the standalone successor that makes
+decode-only the default and makes the window class machine-readable. Until a v1.2 Zenodo deposit
+exists, cite this site edition by URL; for legacy generation-window reports the archived v1.1 DOI
+remains the historical citation. Dataset DOIs and protocol citations are separate and correspond
+through the version table (§8).</p>
+<p>The latest archived <strong>software</strong> record on Zenodo remains release r11
+(<a href="https://doi.org/10.5281/zenodo.25240683">10.5281/zenodo.25240683</a>); r12, r13 and this v1.2 site
+edition have no Zenodo deposit yet.</p>
+<h2>1. Introduction</h2>
+<h3>1.1 Scope</h3>
+<p>Every quantization tool documents <em>how</em> to quantize; none measures <em>whether</em> it saves energy on a
+given card. The protocol exists to fill that gap with a measurement that is small enough to run on
+a rented or free-tier GPU (a free Colab T4 suffices) and strict enough that its results can be
+pooled, compared and falsified.</p>
+<p>The measured quantity is the <strong>energy cost of generating tokens</strong>, as a delta between a quantized
+configuration and an FP16 baseline measured under identical conditions (§3).</p>
+<h3>1.2 What this protocol is not</h3>
+<ul>
+<li>It is <strong>not a certified benchmark</strong> and is not affiliated with MLCommons, any energy-consulting
+  body, or any vendor. <code>scenario</code> labels such as <code>SingleStream</code> are nominal descriptions of the
+  workload, not LoadGen-enforced claims.</li>
+<li>It does <strong>not</strong> measure whole-system draw: CPU, DRAM, PSU losses, cooling, PUE and CO₂e are out
+  of scope.</li>
+<li>It does <strong>not</strong> measure serving throughput: single-stream decode only (batched serving with
+  continuous batching has a different energy profile and is a separate measurement, see §4.8).</li>
+<li>It does <strong>not</strong> make different measurement windows interchangeable: decode-only and legacy
+  generation-window numbers answer different questions and are never pooled (§4.4, §6.2).</li>
+</ul>
+<h2>2. Conventions and Terminology</h2>
+<p>The key words <span class="kw must">MUST</span>, <span class="kw must">MUST NOT</span>, <span class="kw must">REQUIRED</span>, <span class="kw must">SHALL</span>, <span class="kw must">SHALL NOT</span>, <span class="kw should">SHOULD</span>,
+<span class="kw should">SHOULD NOT</span>, <span class="kw should">RECOMMENDED</span>, <span class="kw may">MAY</span>, and <span class="kw may">OPTIONAL</span> are to be interpreted as described in
+RFC 2119 and RFC 8174 when, and only when, they appear in all capitals.</p>
+<p>Terms used by this specification:</p>
+<ul>
+<li><strong>Configuration</strong> — a (model, precision, GPU) triple, e.g. (Qwen2.5-3B, NF4, RTX 4090).</li>
+<li><strong>Arm</strong> — one measured run of one configuration within a session.</li>
+<li><strong>Session</strong> — one sitting on one card: arms share the host, driver and library stack.</li>
+<li><strong>Baseline</strong> — the FP16 arm of the same model in the same session (§4.2).</li>
+<li><strong>Generation window</strong> — the measured interval: from the first generated token after warm-up to
+  the last. Model load, quantization and warm-up are excluded.</li>
+<li><strong>Decode-only window</strong> — the v1.2 default generation window: the prompt is tiled or truncated to
+  <code>context_length</code> (default 2048, clamped to the model's maximum positions) and prefilled <strong>once
+  per arm outside the sampler window</strong>; each measured iteration decodes from the cached KV prefix.
+  Current <code>main</code>, the pinned Colab notebook and the <code>schema-1.4-r13</code> container and quickstart
+  assets measure decode-only. Its machine-readable class is <code>decode-only</code>.</li>
+<li><strong>Legacy generation-window</strong> — the pre-v1.2 window in which the prompt is re-prefilled inside
+  every measured iteration and that prefill energy is included in the reported figure. The v1.1.0
+  anchors and r12-and-earlier container/quickstart assets are legacy generation-window runs; their
+  machine-readable class is <code>legacy-generation-window</code>.</li>
+<li><strong><code>measurement.window_class</code></strong> — the machine-readable field (schema 1.4, validator-required for
+  measured reports) whose value is exactly <code>decode-only</code> or <code>legacy-generation-window</code>. Prose in
+  <code>measurement.window_note</code> never classifies a report.</li>
+<li><strong>Unclassified report</strong> — a measured report without <code>measurement.window_class</code>. It fails closed
+  for protocol conformance and MUST NOT be pooled with decode-only runs; reports from the released
+  <code>schema-1.4-r13</code> image predate the field and are unclassified until rerun with a build that
+  writes it.</li>
+<li><strong>Thermal mode</strong> — <code>cold</code> (cool to idle, fixed warm-up, measure) or <code>steady</code> (keep warming until
+  three consecutive readings fall within 2 °C, then measure a hot card). Two different
+  measurements, not two spellings of one.</li>
+<li><strong>Anchor</strong> — a distinct (GPU × model × precision) point behind the fitted curves on the site.
+  The published anchors are legacy generation-window runs, so estimator outputs carry
+  <code>window_class: "legacy-generation-window"</code>.</li>
+</ul>
+<h2>3. The Measured Quantity</h2>
+<p>Energy per configuration is obtained by sampling GPU-package power while the model generates
+tokens, and integrating power over wall-clock time of the generation window. The default and
+normative v1.2 window is <strong>decode-only</strong>: the 2048-token prompt is prefilled once per arm outside
+the sampler, and the integral covers 10 iterations of 256 greedy decode tokens from the cached KV
+prefix. Legacy-generation-window reports (per-iteration prompt prefill included, as in the v1.1.0
+anchors and r12-and-earlier assets) remain valid when declared as <code>legacy-generation-window</code>, and
+are a separate comparability class. The reported quantities are:</p>
+<ul>
+<li><code>energy_per_token_mj</code> — millijoules per generated token, per arm;</li>
+<li><code>avg_power_watts</code> — mean GPU-package power over the window;</li>
+<li><code>throughput_tokens_per_s</code>;</li>
+<li><code>vs_fp16_energy_pct</code> — the quantized arm's energy per token relative to the same-session FP16
+  baseline (§4.2), in percent.</li>
+</ul>
+<p>Nothing is derived from thermal design power. Values that are <strong>not</strong> measured — sizes between or
+beyond the measured anchors, and latency/throughput estimates — are modelled and labelled
+<code>interpolated</code>, <code>extrapolated</code> or <code>estimated</code>; measurements and estimates are never mixed
+silently, and an estimator output MUST NOT be archived as a measurement. Estimator responses
+(state-machine values, hosted API and MCP surfaces) MUST declare
+<code>window_class: "legacy-generation-window"</code> because the published curves are fitted to legacy
+generation-window anchors; such numbers are not comparable with decode-only reports.</p>
+<h2>4. Requirements</h2>
+<h3 id="s4-1-power-measurement">4.1 Power measurement — MUST</h3>
+<ol>
+<li>The power source MUST be NVML on-device GPU-package power sampling.</li>
+<li>The sampling rate MUST be at least 10 Hz. The report MUST record the <strong>achieved</strong> (not
+   requested) sample rate. The semantic validator enforces the achieved-rate floor strictly from
+   the sidecar timestamps: a run that achieved 9.98 Hz behind a declared 10 Hz is nonconformant.
+   That is the intended verdict, not a rounding tolerance to relax: the protocol requires 10 Hz,
+   and scheduling jitter that lowers the achieved rate MUST surface honestly in
+   <code>sample_rate_hz</code> rather than be rounded or excused. A run below the floor is schema-valid but
+   not protocol-conformant.</li>
+<li>Energy MUST be the integral of power over wall-clock time of the generation window.</li>
+<li>Values derived from TDP or vendor typical power MUST NOT be reported as measurements
+   (<code>basis: "measured"</code> requires <code>measurement_source: "direct-nvml"</code>, and conversely
+   <code>measurement_source: "direct-nvml"</code> requires <code>basis: "measured"</code>; protocol conformance
+   requires a measured report).</li>
+<li><strong>Integration method.</strong> The integral MUST be the trapezoidal rule over consecutive power
+   samples: E = Σ (P_i + P_{i+1})/2 · (t_{i+1} − t_i). Sample times MUST come from the
+   sampling thread's clock (monotonic or wall-clock, per-sampler origin at construction), not from
+   the inference loop.</li>
+<li><strong>Window boundaries.</strong> The reported energy spans the interval from the first to the last
+   sample inside the measurement window; it MUST NOT be extrapolated to the window edges
+   (the uncovered lead-in is at most one sampling period). A run whose reported energy would
+   depend on edge extrapolation MUST disclose it.</li>
+<li><strong>Dropped samples.</strong> Failed NVML reads MUST be counted and reported (<code>dropped_samples</code>),
+   never silently skipped. A run with fewer than two usable samples, or with telemetry that
+   fails outright, MUST be discarded — not reported as a measurement.</li>
+<li><strong>Iteration aggregation.</strong> The decode iterations are executed back-to-back in one
+   measurement window; energy per token is the <strong>pooled</strong> ratio
+   E/token = (Σ_j E_j) / (Σ_j tokens_j) over iterations j — not the mean of per-iteration
+   ratios. The reported <code>throughput_tokens_per_s</code> uses the wall time of the synchronized
+   iteration loop.</li>
+</ol>
+<h3 id="s4-2-baseline">4.2 Baseline — MUST</h3>
+<ol>
+<li>A <code>vs_fp16_energy_pct</code> value MUST be computed against an FP16 run measured <strong>in the same
+   session on the same card</strong>.</li>
+<li>A quantized run without a same-session FP16 baseline MUST NOT yield a vs-FP16 claim.</li>
+<li>Absolute J/token SHOULD NOT be compared across sessions or days as a proxy for the quantization
+   effect: between two consecutive days on the same host, absolute energy per token can drift
+   double-digit percent while the FP16-normalised delta moves only a few points.</li>
+<li>Both arms of a run MUST use the same measurement window and the same <code>measurement.window_class</code>.</li>
+</ol>
+<h3 id="s4-3-workload">4.3 Workload — MUST</h3>
+<ol>
+<li>Single-stream decode, <strong>batch 1</strong>.</li>
+<li><strong>256 generated tokens</strong> per run; 10 decode iterations after a warm-up; greedy decoding.</li>
+<li>The context length MUST be recorded. On the decode-only protocol (the v1.2 default; current
+   <code>main</code>, the pinned Colab notebook and the <code>schema-1.4-r13</code> container and quickstart assets) the
+   prompt is tiled or truncated to <code>context_length</code> (default 2048, clamped to the model's maximum
+   positions) and prefilled once per arm outside the measurement window; each measured iteration
+   decodes from the cached KV prefix. The prompt length and prefill energy are then not part of
+   the reported per-token energy.</li>
+<li>Warm-up MUST precede measurement (§4.4 excludes it from the window).</li>
+<li>A legacy generation-window report (per-iteration prefill inside the window, as in the v1.1.0
+   anchors and r12-and-earlier container/quickstart assets) MUST declare
+   <code>measurement.window_class: "legacy-generation-window"</code>; it forms a separate comparability class
+   from decode-only reports and MUST NOT be pooled with them.</li>
+</ol>
+<h3 id="s4-4-measurement-window">4.4 Measurement window — MUST</h3>
+<ol>
+<li>The measurement window MUST be the <strong>generation window</strong>: model load, quantization and warm-up
+   excluded. On the decode-only protocol (the v1.2 default) the prompt prefill is also outside the
+   window: it runs once per arm before the sampler starts, and each measured iteration decodes
+   from the cached KV prefix. A legacy generation-window report whose window includes
+   per-iteration prompt prefill MUST say so in <code>measurement.window_note</code>.</li>
+<li><strong>Machine-readable class.</strong> Every measured report MUST declare
+   <code>measurement.window_class</code>, with value <code>decode-only</code> or <code>legacy-generation-window</code>. The field
+   MUST NOT be omitted for a measured report and MUST NOT be inferred from <code>measurement.window_note</code>
+   prose. A measured report with no <code>window_class</code> is schema-valid at best but <strong>not</strong>
+   protocol-conformant (the semantic validator fails closed); a value outside the two-member enum
+   is schema-invalid. Reports without the field are <strong>unclassified</strong> and MUST NOT be pooled with
+   decode-only runs.</li>
+<li>The window definition and the output length MUST be stated with every energy claim —
+   re-integrating one session over different windows moves its 64-token figure by up to
+   12.5 percentage points.</li>
+<li>A submission MAY attach whole-run power-trace sidecars (schema <code>1.3</code> or later) with phase markers
+   (load → quantization → warm-up → measure → quality) so the window can be re-cut post hoc
+   without re-running; this is RECOMMENDED. Under <code>dataset-eligible</code> the sidecar MUST carry the
+   verifiable full-L0 fields (<code>sha256</code>, <code>bytes</code>, <code>sample_window</code>, <code>integral</code>) and match the bytes on disk.</li>
+<li>A report's window class MUST match the protocol it claims to follow: <code>protocol_version</code>
+   <code>ecocompute-protocol/1.2</code> (or later) on a decode-only report, and the legacy class only for
+   runs that actually re-prefilled inside every measured iteration.</li>
+</ol>
+<h3 id="s4-5-report-validation">4.5 Report contents and validation — MUST</h3>
+<ol>
+<li>The report MUST contain the schema-required fields: GPU and architecture, driver,
+   runtime/engine and version, model and <code>params_b</code>, precision, batch size, context length,
+   J/token, tok/s, mean package watts, and the <code>software</code> block recording the full version set
+   actually used.</li>
+<li>A measured report MUST carry <code>measurement.window_class</code> (<code>decode-only</code> or
+   <code>legacy-generation-window</code>; §4.4.2).</li>
+<li>The report MUST pass validation against <code>ecocompute-energy/1.2</code> or any later version (the live
+   schema at time of issue is <code>1.4</code>; <code>1.4</code> validators accept <code>1.2</code>/<code>1.3</code> reports and <code>1.3</code> reports remain
+   valid). See §5.</li>
+<li>A run on a different stack from the published pins is real but MUST be flagged as not directly
+   comparable (the <code>software</code> block diffs it; §6.2 governs pooling).</li>
+</ol>
+<h3 id="s4-6-thermal-state">4.6 Thermal state — MUST</h3>
+<ol>
+<li>The report MUST record a <code>thermal</code> block: the warm-up count and temperature at start, steady
+   state, end and peak. The peak MUST be at least every recorded reading (start, steady, end).</li>
+<li>Arms MUST be separated by an enforced cooldown; the arm order MUST be randomised or
+   counterbalanced (this project's own data shows order and thermal state move results).
+   A fixed order is a <strong>deviation</strong> that MUST be disclosed in the report's notes — it is
+   real data, but reviewers will weight it accordingly.</li>
+<li>Comparisons MUST be within one thermal mode, never across <code>cold</code> and <code>steady</code> (a hot card
+   clocks lower and reports more energy per token).</li>
+<li>A run that never settles MUST report <code>steady_state_reached: false</code> rather than pretending it
+   did; a card without a temperature sensor MUST report <code>basis: "unavailable"</code> rather than
+   inventing a value.</li>
+<li>Sessions recorded before the <code>thermal</code> block existed (the 42 seed measurements, v1.1.0 dataset)
+   have <strong>unknown</strong> thermal state — not cold. This is why the container default remains
+   <code>--thermal_mode cold</code> and why their provenance says so.</li>
+</ol>
+<h3 id="s4-7-replication">4.7 Replication — SHOULD</h3>
+<ol>
+<li>Each configuration SHOULD be measured at least n = 2 in a reporting dataset (the main dataset's
+   repeated trials carry CV &lt; 2%).</li>
+<li>The replication count MUST travel with the data: <code>n_trials</code> in <code>build/measured.csv</code>, <code>n</code> on
+   every anchor in <code>curves.json</code>, and n rendered next to every displayed number. A single trial
+   MUST be visually marked so no one mistakes one observation for a distribution.</li>
+<li>Reports SHOULD state <code>n_session</code> and, where more than one physical card is involved,
+   <code>n_card</code> separately (see §6.3).</li>
+</ol>
+<h3 id="s4-8-additional-measurements">4.8 Additional measurements — MAY</h3>
+<p>A submitter MAY measure under additional thermal modes (both <code>cold</code> and <code>steady</code>), batch sizes,
+context lengths, token counts, runtimes (vLLM, TensorRT-LLM, SGLang) and quantization formats
+(GPTQ, AWQ, FP8, <code>Q4_K_M</code>). Such measurements:</p>
+<ol>
+<li>MUST be labelled separately (the workload fields say what they are), and</li>
+<li>MUST NOT be pooled with the batch-1 single-stream anchors of the main dataset.</li>
+</ol>
+<p>A submitter MAY additionally record the draft <code>environment</code> block (not yet in the live schema: power
+limit, clocks, idle temperature, GPU UUID). This is OPTIONAL at v1.2 and RECOMMENDED for
+Standard-candidate submissions (§5, level C): the 2026-09 two-card re-test found that power limit,
+clock state and physical card identity were the three context fields whose absence cost the most
+when reconstructing a session.</p>
+<h2>5. Validation and Compliance</h2>
+<p><strong>A conforming submission MUST pass schema validation AND the semantic checks of the <code>v1.1-core</code>
+profile — the two are not the same thing.</strong> The profile name is retained from v1.1; on current
+<code>main</code> it includes the v1.2 §4.4.2 window-class requirement. The machine-readable contract is
+<a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/schema/energy.schema.json"><code>schema/energy.schema.json</code></a>
+(JSON Schema draft-07) in the container repository, and the semantic checker is
+<a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/tools/validate.py"><code>tools/validate.py</code></a>
+(<code>ecocompute validate --profile v1.1-core</code>). The schema sees structure (including the
+<code>measurement.window_class</code> enum); the validator sees the
+cross-field MUSTs the schema cannot express (same-session FP16 baseline, the window class declared
+for every measured report, thermal block present and honest, pin-mismatch flagging,
+power/throughput consistency, thermal-peak sanity, model_format vs the precision label,
+quality-block arithmetic, and — for <code>dataset-eligible</code> — verifiable full-L0 sidecars checked against
+the files on disk). The reference implementation is the
+<a href="https://github.com/hongping-zh/ecocompute-mlcube">EcoCompute energy MLCube</a>, which validates
+every report it writes before emitting it, and whose test suite includes deliberately malformed
+reports (missing <code>results</code>, <code>basis: "measured"</code> with a fallback source, mismatched scenario
+labels, a measured report without <code>window_class</code>) that must fail. A schema change that lets any of
+them pass is itself a bug.</p>
+<p><strong>Regression tooling.</strong> <code>tools/check_regression.py</code> grades a local measurement against the
+published curves only when the report declares <code>measurement.window_class: "legacy-generation-window"</code>
+and <code>measurement.window: "generation"</code>. A <code>decode-only</code> report or an unclassified report is
+skipped with exit code 2 rather than compared against anchors fitted under another window; mixing
+windows would grade the wrong quantity and produce false failures or false passes.</p>
+<p><strong>Estimator surfaces.</strong> The Python/JS estimator, the hosted REST API and both MCP surfaces label
+every answer with <code>window_class: "legacy-generation-window"</code> and state in text and tool
+descriptions that the curves are fitted to legacy generation-window anchors and are not comparable
+to decode-only runs. The pinned Colab notebook writes <code>measurement.window_class: "decode-only"</code>
+and <code>protocol_version: "ecocompute-protocol/1.2"</code>.</p>
+<p>"Valid" is not one binary. A report is graded at the highest level it satisfies, and each level
+is checked by a different mechanism:</p>
+<table class="grid">
+<thead>
+<tr>
+<th>Level</th>
+<th>Name</th>
+<th>Criteria</th>
+<th>Checked by</th>
+<th>May be used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Schema-valid</td>
+<td>Passes <code>ecocompute-energy/1.4</code> validation (1.3 remains valid); required keys present and consistent (version-conditional: at 1.3/1.4, <code>tokens_per_run</code>/<code>iterations</code>/<code>warmup</code>/<code>context_length</code>/<code>software</code> required; <code>sample_rate_hz</code> is the achieved rate, may be fractional, and must be ≥ 10 for conformance; <code>measurement.window_class</code>, when present, must be <code>decode-only</code> or <code>legacy-generation-window</code>)</td>
+<td>the JSON schema</td>
+<td>Chart overlay; browser-side comparison; archived as-is</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Protocol-conformant (submittable)</td>
+<td>A <strong>plus</strong> every §4 MUST: same-session FP16 baseline, <code>basis: measured</code>, <code>measurement_source: direct-nvml</code>, batch 1 / 256 tokens / warm-up recorded, full <code>software</code> version set, the measured report declares <code>measurement.window_class</code> (<code>decode-only</code> or <code>legacy-generation-window</code>; missing fails closed), thermal state not violated (or violation disclosed), power/throughput consistent with the headline, thermal peak at least every recorded reading, <code>engine.model_format</code> consistent with the precision label, quality block arithmetic/provenance</td>
+<td>the semantic validator (<code>--profile v1.1-core</code>)</td>
+<td>Publication in <code>/replications/</code>, credited; enters the next dataset release after review</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Dataset-eligible (Standard-candidate, draft)</td>
+<td>B <strong>plus</strong> a verifiable full-L0 measure-window power-trace sidecar for every required arm (<code>sha256</code>/<code>bytes</code>/<code>sample_window</code>/<code>integral</code>, recomputed against the files on disk), achieved sample rate, complete <code>environment</code> block, and n ≥ 3 independent sessions or ≥ 2 physical cards for the configuration — cross-session/cross-card spread reported</td>
+<td>validator (<code>--profile dataset-eligible</code>) <strong>plus dataset-level review</strong>; replication counts live in the build CSV, not in one report</td>
+<td>Counted toward the v1.0 micro-standard bar</td>
+</tr>
+</tbody>
+</table>
+<p>Level-C criteria beyond level B are draft and tracked in the container issue tracker; the draft
+<code>environment</code> block is not yet in the live schema or emitted by the container. The <code>thermal</code> block
+has been emitted since r9/r10. Reports from before those blocks existed (including the maintainer's
+own 2026-09-25 re-test) grade as schema-valid but not protocol-conformant, which the validator
+states rather than hides. A report produced by the released <code>schema-1.4-r13</code> container states the
+decode-only window only in <code>measurement.window_note</code> and has no <code>window_class</code>; under v1.2 it is
+schema-valid but unclassified and not protocol-conformant.</p>
+<h3 id="s5-1-pinned-artifacts">5.1 Pinned artifacts</h3>
+<p>GitHub links in this document resolve to <code>main</code> for readability; <code>main</code> moves. This v1.2 site
+edition has not been cut as a tagged release or Zenodo deposit. The hashes below pin the current
+<code>main</code> implementation (post-r13, carrying the additive <code>measurement.window_class</code> change) and,
+for reference, the released <code>schema-1.4-r13</code> artifacts that the published image was built from.
+The next tagged release is expected to carry the v1.2 schema/validator and write the class from
+the container itself; until then, the released r13 image measures decode-only and declares it in
+<code>window_note</code> only.</p>
+<table class="grid">
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Pin (2026-12-17, current <code>main</code> after r13)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Report schema (current <code>main</code>)</td>
+<td><code>schema/energy.schema.json</code> — SHA-256 <code>86a9a109aaf25845c8e862583c5e536e42eea1146a70edbd2912b2fe3f31e9bf</code> over the LF blob (schema 1.4; additive <code>measurement.window_class</code> enum; no release tag yet)</td>
+</tr>
+<tr>
+<td>Report schema (released r13)</td>
+<td>release <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13"><code>schema-1.4-r13</code></a> · commit <code>98c0ae0</code> · SHA-256 <code>094bec1555f559ada7979bc0a47b0752388f74a237876d4156d0f07f632c7d0f</code> (predates <code>window_class</code>; 1.3 reports remain valid)</td>
+</tr>
+<tr>
+<td>Semantic validator (current <code>main</code>)</td>
+<td><code>tools/validate.py</code> — SHA-256 <code>5c468fe2081d4971a4fccfeeae333fbdb6d74645298a4231c93ccbb0de6b9257</code> over the LF blob (built-in stdlib schema checker; basis-relabel guard; strict §4.1.2 achieved-rate floor at 10.0 Hz with no tolerance; requires <code>measurement.window_class</code> for every measured report — missing fails closed; no release tag yet)</td>
+</tr>
+<tr>
+<td>Semantic validator (released r13)</td>
+<td><code>tools/validate.py</code> at release <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13"><code>schema-1.4-r13</code></a> · commit <code>98c0ae0</code> · SHA-256 <code>e45dc4fb27cac67dfc268571835d6893c25547f326f46818c193befc78955eac</code> (predates the <code>window_class</code> check; r12 checks retained: full-L0 per-arm targets, verifiable dataset sidecars with on-disk digest/byte checks, power/throughput consistency, thermal-peak sanity, <code>engine.model_format</code> vs precision and quality-block checks)</td>
+</tr>
+<tr>
+<td>Reference container image</td>
+<td><code>ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d</code> (CI-built from <code>98c0ae0</code>, the <code>schema-1.4-r13</code> tag commit; non-root default user; ships <code>tools/validate.py</code> and <code>schema/energy.schema.json</code>; measures the decode-only window and states it in <code>window_note</code>; its reports predate <code>window_class</code>, so current <code>main</code> / the next release is needed to emit the class)</td>
+</tr>
+<tr>
+<td>Quickstart (pinned run)</td>
+<td>release asset <code>quickstart.sh</code> · SHA-256 <code>13d276ac47cf6d17f3c438509e9af9f2d583090521277071416488491fb970d6</code> · run with <code>ECOCOMPUTE_REF=schema-1.4-r13</code> · accepts <code>ECOCOMPUTE_IMAGE=&lt;image@digest&gt;</code> and <code>ECOCOMPUTE_BATCH_SIZE</code> (the site's <code>run.sh</code> wrapper exports the digest above by default)</td>
+</tr>
+<tr>
+<td>SBOM</td>
+<td><code>sbom.cdx.json</code> (CycloneDX 1.6, from the pinned <code>requirements.lock.txt</code>) — published with the r13 release assets</td>
+</tr>
+</tbody>
+</table>
+<p>A claim of "protocol-conformant" against this document is a claim against the current <code>main</code>
+hashes above once a release pins them, or against the next tagged release that supersedes them
+with its own pins. The <code>schema-1.4-r13</code> release artifacts remain valid historical artifacts but
+predate the v1.2 window-class requirement.</p>
+<h2>6. Versioning, Pooling and Comparability</h2>
+<h3 id="s6-1-reports-never-rewritten">6.1 Reports are never rewritten</h3>
+<p>A <code>1.2</code> report stays <code>1.2</code>. If its numbers are re-derived (window re-cut, baseline recomputed),
+the re-derivation is a <strong>new artifact</strong> with its own provenance entry, and the site changelog
+records what moved and why. A measured report produced before <code>window_class</code> existed is not
+relabelled in place; rerun it with a producer that writes the field, or keep it marked
+unclassified.</p>
+<h3 id="s6-2-invalidates-comparison">6.2 What invalidates a comparison</h3>
+<p><a id="comparability"></a></p>
+<p>Two reports may both be valid yet not comparable. A pair is not comparable if it differs in:
+software stack (quantization kernels move NF4/INT8 results between library versions), measurement
+window, thermal mode, locked vs unlocked clocks/power, or any workload field (batch, tokens,
+context). Supplementary sessions measured on a different stack MUST be archived separately and
+MUST NOT be silently pooled into seed counts or fitted curves; versioning is by session archive
+and the changelog says which counts, if any, a session entered.</p>
+<p>Comparability classes for the measurement window:</p>
+<ul>
+<li><strong>Core class — decode-only, 2048-token prompt, <code>transformers</code> engine.</strong> Current <code>main</code>, the
+  pinned Colab notebook and the <code>schema-1.4-r13</code> container and quickstart assets measure
+  decode-only. A conforming decode-only report declares
+  <code>measurement.window_class: "decode-only"</code>.</li>
+<li><strong>Legacy generation-window class.</strong> The v1.1.0 anchors and the r12-and-earlier
+  container/quickstart assets re-prefilled the prompt inside every measured iteration and
+  included that prefill energy; a conforming legacy report declares
+  <code>measurement.window_class: "legacy-generation-window"</code>.</li>
+<li><strong>Separate / exploratory classes.</strong> Reports at <code>context_length != 2048</code>, with a
+  non-<code>transformers</code> engine, or with any other workload difference are separate classes and MUST
+  NOT be pooled with the core class.</li>
+<li><strong>Unclassified reports.</strong> A measured report with no <code>measurement.window_class</code> (including
+  reports emitted by the released <code>schema-1.4-r13</code> container, which predates the field) MUST NOT
+  be pooled with decode-only runs or treated as protocol-conformant.</li>
+</ul>
+<p>A 2048-token decode-only run is <strong>not directly comparable</strong> with the v1.1.0 anchors or
+r12-and-earlier legacy assets: both prompt length and measurement window differ, so it forms a
+new comparability class until reference curves are refreshed under decode-only. Reference curves
+fitted to the legacy anchors remain legacy until refreshed; the estimator, REST API and MCP
+surfaces therefore return <code>window_class: "legacy-generation-window"</code> on every estimate. Decode-only
+and legacy-generation-window measurements MUST NOT be pooled or plotted as directly comparable.</p>
+<h3 id="s6-3-card-session">6.3 Card vs session identity</h3>
+<p>The physical card (GPU UUID) and the session are different units of replication. A dataset that
+says n = 3 for one configuration may contain three sessions on two physical cards — for questions
+about the card population the effective sample is <code>n_card</code> = 2, not 3. Reports SHOULD state both
+counts, and SHOULD NOT present a card-vs-session variance decomposition unless each card has at
+least two sessions.</p>
+<h2 id="s7-limitations">7. Limitations</h2>
+<ol>
+<li>NVML reports GPU-package power only: CPU, DRAM, PSU losses and cooling are excluded.</li>
+<li>Single-stream generation only (§1.2).</li>
+<li>Curves fitted per architecture class pool cards of that class (the Ada class pools RTX 4090
+   and RTX 4090D, which differ by roughly 20 percentage points at the same size).</li>
+<li>Results are backend-specific: NF4 and INT8 here mean bitsandbytes NF4 and <code>LLM.int8()</code> at the
+   versions recorded in each report. A statement like "INT8 cost energy at every size we tested"
+   is a claim about that backend on those cards, not about INT8 as a format.</li>
+<li>The published curves and anchors are legacy generation-window runs; decode-only reference
+   curves have not been refitted yet, and the released r13 container does not write
+   <code>measurement.window_class</code>.</li>
+<li>This is a research protocol, not a certified benchmark.</li>
+</ol>
+<p>What would falsify the central claims this protocol produces: a measured run, from this container
+or an equivalent NVML-based protocol, showing quantization saving energy below the published
+crossover for that architecture, or costing energy above it. Such runs are published on the
+replications page whether they agree or not.</p>
+<h2 id="s8-version-correspondence">8. Version Correspondence</h2>
+<p>For a reader who just needs to know what to run and cite <em>today</em>, the current snapshot is:</p>
+<table class="grid">
+<thead>
+<tr>
+<th>Layer</th>
+<th>Current version</th>
+<th>DOI / release</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Protocol</td>
+<td>v1.2 (site edition, 2026-12-17)</td>
+<td>no Zenodo DOI yet; archived v1.1 at <a href="https://doi.org/10.5281/zenodo.22958675">10.5281/zenodo.22958675</a></td>
+<td>Normative requirements (decode-only default; machine-readable <code>window_class</code>)</td>
+</tr>
+<tr>
+<td>Report schema</td>
+<td><code>ecocompute-energy/1.4</code></td>
+<td>current <code>main</code> SHA-256 <code>86a9a109…3f31e9bf</code>; released <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13">schema-1.4-r13</a></td>
+<td>Machine validation (r13 predates <code>window_class</code>)</td>
+</tr>
+<tr>
+<td>Container</td>
+<td>schema-1.4-r13</td>
+<td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13">GitHub release schema-1.4-r13</a> · <code>ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d</code></td>
+<td>Executable measurement (decode-only; emits <code>window_note</code> only)</td>
+</tr>
+<tr>
+<td>Main dataset</td>
+<td>v1.2.0</td>
+<td><a href="https://doi.org/10.5281/zenodo.24709376">10.5281/zenodo.24709376</a></td>
+<td>Published measurements (360+ configurations; legacy layer)</td>
+</tr>
+<tr>
+<td>Supplement</td>
+<td>RTX 4090 deep dive v3</td>
+<td><a href="https://doi.org/10.5281/zenodo.22037483">10.5281/zenodo.22037483</a></td>
+<td>Deep re-test (Ada): repeatability, paired perplexity</td>
+</tr>
+</tbody>
+</table>
+<div class="note"><p><strong>Comparability note (2026-12-17):</strong> the measurement window and prompt length both differ across
+classes. The v1.1.0 anchors and the r12-and-earlier container/quickstart assets are
+<strong>legacy generation-window</strong> runs: a nominal ~20-token prompt (before PR #22) was re-prefilled in
+every one of the 10 iterations and included in the reported energy. Current <code>main</code>, the pinned
+Colab notebook and the <code>schema-1.4-r13</code> container and quickstart assets measure <strong>decode-only</strong>:
+the prompt is tiled or truncated to <code>context_length</code> (2048 by default) and prefilled once per arm
+outside the sampler, then 10 iterations decode 256 greedy tokens from the cached KV prefix. A
+2048-token decode-only run is <strong>not directly comparable</strong> with the v1.1.0 anchors or r12-and-earlier
+legacy assets — both prompt length and measurement window differ — so it forms a new comparability
+class until reference curves are refreshed under decode-only. Runs at <code>context_length ≠ 2048</code>,
+non-<code>transformers</code> engines, or legacy generation-window reports are exploratory / separate classes.
+The schema-1.4-r13 container and quickstart assets measure decode-only but predate the
+machine-readable <code>measurement.window_class</code> field; reports from them are unclassified until rerun
+with current <code>main</code> or a later build.</p></div>
+<p>The layers above version independently; the detailed correspondence across protocol revisions follows. Each dataset release states, in its metadata, the protocol version its sessions were measured under.</p>
+<table class="grid">
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Report schema</th>
+<th>Thermal block</th>
+<th>Environment block</th>
+<th>Companion datasets (concept DOI)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v1.0 (implicit, 2026-07 seed sessions)</td>
+<td><code>ecocompute-energy/1.2</code></td>
+<td>absent (thermal state unknown)</td>
+<td>absent</td>
+<td>seed dataset v1.1.0 (archived) <a href="https://doi.org/10.5281/zenodo.19647290">10.5281/zenodo.19647290</a></td>
+</tr>
+<tr>
+<td>v1.1 (archived 2026-09-25; <a href="https://doi.org/10.5281/zenodo.22958675">DOI 22958675</a>)</td>
+<td><code>1.2</code>/<code>1.3</code> accepted, <code>1.4</code> live</td>
+<td><strong>required</strong> (§4.6)</td>
+<td>draft, optional (§4.8)</td>
+<td>main dataset v1.2.0 <a href="https://doi.org/10.5281/zenodo.24709376">24709376</a> · RTX 4090 deep dive <a href="https://doi.org/10.5281/zenodo.22037483">22037483</a> (concept <a href="https://doi.org/10.5281/zenodo.22019741">22019741</a>) · RTX 5090 re-test <a href="https://doi.org/10.5281/zenodo.22855133">22855133</a></td>
+</tr>
+<tr>
+<td><strong>v1.2 (this document, site edition)</strong></td>
+<td><code>1.4</code> with <code>measurement.window_class</code> on current <code>main</code>; released r13 <code>1.4</code> predates the field</td>
+<td><strong>required</strong> (§4.6)</td>
+<td>draft, optional (§4.8)</td>
+<td>same datasets; decode-only archived layer empty until a decode-only deposit exists</td>
+</tr>
+</tbody>
+</table>
+<p>Dataset DOIs and the protocol citation are separate. Each dataset release states, in its metadata,
+the protocol version its sessions were measured under; the table above is the normative
+correspondence.</p>
+<h2 id="s9-acknowledgments">9. Acknowledgments</h2>
+<p>The protocol is only useful if people other than its maintainer can run it. Each independent
+replication — an <code>energy.json</code> produced by someone else's hardware, electricity and time — is
+acknowledged here, in arrival order:</p>
+<ul>
+<li><strong>@gkgo</strong> — first independent replication (2026-08): TinyLlama-1.1B in NF4 on an
+  RTX 3050 Ti Laptop GPU (Ampere), Windows, NVML package power, with a paired perplexity that
+  matches the maintainer's own RTX 4090 run to four decimals.
+  <a href="https://github.com/hongping-zh/ecocompute-mlcube/issues/15">Submission</a> ·
+  <a href="https://quantenergy.tech/replications/">gallery entry</a>.</li>
+</ul>
+<p><em>Reserved:</em> the first replication on a GPU architecture absent from the maintainer's own set
+(dataset v1.2.0 covers Turing, Ada Lovelace, Ampere, Blackwell — e.g. Hopper, or any
+architecture not listed there) will be named here in a separate line. That slot is still open;
+the first replication above is an Ampere laptop card, and Ampere is in the maintainer's set.</p>
+<p>This section is non-normative and grows as replications arrive. The Zenodo snapshot of v1.1
+carries the version frozen at its publication date; the live count of independent replications
+and the current contributor list are maintained at <code>quantenergy.tech/replications/</code>.</p>
+<h2 id="s10-references">10. References</h2>
+<ul>
+<li>Bradner, S., "Key words for use in RFCs to Indicate Requirement Levels", BCP 14, RFC 2119.</li>
+<li>Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words", BCP 14, RFC 8174.</li>
+<li>NVIDIA Management Library (NVML), as exposed by <code>nvidia-ml-py</code>.</li>
+<li>EcoCompute energy MLCube (reference implementation):
+  <code>github.com/hongping-zh/ecocompute-mlcube</code> (Apache-2.0).</li>
+<li>Report schema: <code>ecocompute-mlcube/schema/energy.schema.json</code> (JSON Schema draft-07).</li>
+<li>Website and evidence: <code>quantenergy.tech</code>.</li>
+<li>Preprint: "Weight-Only Quantization Does Not Always Save Energy: An Empirical Study of LLM
+  Inference Across NVIDIA GPU Platforms", SSRN #6854700
+  (<a href="https://doi.org/10.5281/zenodo.21066652">archived: 10.5281/zenodo.21066652</a>).</li>
+</ul>
+<h2 id="appendix-a-website">Appendix A. Relationship to the Website</h2>
+<p>The site <code>quantenergy.tech</code> is organised in four layers, of which this document is the normative
+core:</p>
+<table class="grid">
+<thead>
+<tr>
+<th>Layer</th>
+<th>URL</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spec (this document)</td>
+<td><code>/spec/</code></td>
+<td>The protocol itself</td>
+</tr>
+<tr>
+<td>Spec guide</td>
+<td><code>/method/</code></td>
+<td>Human-readable guide: requirements walkthrough, number glossary, contribution flow</td>
+</tr>
+<tr>
+<td>Machine contract</td>
+<td><code>/schema/</code></td>
+<td>The JSON schema, compliance levels, migration rules</td>
+</tr>
+<tr>
+<td>Evidence</td>
+<td><code>/measured/</code></td>
+<td>Every measured number, its n, its stack and its DOI</td>
+</tr>
+<tr>
+<td>Updates</td>
+<td><code>/changelog/</code></td>
+<td>What changed, in what order, and why</td>
+</tr>
+<tr>
+<td>Findings</td>
+<td><code>/blog/</code></td>
+<td>Exploratory write-ups; not counted in the coverage matrix</td>
+</tr>
+</tbody>
+</table>
+<p><em>Issued 2026-12-17 · EcoCompute is an independent research project by Hongping Zhang
+(<a href="https://orcid.org/0009-0000-2529-4613">ORCID 0009-0000-2529-4613</a>). This document is licensed
+CC BY 4.0.</em></p>
+<footer class="doc">
+  Issued 2026-12-17 · EcoCompute is an independent research project by Hongping Zhang
+  (<a href="https://orcid.org/0009-0000-2529-4613">ORCID 0009-0000-2529-4613</a>).
+  This document is licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+<br>MLCommons, MLPerf and MLCube are trademarks of MLCommons Association, used nominatively.
+</footer>
+
+</div>
+</body>
+</html>

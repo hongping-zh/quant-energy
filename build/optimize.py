@@ -159,6 +159,7 @@ def score_candidate(N, arch, precision, batch, ctx, data):
         "bound": rl["bound"] if rl else None,
         "vram_gb": vram,
         "basis": {"energy": energy_basis, "latency": "modelled (roofline)", "vram": "computed"},
+        "energy_window_class": "legacy-generation-window",
         "confidence": overall,
         "directional": est.get("directional", True),
         "extrapolated": bool(est.get("extrapolated")),
@@ -274,6 +275,7 @@ def optimize(arch, params_b, objective="min_energy", max_latency_ms=None, max_vr
         "basis": {"energy": "measured-anchored (dE% x measured FP16 baseline)",
                   "latency": "modelled (roofline; datasheet mem-bandwidth/compute)",
                   "vram": "computed (weights + KV cache)"},
+        "window_class": "legacy-generation-window",
         "feasible_count": len(feas),
         "notes": [],
     }

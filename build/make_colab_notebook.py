@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate notebooks/ecocompute-measure.ipynb.
 
-The notebook is a no-Docker, free-Colab-T4 path to a Protocol v1.1 decode-only
+The notebook is a no-Docker, free-Colab-T4 path to a Protocol v1.2 decode-only
 measurement. It is an independent re-implementation for Colab (not the MLCube
 container image), validates against the pinned schema-1.4-r13 schema and
 validator before writing energy.json, and embeds build/colab_report.py so the
@@ -36,7 +36,7 @@ md(r"""
 **No Docker, ~20–35 minutes, a free Colab T4 is enough.**
 
 This notebook is an independent re-implementation of the
-[EcoCompute Measurement Protocol v1.1](https://quantenergy.tech/spec/) **decode-only**
+[EcoCompute Measurement Protocol v1.2](https://quantenergy.tech/spec/ecocompute-protocol-v1.2.html) **decode-only**
 measurement for Colab. It tiles or truncates the prompt to `context_length` (2048 tokens
 by default, clamped to the model's maximum positions), prefills that prompt **once per arm
 outside the power-sampler window**, then measures 10 iterations of 256 greedy decode tokens
@@ -61,7 +61,8 @@ the change in decode energy per token.
   traces. Treat these figures as accurate to roughly that order, not to three digits.
 - The reported energy is **decode-only**: the prompt prefill happens once per arm before the
   power sampler starts and is excluded from the integral, along with model load,
-  quantization and warm-up. The window is disclosed in `measurement.window_note`.
+  quantization and warm-up. The window is disclosed in `measurement.window_note` and in the
+  machine-readable `measurement.window_class: "decode-only"` (Protocol v1.2 §4.4).
 - One pass through this notebook is **n=1**. The optional last cell repeats both arms 5×.
 - This is **not a certified benchmark result** and not an MLPerf result.
 - **This is not the container image.** The notebook records the Colab stack it actually ran

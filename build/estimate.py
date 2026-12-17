@@ -5,7 +5,9 @@ Reference estimator (Python). ../estimate.js in the demo mirrors this logic 1:1.
 estimate(N, arch, precision, data=None, batch=1, ctx=2048, card=None) -> dict with:
   delta_pct, ci=[lo,hi], basis (measured|interpolated|estimated),
   confidence (high|medium|low), anchors, recommendation, verdict, notes,
-  modelled (bool), weight_gb, weight_gb_fp16
+  modelled (bool), weight_gb, weight_gb_fp16,
+  window_class ("legacy-generation-window": the fitted curves are calibrated to
+  legacy generation-window anchors, never comparable to decode-only reports)
 
 batch/ctx default to the measurement baseline (=> identical to the pure curve).
 The published curves are fitted to legacy generation-window anchors (per-iteration
@@ -289,6 +291,10 @@ def estimate(N, arch, precision, data=None, batch=1, ctx=CTX_BASE, card=None):
         "ci": [round(lo, 1), round(hi, 1)],
         "basis": basis,
         "confidence": confidence,
+        # The fitted curves are calibrated to legacy generation-window anchors
+        # (per-iteration prompt prefill inside the window), not decode-only
+        # measurements. Say so on every answer in a machine-readable field.
+        "window_class": "legacy-generation-window",
         "recommendation": recommendation,
         "verdict": verdict,
         "crossover_b": c.get("crossover_b"),

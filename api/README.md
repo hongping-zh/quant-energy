@@ -86,6 +86,7 @@ parseQuery("13B on A100, INT8, batch 32, ctx 8k");
 | `ci` | `[lo, hi]` 95% range |
 | `basis` | `measured` · `interpolated` · `estimated` |
 | `confidence` | `high` · `medium` · `low` |
+| `window_class` | always `legacy-generation-window` — the curves are fitted to legacy generation-window anchors; **not comparable** to decode-only measurements (`measurement.window_class: "decode-only"`, Protocol v1.2) |
 | `recommendation` | `quantize` · `do_not_quantize` · `depends` |
 | `verdict` | one-line human-readable summary |
 | `crossover_b` | crossover size (B) for the arch, or `null` if not pinned down |
@@ -102,7 +103,8 @@ baselines come from **legacy generation-window anchors** (per-iteration prompt p
 sampler window; nominal ~20-token prompts in v1.1.0). Current `main`, the `schema-1.4-r13`
 container/quickstart assets and the pinned Colab notebook measure decode-only (2048-token prompt
 prefilled once per arm outside the sampler), a separate comparability class until the curves are
-refreshed. When `batch`/`ctx` grow, a transparent, conservative model shrinks **savings toward
+refreshed. Every estimate therefore carries `window_class: "legacy-generation-window"` (and the
+REST/MCP text and `SCOPE_NOTE` say it is not comparable to decode-only runs). When `batch`/`ctx` grow, a transparent, conservative model shrinks **savings toward
 zero** (more batched / longer-context work is more compute-bound, so weight-only quant helps less) —
 it never invents a new penalty.
 Such results are flagged `modelled`, with lower confidence and a wider band.
@@ -170,7 +172,8 @@ Example response:
 {
   "input": { "params_b": 13, "arch": "ampere", "precision": "INT8", "batch": 32, "ctx": 8192 },
   "delta_pct": 108.8, "ci": [19.7, 197.9], "basis": "interpolated",
-  "confidence": "low", "recommendation": "do_not_quantize", "modelled": true,
+  "confidence": "low", "window_class": "legacy-generation-window",
+  "recommendation": "do_not_quantize", "modelled": true,
   "weight_gb": 13, "weight_gb_fp16": 26, "notes": ["Batch/context effect is modelled ..."]
 }
 ```

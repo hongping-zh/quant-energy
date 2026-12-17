@@ -780,9 +780,14 @@ RELATED = [
     {
         "path": "schema/quantization-energy-report-schema.yaml",
         "title": "Quantization energy report schema",
-        "description": "The YAML schema for quantization-energy experiment reports.",
+        "description": (
+            "Schema for the /?tab=estimate tool response (a model output, not a "
+            "measurement); window_class is always legacy-generation-window."
+        ),
         "url": SITE + "/schema/quantization-energy-report-schema.yaml",
         "doi": None,
+        "layer": "legacy",
+        "comparability_class": "legacy-generation-window",
     },
 ]
 
@@ -849,8 +854,10 @@ VERSION_CORRESPONDENCE = {
         "status": "historical",
         "protocol": (
             "EcoCompute Protocol v1.1 (issued 2026-09-25; DOI "
-            "10.5281/zenodo.22958675, concept 10.5281/zenodo.22958674); the "
-            "v1.1.0 seed rows follow the implicit v1.0 protocol"
+            "10.5281/zenodo.22958675, concept 10.5281/zenodo.22958674; archived "
+            "historical reference for legacy generation-window reports, "
+            "superseded for measurement-window semantics by Protocol v1.2); "
+            "the v1.1.0 seed rows follow the implicit v1.0 protocol"
         ),
         "report_schema": [
             "ecocompute-energy/1.2",
@@ -882,9 +889,13 @@ VERSION_CORRESPONDENCE = {
     "decode-only": {
         "status": "current",
         "protocol": (
-            "EcoCompute Protocol v1.1 live text amended 2026-12-17 for the "
-            "decode-only window; the frozen Zenodo v1.1 record predates r13 and "
-            "an independent protocol version release is pending"
+            "EcoCompute Protocol v1.2 (site edition, 2026-12-17; "
+            "https://quantenergy.tech/spec/ecocompute-protocol-v1.2.html; "
+            "Zenodo deposit and DOI pending); the frozen Zenodo v1.1 record "
+            "predates r13; measurement.window_class: decode-only is required "
+            "for measured reports from current main, while schema-1.4-r13 "
+            "container reports state decode-only in window_note only and are "
+            "unclassified until rerun"
         ),
         "report_schema": ["ecocompute-energy/1.4"],
         "container_assets": (
@@ -902,8 +913,10 @@ VERSION_CORRESPONDENCE = {
         "dataset_dois": [],
         "notes": (
             "No session measured with the decode-only protocol is archived "
-            "under data/ yet. Runs at context_length != 2048, non-transformers "
-            "engines or legacy generation-window reports are separate classes."
+            "under data/ yet. Measured reports declare measurement.window_class "
+            "(decode-only or legacy-generation-window); runs at context_length "
+            "!= 2048, non-transformers engines or legacy generation-window "
+            "reports are separate classes."
         ),
     },
 }
