@@ -454,6 +454,70 @@ def check_h1_h2_copy_consistency():
     return errs
 
 
+def check_data_layers():
+    """Data stratification (schema 1.1): every indexed file names a layer and a
+    comparability class belonging to it; the two layers are disjoint; the
+    version correspondence covers every layer and claims no decode-only DOI."""
+    with open(os.path.join(ROOT, "data", "index.json"), encoding="utf-8") as f:
+        idx = json.load(f)
+    errs = []
+    if idx.get("schema") != "quantenergy/data-index/1.1":
+        errs.append("data/index.json schema is %r, want 1.1" % idx.get("schema"))
+    layers = {l["id"]: l for l in idx.get("layers", []) if "id" in l}
+    if set(layers) != {"legacy", "decode-only"}:
+        errs.append("data layers are %r, want exactly legacy + decode-only" % sorted(layers))
+        return errs
+    classes = idx.get("comparability_classes") or {}
+    vc = idx.get("version_correspondence") or {}
+    entries = idx.get("files") or []
+    seen = set()
+    for e in entries:
+        path, layer = e.get("path"), e.get("layer")
+        cls = e.get("comparability_class")
+        if path in seen:
+            errs.append("%s indexed twice" % path)
+        seen.add(path)
+        if layer not in layers:
+            errs.append("%s has unknown layer %r" % (path, layer))
+        if cls not in classes:
+            errs.append("%s has unknown comparability_class %r" % (path, cls))
+        elif classes[cls].get("layer") != layer:
+            errs.append("%s class %r belongs to layer %r, not %r"
+                        % (path, cls, classes[cls].get("layer"), layer))
+        if layer == "legacy" and cls == "decode-only-2048":
+            errs.append("%s is legacy but claims decode-only-2048" % path)
+    for lid, layer in layers.items():
+        listed = set(layer.get("files", []))
+        actual = {e["path"] for e in entries if e.get("layer") == lid}
+        if listed != actual:
+            errs.append("layer %s files drifted: %r vs %r"
+                        % (lid, sorted(listed), sorted(actual)))
+        if lid not in vc:
+            errs.append("version_correspondence missing layer %r" % lid)
+        for cid in layer.get("comparability_classes", []):
+            if classes.get(cid, {}).get("layer") != lid:
+                errs.append("layer %s lists foreign class %r" % (lid, cid))
+    if not layers["legacy"].get("files"):
+        errs.append("legacy layer is empty")
+    if layers["decode-only"].get("files"):
+        errs.append("decode-only layer has archived files without a migration decision")
+    for cid in ("legacy-generation-window", "decode-only-2048"):
+        if cid not in classes:
+            errs.append("comparability class %r missing" % cid)
+    if classes.get("legacy-generation-window", {}).get("prefill_inside_window") is not True:
+        errs.append("legacy-generation-window must record prefill_inside_window=true")
+    if classes.get("decode-only-2048", {}).get("prefill_inside_window") is not False:
+        errs.append("decode-only-2048 must record prefill_inside_window=false")
+    if vc.get("decode-only", {}).get("dataset_dois"):
+        errs.append("decode-only layer claims dataset DOIs before a decode-only deposit exists")
+    if "10.5281/zenodo.24709376" not in vc.get("legacy", {}).get("dataset_dois", []):
+        errs.append("legacy layer lost the main dataset DOI")
+    for e in idx.get("archives", []):
+        if e.get("layer") != "legacy":
+            errs.append("archive %r is not tagged legacy" % e.get("name"))
+    return errs
+
+
 def main():
     bad = check_data_invariants()
     for claim in CLAIMS:
@@ -468,6 +532,7 @@ def main():
     bad += deg_errs
     bad += check_coverage_neutral()
     bad += check_h1_h2_copy_consistency()
+    bad += check_data_layers()
     bad += check_csp()
     if bad:
         for e in bad:

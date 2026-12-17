@@ -3,14 +3,35 @@
 ## Machine-readable index
 
 Every file here is also indexed at [`/data/index.json`](https://quantenergy.tech/data/index.json)
-(schema `quantenergy/data-index/1.0`): per-file title, GPU, session date,
-**measurement window**, archive DOI, and live stats (rows, bytes, sha256).
-Regenerate with `python3 build/make_data_index.py` — the build fails if a file
-appears under `data/` without curated metadata, so the index cannot drift.
+(schema `quantenergy/data-index/1.1`): per-file title, GPU, session date,
+**layer**, **comparability class**, **measurement window**, archive DOI, and live
+stats (rows, bytes, sha256). Regenerate with `python3 build/make_data_index.py` —
+the build fails if a file appears under `data/` without curated metadata or a
+comparability class, so the index cannot drift.
 The index records the measurement window per file because it is load-bearing:
 re-integrating one llama.cpp session over different windows moved the
 64-token delta by ~11–13 points while the 576-token figures agreed within ~2
 (see the window-comparison file below for the reproduced numbers).
+
+## Data layers and version correspondence
+
+`data/index.json` (schema `quantenergy/data-index/1.1`) separates two layers that
+must never be pooled, and maps each one to the protocol, report schema, container
+assets and dataset DOIs it belongs to (`version_correspondence`):
+
+| Layer | Files archived today | Protocol / assets | Measurement window | Dataset DOIs |
+|---|---|---|---|---|
+| `legacy` | all files under `data/` | EcoCompute Protocol v1.1, frozen 2026-09-25 (DOI 10.5281/zenodo.22958675); `schema-1.4-r12` and earlier container/quickstart assets; standalone scripts; llama.cpp studies | legacy container generation window (per-iteration prompt prefill inside the window) for anchors, container sessions and replications; each file also names its own `comparability_class` for the standalone/llama.cpp classes | v1.1.0 seed rows `10.5281/zenodo.19647290`; main dataset v1.2.0 `10.5281/zenodo.24709376`; RTX 4090 deep dive `10.5281/zenodo.22037483`; RTX 4090 llama.cpp v2 `10.5281/zenodo.22295184`; RTX 5090 session `10.5281/zenodo.22855133` |
+| `decode-only` | none yet | Protocol v1.1 live text amended 2026-12-17 for decode-only (the frozen Zenodo v1.1 record predates r13; an independent protocol version release is pending); `schema-1.4-r13` container/quickstart assets, current `main`, pinned Colab notebook | decode-only: prompt tiled/truncated to `context_length` 2048 and prefilled once per arm outside the sampler, then 10×256 greedy tokens from the cached KV prefix | none yet |
+
+Every entry in `files[]` carries both `layer` and `comparability_class`; the
+classes are defined once in `comparability_classes`, and `layers[]` lists the
+files and classes of each layer. The llama.cpp files labelled "decode-only
+(differenced E(576)-E(64))" are their own historical class
+(`llama-cpp-decode-only-differenced`), not the `schema-1.4-r13` container
+decode-only class. The version table in
+[`spec/ecocompute-protocol-v1.1.md` §8](../spec/ecocompute-protocol-v1.1.md) is
+the human-readable counterpart; `data/index.json` is the machine-readable one.
 
 ## `coverage_matrix.csv`
 

@@ -74,6 +74,23 @@
     reconstructed.</p>
 
     <div class="entry">
+      <div class="ehead"><span class="edate">2026-12-17</span><span class="etag data">data</span><span class="etag site">site</span></div>
+      <h2>Data layers become machine-readable: legacy vs decode-only, with a version-correspondence map</h2>
+      <p><b>1 · Layer stratification.</b> <code>data/index.json</code> moves to schema <code>quantenergy/data-index/1.1</code>:
+      every indexed file carries a <code>layer</code> (<code>legacy</code> or <code>decode-only</code>) and a
+      <code>comparability_class</code> (legacy generation window, legacy roll-up, standalone FP8, llama.cpp differenced /
+      multi-window / traces, or <code>decode-only-2048</code>). All files archived to date are <code>legacy</code>; the
+      <code>decode-only</code> layer has no archived session yet, and the llama.cpp "decode-only by differencing" study is
+      explicitly not the <code>schema-1.4-r13</code> container decode-only class. <b>2 · Version correspondence.</b> The
+      index now maps each layer to its protocol text, report schema, container assets and dataset DOIs; every existing
+      dataset DOI is a legacy-layer archive and the decode-only layer lists none. <b>3 · Same split elsewhere.</b>
+      <code>data/README.md</code>, <code>/measured/</code> and <code>/cite/</code> state the two layers and link the
+      machine-readable map, and a new consistency check guards the layers, classes and version map against drift.
+      <b>4 · Still open.</b> An independent versioned protocol release, a standalone validator, stricter cross-GPU repeats
+      and a new decode-only dataset deposit are follow-ups; no new DOI was created for this change.</p>
+    </div>
+
+    <div class="entry">
       <div class="ehead"><span class="edate">2026-12-17</span><span class="etag site">site</span><span class="etag container">container</span><span class="etag protocol">protocol</span></div>
       <h2>Release schema-1.4-r13: the published container and quickstart move to the decode-only window; the H1–H5 and M1–M6 review fixes ship</h2>
       <p><b>1 · Decode-only window in the published container.</b> Tag <code>schema-1.4-r13</code> points at release commit <code>98c0ae0</code>; the image CI-built from that commit, the release quickstart asset and current <code>main</code> all prefill the 2048-token prompt once per arm outside the sampler and decode 10×256 greedy tokens from the cached KV prefix. The schema is unchanged (<code>energy.schema.json</code> SHA-256 <code>094bec15…2c7d0f</code>), so <code>ecocompute-energy/1.4</code> reports remain valid. The v1.1.0 anchors and r12-and-earlier container/quickstart assets remain legacy generation-window runs with per-iteration prompt prefill; decode-only runs are a separate comparability class until reference curves are refreshed, and every page that plots or describes them now says so. <b>2 · Validator.</b> <code>tools/validate.py</code> at r13 (SHA-256 <code>e45dc4fb…8955eac</code>) enforces the §4.1.2 achieved-rate floor at 10&nbsp;Hz with no undocumented 5% tolerance and adds parity tests that the stdlib schema checker agrees with <code>jsonschema</code>; all r12 checks are retained. <b>3 · Container and review fixes.</b> Decode-only window; <code>gpu_arch</code> defaults to <code>auto</code> via NVML; current-facing copy says tag-pinned/checksummed rather than immutable; <code>quickstart.sh</code> updates existing checkouts in place; the <code>run.sh</code> stub is portable to bash&nbsp;3.2; NVML device-index/UUID preference and the refreshed pin matrix are included. 352 tests pass. <b>4 · Artifacts.</b> Image <code>ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d</code> (built from <code>98c0ae0</code>, pushed as <code>:sha-98c0ae0</code>, <code>:0.1.0</code>); release quickstart SHA-256 <code>13d276ac47cf6d17f3c438509e9af9f2d583090521277071416488491fb970d6</code>; one-liner wrapper release <code>run-v7</code> (run.sh SHA-256 <code>a01a7262eb769d3fba957da783d8578cdac30464303fe2ce8e2c56e9798beac5</code>); follow-up docs commit <code>ff45355</code> pins the digest without moving the tag. Release assets include <code>SHA256SUMS</code>, <code>SHA256SUMS.all</code> and the CycloneDX SBOM. The pinned Colab notebook moves to tag <code>site-2026-12-17</code> and validates against r13. No new Zenodo deposit was created: the existing Zenodo record (<a href="https://doi.org/10.5281/zenodo.25240683" target="_blank" rel="noopener">10.5281/zenodo.25240683</a>) remains r11/run-v5.</p>

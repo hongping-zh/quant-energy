@@ -573,6 +573,15 @@
         <td>n = 5, randomized order</td>
       </tr>
     </table>
+    <p class="chartnote"><b>Two data layers, never pooled.</b>
+    <a href="/data/index.json"><code>data/index.json</code></a> (schema <code>quantenergy/data-index/1.1</code>)
+    labels every published file with a <code>layer</code> and a <code>comparability_class</code>. Everything archived under
+    <code>data/</code> today is <b>legacy</b> (pre-r13): legacy generation-window container rows plus the standalone FP8
+    and llama.cpp studies, each its own comparability class. Decode-only runs from the
+    <code>schema-1.4-r13</code> container and quickstart, current <code>main</code> and the pinned Colab notebook are the
+    separate <b>decode-only</b> layer; no such session is archived under <code>data/</code> yet, and none may be pooled
+    with the legacy rows until reference curves are refitted. The same file carries the
+    <code>version_correspondence</code> map from each layer to its protocol, report schema, container assets and dataset DOIs.</p>
     <p class="chartnote">Every archive is CC&nbsp;BY&nbsp;4.0. Supplementary sessions are versioned separately and
     never silently pooled — see the <a href="/changelog/">changelog</a> for what entered what, and when.</p>
   </div>

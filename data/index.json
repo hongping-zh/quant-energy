@@ -1,14 +1,145 @@
 {
-  "schema": "quantenergy/data-index/1.0",
-  "generated_utc": "2026-12-17T03:20:37Z",
+  "schema": "quantenergy/data-index/1.1",
+  "generated_utc": "2026-12-17T03:49:04Z",
   "site": "https://quantenergy.tech",
   "license": "CC BY 4.0",
+  "layers": [
+    {
+      "id": "legacy",
+      "label": "Legacy layer (pre-r13)",
+      "status": "historical",
+      "summary": "Everything published before the decode-only cut: v1.1.0 anchors, r12-and-earlier container/quickstart sessions, and standalone or llama.cpp studies. The dominant class is the legacy container generation window (per-iteration prompt prefill inside the window); every file also names its own comparability_class. Never pool with the decode-only layer.",
+      "not_comparable_with": [
+        "decode-only"
+      ],
+      "comparability_classes": [
+        "legacy-generation-window",
+        "legacy-rollup",
+        "generation-only-standalone",
+        "llama-cpp-decode-only-differenced",
+        "llama-cpp-multi-window",
+        "full-run-power-trace"
+      ],
+      "files": [
+        "data/coverage_matrix.csv",
+        "data/measured.csv",
+        "data/rtx4090_llamacpp_window_comparison_2026-09-24.csv",
+        "data/rtx4090_llamacpp_window_comparison_2026-09-24.summary.csv",
+        "data/rtx4090_bnb_2026-09-25.csv",
+        "data/rtx4090_bnb_2026-09-25.summary.csv",
+        "data/uncertainty_report_2026-09-25.csv",
+        "data/rtx4090_anchor_2026-09-30.csv",
+        "data/rtx4090_anchor_2026-09-30.summary.csv",
+        "data/rtx5090_bnb_2026-09-20.csv",
+        "data/rtx5090_bnb_2026-09-20.summary.csv",
+        "data/rtx5090_fp8_torchao_2026-09-20.csv",
+        "data/rtx4090_llamacpp_gguf_v2_2026-09-03.csv",
+        "data/rtx4090_llamacpp_gguf_v2_2026-09-03.summary.csv",
+        "data/rtx4090_llamacpp_gguf_2026-08-31.csv",
+        "data/rtx4090_llamacpp_gguf_2026-08-31.summary.csv",
+        "data/rtx4090_paired_energy_quality_2026-08-19.csv",
+        "data/rtx4090_int8_repeats_2026-08-20.csv",
+        "data/rtx4090_int8_repeats_2026-08-20.summary.csv",
+        "data/replications/2026-08-23-gkgoing-rtx3050ti-tinyllama-nf4.energy.json",
+        "data/replications/2026-11-10-oliveryanghoo-v100s-tinyllama-nf4.energy.json",
+        "data/replications/2026-11-10-oliveryanghoo-v100s-qwen25-3b-nf4.energy.json",
+        "data/replications/2026-11-10-oliveryanghoo-v100s-qwen25-7b-nf4.energy.json",
+        "data/llamacpp_v2_traces/"
+      ]
+    },
+    {
+      "id": "decode-only",
+      "label": "Decode-only layer (schema-1.4-r13 onward)",
+      "status": "current",
+      "summary": "Measurements from the decode-only protocol: schema-1.4-r13 container/quickstart assets, current main and the pinned Colab notebook. Prompt tiled/truncated to context_length 2048 (clamped to the model maximum) and prefilled once per arm outside the sampler, then 10 iterations x 256 greedy tokens decoded from the cached KV prefix. Separate comparability class from the legacy layer; no session is archived under data/ yet.",
+      "not_comparable_with": [
+        "legacy"
+      ],
+      "comparability_classes": [
+        "decode-only-2048"
+      ],
+      "files": []
+    }
+  ],
+  "comparability_classes": {
+    "legacy-generation-window": {
+      "layer": "legacy",
+      "label": "Legacy container generation window (per-iteration prompt prefill)",
+      "summary": "The v1.1.0 anchors, r12-and-earlier container/quickstart assets and the pre-r13 supplementary sessions: NVML sampling starts after load, quantization and warm-up, and each of the 10 iterations re-runs the prompt prefill inside the window. Comparable only with other runs of this class; never pooled with decode-only-2048.",
+      "prefill_inside_window": true
+    },
+    "legacy-rollup": {
+      "layer": "legacy",
+      "label": "Derived roll-up over legacy-layer sessions",
+      "summary": "Not a primary measurement: a table or report derived from legacy-layer sessions (and, for coverage_matrix.csv, the llama.cpp generation-window re-cut row). Its rows inherit the limitations of their source classes and are not comparable with decode-only-2048."
+    },
+    "generation-only-standalone": {
+      "layer": "legacy",
+      "label": "Standalone generation-only track (torchao FP8)",
+      "summary": "The 2026-09-20 torchao FP8 script with its own same-run FP16 baselines and a generation-only window; comparable inside that file only, not with the bitsandbytes rows or decode-only-2048."
+    },
+    "llama-cpp-decode-only-differenced": {
+      "layer": "legacy",
+      "label": "llama.cpp decode-only by differencing E(576)-E(64)",
+      "summary": "The 2026-09 llama.cpp GGUF study: one 576-token generation per run, weight-load term differenced out. Despite the local 'decode-only' label it is a different runtime and workload shape, not the schema-1.4-r13 container decode-only class."
+    },
+    "llama-cpp-multi-window": {
+      "layer": "legacy",
+      "label": "llama.cpp session re-cut over three windows",
+      "summary": "The 2026-09-03 llama.cpp runs re-integrated whole-process, generation-only and decode-only side by side; a window-comparison artefact, not a session to pool with either layer."
+    },
+    "full-run-power-trace": {
+      "layer": "legacy",
+      "label": "Full-run power traces (re-cuttable)",
+      "summary": "Raw per-run llama.cpp power traces covering the whole process; the window can be re-cut post hoc, so the trace itself belongs to no single window class."
+    },
+    "decode-only-2048": {
+      "layer": "decode-only",
+      "label": "Decode-only (schema-1.4-r13 / current main / pinned Colab)",
+      "summary": "Prompt tiled/truncated to context_length 2048 (clamped to the model maximum) and prefilled once per arm outside the sampler, then 10 iterations x 256 greedy tokens decoded from the cached KV prefix. Comparable only with runs of this class at the same context_length and engine class; no archived files under data/ yet.",
+      "prefill_inside_window": false
+    }
+  },
+  "version_correspondence": {
+    "legacy": {
+      "status": "historical",
+      "protocol": "EcoCompute Protocol v1.1 (issued 2026-09-25; DOI 10.5281/zenodo.22958675, concept 10.5281/zenodo.22958674); the v1.1.0 seed rows follow the implicit v1.0 protocol",
+      "report_schema": [
+        "ecocompute-energy/1.2",
+        "ecocompute-energy/1.3",
+        "ecocompute-energy/1.4"
+      ],
+      "container_assets": "schema-1.4-r12 and earlier; standalone scripts; llama.cpp studies",
+      "measurement_window": "legacy generation window (per-iteration prompt prefill inside the window) for container, anchor, replication and roll-up rows; per-file comparability_class names standalone and llama.cpp classes",
+      "dataset_dois": [
+        "10.5281/zenodo.19647290",
+        "10.5281/zenodo.24709376",
+        "10.5281/zenodo.22037483",
+        "10.5281/zenodo.22295184",
+        "10.5281/zenodo.22855133"
+      ],
+      "notes": "All datasets archived to date belong to this layer. The RTX 5090 archive also carries a standalone FP8 track (generation-only-standalone) and the llama.cpp archive uses differenced decode-only; neither is the schema-1.4-r13 container decode-only class."
+    },
+    "decode-only": {
+      "status": "current",
+      "protocol": "EcoCompute Protocol v1.1 live text amended 2026-12-17 for the decode-only window; the frozen Zenodo v1.1 record predates r13 and an independent protocol version release is pending",
+      "report_schema": [
+        "ecocompute-energy/1.4"
+      ],
+      "container_assets": "schema-1.4-r13 (ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d; run-v7 one-liner); current main; pinned Colab notebook",
+      "measurement_window": "decode-only: prompt tiled/truncated to context_length 2048 (clamped to the model maximum) and prefilled once per arm outside the sampler; 10 iterations x 256 greedy tokens decoded from the cached KV prefix",
+      "dataset_dois": [],
+      "notes": "No session measured with the decode-only protocol is archived under data/ yet. Runs at context_length != 2048, non-transformers engines or legacy generation-window reports are separate classes."
+    }
+  },
   "files": [
     {
       "path": "data/coverage_matrix.csv",
       "url": "https://quantenergy.tech/data/coverage_matrix.csv",
       "title": "Coverage matrix: every measurement on one grid",
       "kind": "roll-up",
+      "layer": "legacy",
+      "comparability_class": "legacy-rollup",
       "description": "Not a session: a derived roll-up of every other file here plus build/measured.csv and data/replications/*.json (measured basis only), aggregated into (quantization method x GPU architecture) x model size. One row per non-empty cell with unweighted mean, full min-max range, measurement count, cards involved, thermal mode, provenance (maintainer or @handle + issue link), and paired mean delta-perplexity where it exists. Starts with reproducibility header lines: generated_at, source_commit, schema_version.",
       "gpu": null,
       "gpu_arch": null,
@@ -26,6 +157,8 @@
       "url": "https://quantenergy.tech/data/measured.csv",
       "title": "measured.csv (basis-labelled): input for the paper's tables and figures",
       "kind": "roll-up",
+      "layer": "legacy",
+      "comparability_class": "legacy-rollup",
       "description": "The measured.csv the manuscript's table/figure scripts (build/make_tables.py, build/make_figures.py) consume: the site's fitted-curve anchors plus the supplementary sessions the paper tables quote, each row carrying a basis label (28 measured, 1 estimated - the INT8 row whose FP16 baseline was back-derived because the report itself was not kept) and explicit n/trial notes. Derived from build/measured.csv and the archived sessions; not an independent measurement.",
       "gpu": null,
       "gpu_arch": null,
@@ -43,6 +176,8 @@
       "url": "https://quantenergy.tech/data/rtx4090_llamacpp_window_comparison_2026-09-24.csv",
       "title": "RTX 4090 llama.cpp session, re-cut over three windows (per run)",
       "kind": "session",
+      "layer": "legacy",
+      "comparability_class": "llama-cpp-multi-window",
       "description": "The 45 runs of the 2026-09-03 v2 session re-integrated over three measurement windows: whole-process (NVML hardware counter), generation window (counter energy allocated by the 100 Hz trace, cut where power leaves the ~70 W load plateau at 0.5x run-max, sustained), and the published decode-only differenced figure. Thresholds 0.40/0.55/0.60 carried per run. Built by build/make_window_comparison.py, which asserts the whole-process and decode-only columns reproduce the published summary before writing anything.",
       "gpu": "RTX 4090",
       "gpu_arch": "ada",
@@ -63,6 +198,8 @@
       "url": "https://quantenergy.tech/data/rtx4090_llamacpp_window_comparison_2026-09-24.summary.csv",
       "title": "RTX 4090 llama.cpp session, window comparison summary",
       "kind": "summary",
+      "layer": "legacy",
+      "comparability_class": "llama-cpp-multi-window",
       "description": "Per arm and output length: mean energies per window and Q4_0-vs-F16 percentages for all of them - whole-process counter, generation window at thresholds 0.40/0.50/0.55/0.60, and the decode-only differenced figure. The 0.40 column is flagged as not meaningful for the 64-token Q4_0 arms (their ~150 W peak puts 0.4x max below the load plateau).",
       "gpu": "RTX 4090",
       "gpu_arch": "ada",
@@ -80,6 +217,8 @@
       "url": "https://quantenergy.tech/data/rtx4090_bnb_2026-09-25.csv",
       "title": "RTX 4090 bitsandbytes NF4 re-test of the 3B crossover anchor, per-trial",
       "kind": "session",
+      "layer": "legacy",
+      "comparability_class": "legacy-generation-window",
       "description": "Qwen2.5-3B NF4 vs FP16, three independent trials on two physical RTX 4090 cards (trial A on GPU-7c81f257; B and C on GPU-ccb89dd1, after the rental instance migrated hosts across the trial-A restart): +3.5 / +0.7 / +0.5%, mean +1.6%. Confirms the July +0.8% break-even anchor at 3B on Ada, closes the -15.1% paired-session reading as an outlier, and shows the RTX 5090 stack flip did not reproduce on Ada. Current stack (torch 2.14.0 / CUDA 13.0 / bitsandbytes 0.50.2 - the same versions as the RTX 5090 2026-09-20 session, deliberately), schema 1.3 reports with power-trace sidecars, 28 C cold starts, no locked clocks or power caps. Kept out of build/measured.csv on purpose: single-version, no pooling.",
       "gpu": "RTX 4090",
       "gpu_arch": "ada",
@@ -98,6 +237,8 @@
       "url": "https://quantenergy.tech/data/rtx4090_bnb_2026-09-25.summary.csv",
       "title": "RTX 4090 bitsandbytes NF4 3B re-test, per-card summary",
       "kind": "summary",
+      "layer": "legacy",
+      "comparability_class": "legacy-generation-window",
       "description": "Per card and overall: mean/min/max vs-FP16, absolute energies, power and throughput. Same-card session spread (B vs C on card-2) is 0.2 pp while the card-to-card gap (A vs B) is 2.8 pp - an order of magnitude apart, and the first quantitative evidence on this site for the 'multiple physical cards per architecture' v1.0 requirement.",
       "gpu": "RTX 4090",
       "gpu_arch": "ada",
@@ -113,6 +254,8 @@
       "url": "https://quantenergy.tech/data/uncertainty_report_2026-09-25.csv",
       "title": "Repeatability ledger: how many sessions and cards sit behind each cell",
       "kind": "roll-up",
+      "layer": "legacy",
+      "comparability_class": "legacy-rollup",
       "description": "Derived, not a session: one row per measured configuration with the number of sessions and physical cards behind it, the observed min-max spread, the scope of that spread (within-session replicates / across-restart sessions / across-cards sessions / single trial) and its status against the v1.0 bar of >= 3 sessions or >= 2 cards. Exactly one configuration currently meets the bar - RTX 4090 Qwen2.5-3B NF4, n=3 across two cards, spread 3.0 pp - everything else is still pending, most of it at n=1 or at n=2 within one session. Read it as a to-do list of what needs repeating, not as error bars.",
       "gpu": null,
       "gpu_arch": null,
@@ -130,6 +273,8 @@
       "url": "https://quantenergy.tech/data/rtx4090_anchor_2026-09-30.csv",
       "title": "RTX 4090 anchors re-measured on the 2026-07-24 stack, per run",
       "kind": "session",
+      "layer": "legacy",
+      "comparability_class": "legacy-generation-window",
       "description": "Qwen2-1.5B and Qwen2-7B at FP16 / NF4 / INT8, two trials per arm on one RTX 4090 — the four cells this site already had anchors for, re-measured on the same software stack those anchors came from: torch 2.4.1+cu121 / transformers 4.46.3 / bitsandbytes 0.45.5 / accelerate 1.0.1 — the versions recorded for the 2026-07-24 RTX 4090 session that supplies the Ada rows in build/measured.csv (Python version not recorded in this archive). Every report carries matches_reference_pins: false; that flag compares against the container image's default pins (bnb 0.43.3, what the 2026-08 sessions used), not against the July rows this repeats. Read as the same-stack repeat it is: against July, NF4 1.5B moves +15.11% -> +22.6% and INT8 1.5B +180.73% -> +197.05%, while NF4 7B -28.46% -> -28.25% and INT8 7B +49.54% -> +50.75% agree within 1.2 points. The trial-to-trial ranges inside this session are 0.1-4.5 pp and the FP16 baselines agree to 0.26% (1.5B) and 0.50% (7B). The reports are schema 1.3, schema-valid but NOT protocol-conformant: they carry no window, decoding or arm-order record (the arm order below is recovered from timestamps, FP16 -> NF4 -> INT8, fixed, not randomized). Card identity and start temperature come from a single environment snapshot, not per-run logs. Kept out of build/measured.csv and the coverage matrix on purpose: folding repeats into either changes published numbers and is a separate, visible decision.",
       "gpu": "RTX 4090",
       "gpu_arch": "ada",
@@ -148,6 +293,8 @@
       "url": "https://quantenergy.tech/data/rtx4090_anchor_2026-09-30.summary.csv",
       "title": "RTX 4090 anchor re-measurement on a third stack, per cell",
       "kind": "summary",
+      "layer": "legacy",
+      "comparability_class": "legacy-generation-window",
       "description": "One row per (model, precision) cell at n=2: mean/min/max vs-FP16 and the trial-to-trial range - 4.5 pp for INT8 1.5B, 0.6 pp for NF4 1.5B, 1.3 pp for INT8 7B, 0.1 pp for NF4 7B - plus paired delta-perplexity (NF4 costs +6.9% at 1.5B and +12.1% at 7B; INT8 +0.48% and +1.07%).",
       "gpu": "RTX 4090",
       "gpu_arch": "ada",
@@ -163,6 +310,8 @@
       "url": "https://quantenergy.tech/data/rtx5090_bnb_2026-09-20.csv",
       "title": "RTX 5090 bitsandbytes session, per-run (NF4/INT8, 0.5-7B)",
       "kind": "session",
+      "layer": "legacy",
+      "comparability_class": "legacy-generation-window",
       "description": "Five models from 0.5B to 7B on one RTX 5090 (Blackwell, 32 GB, driver 580.76.05), NF4 and INT8 against a per-session FP16 baseline, run twice with a full instance restart between sessions A and B, so every cell is n=2 across restarts. 256 tokens x 10 iterations, 2 warm-ups, greedy, NVML at 10 Hz, ecocompute-energy/1.1 reports. The 1.1B model is TinyLlama-1.1B-intermediate-step-1431k-3T (not the Chat variant).",
       "gpu": "RTX 5090",
       "gpu_arch": "blackwell",
@@ -183,6 +332,8 @@
       "url": "https://quantenergy.tech/data/rtx5090_bnb_2026-09-20.summary.csv",
       "title": "RTX 5090 bitsandbytes session, A-vs-B summary",
       "kind": "summary",
+      "layer": "legacy",
+      "comparability_class": "legacy-generation-window",
       "description": "Session A vs session B per cell: vs-FP16 percentages, absolute energies, throughputs and delta-perplexity. Across the ten cells |A-B| averages 2.1 pp and peaks at 5.2 pp (INT8 3B); NF4 cells agree within 1.9 pp. That is the restart noise floor to attach to any single cell.",
       "gpu": "RTX 5090",
       "gpu_arch": "blackwell",
@@ -200,6 +351,8 @@
       "url": "https://quantenergy.tech/data/rtx5090_fp8_torchao_2026-09-20.csv",
       "title": "RTX 5090 FP8 (torchao) track, per-cell",
       "kind": "session",
+      "layer": "legacy",
+      "comparability_class": "generation-only-standalone",
       "description": "Same card, different track: standalone bench_fp8_rtx5090.py with torchao 0.18.0, weight-only and dynamic act+weight FP8, three samples per cell, own same-run FP16 baseline. Both FP8 paths cost energy at every size because they decode 2-6x slower than FP16. One 1.1B weight-only cell generated only 177 of 768 tokens (flagged short_generation).",
       "gpu": "RTX 5090",
       "gpu_arch": "blackwell",
@@ -218,6 +371,8 @@
       "url": "https://quantenergy.tech/data/rtx4090_llamacpp_gguf_v2_2026-09-03.csv",
       "title": "RTX 4090 llama.cpp GGUF session v2, per-run (the one to quote)",
       "kind": "session",
+      "layer": "legacy",
+      "comparability_class": "llama-cpp-decode-only-differenced",
       "description": "One rented RTX 4090 (Ada, 450 W), llama.cpp b10643, Llama-3.1-8B-Instruct, three GGUF files (F16, Q4_0 ours, Q4_0 the MLPerf Client v2.0 file) x three output lengths (64/320/576) x five replicates = 45 runs, randomized order, forced cooldown to idle before every run. Energy is the NVML hardware energy counter over the whole llama-cli process; a 100 Hz power trace was recorded alongside as a cross-check.",
       "gpu": "RTX 4090",
       "gpu_arch": "ada",
@@ -238,6 +393,8 @@
       "url": "https://quantenergy.tech/data/rtx4090_llamacpp_gguf_v2_2026-09-03.summary.csv",
       "title": "RTX 4090 llama.cpp GGUF session v2, summary",
       "kind": "summary",
+      "layer": "legacy",
+      "comparability_class": "llama-cpp-decode-only-differenced",
       "description": "Per-arm decode-only energy, throughput, decode power, delta-vs-F16 and perplexity. Q4_0 saves 62-63% per token while drawing MORE power than F16 (296-319 W vs 273 W) - the saving is throughput, not lower power.",
       "gpu": "RTX 4090",
       "gpu_arch": "ada",
@@ -255,6 +412,8 @@
       "url": "https://quantenergy.tech/data/rtx4090_llamacpp_gguf_2026-08-31.csv",
       "title": "RTX 4090 llama.cpp GGUF first pass, per-run (superseded)",
       "kind": "session",
+      "layer": "legacy",
+      "comparability_class": "llama-cpp-decode-only-differenced",
       "description": "The provisional first pass: 18 runs, fixed F16-ours-MLPerf order, no cooldown (16 of 18 runs started on 145-248 W of tail from the previous run), unverified token counts. Superseded by the v2 session above and kept published so the correction is auditable.",
       "gpu": "RTX 4090",
       "gpu_arch": "ada",
@@ -271,6 +430,8 @@
       "url": "https://quantenergy.tech/data/rtx4090_llamacpp_gguf_2026-08-31.summary.csv",
       "title": "RTX 4090 llama.cpp GGUF first pass, summary (superseded)",
       "kind": "summary",
+      "layer": "legacy",
+      "comparability_class": "llama-cpp-decode-only-differenced",
       "description": "Per-arm summary of the provisional session; the v2 rerun moved the headline by about 1.7 points. Read as a record of the first pass, not as current numbers.",
       "gpu": "RTX 4090",
       "gpu_arch": "ada",
@@ -287,6 +448,8 @@
       "url": "https://quantenergy.tech/data/rtx4090_paired_energy_quality_2026-08-19.csv",
       "title": "RTX 4090 paired energy+quality session (5 sizes x NF4/INT8)",
       "kind": "session",
+      "layer": "legacy",
+      "comparability_class": "legacy-generation-window",
       "description": "Ten measured configurations from one RTX 4090 session via ecocompute-mlcube (schema 1.1), each row carrying its own FP16 energy baseline AND teacher-forcing perplexity for both the quantized model and the baseline, from the same run. n=1 per configuration; no thermal block (added later in schema 1.2), so thermal state is unknown - do not difference against steady-thermal runs.",
       "gpu": "RTX 4090",
       "gpu_arch": "ada",
@@ -305,6 +468,8 @@
       "url": "https://quantenergy.tech/data/rtx4090_int8_repeats_2026-08-20.csv",
       "title": "RTX 4090 INT8 repeat session, per-run (n=3 per size)",
       "kind": "session",
+      "layer": "legacy",
+      "comparability_class": "legacy-generation-window",
       "description": "The same INT8 configurations run three times each on the same instance the day after the paired session, to size run-to-run noise: CV of delta-E% is 0.6-3.9%, thirty to fifty times smaller than the cross-session gap. Absolute joules drifted 12-17% lower overnight while delta-E% held - compare FP16-normalised deltas, not absolute joules.",
       "gpu": "RTX 4090",
       "gpu_arch": "ada",
@@ -323,6 +488,8 @@
       "url": "https://quantenergy.tech/data/rtx4090_int8_repeats_2026-08-20.summary.csv",
       "title": "RTX 4090 INT8 repeat session, summary (mean/SD/CV per size)",
       "kind": "summary",
+      "layer": "legacy",
+      "comparability_class": "legacy-generation-window",
       "description": "Mean, SD and CV per size for INT8 delta-vs-FP16, absolute energy and the FP16 baseline. The noise floor the site attaches to any single-cell comparison on this protocol.",
       "gpu": "RTX 4090",
       "gpu_arch": "ada",
@@ -340,6 +507,8 @@
       "url": "https://quantenergy.tech/data/replications/2026-08-23-gkgoing-rtx3050ti-tinyllama-nf4.energy.json",
       "title": "Community replication: RTX 3050 Ti laptop, TinyLlama-1.1B, NF4",
       "kind": "replication",
+      "layer": "legacy",
+      "comparability_class": "legacy-generation-window",
       "description": "First external replication, contributed 2026-08-23: an unmodified ecocompute-mlcube energy.json from a laptop RTX 3050 Ti (Ampere, 60 W limit). Published as received; the report's own basis/measurement_source fields say what it is.",
       "gpu": "RTX 3050 Ti (laptop)",
       "gpu_arch": "ampere",
@@ -355,6 +524,8 @@
       "url": "https://quantenergy.tech/data/replications/2026-11-10-oliveryanghoo-v100s-tinyllama-nf4.energy.json",
       "title": "Community replication: Tesla V100S, TinyLlama-1.1B, NF4",
       "kind": "replication",
+      "layer": "legacy",
+      "comparability_class": "legacy-generation-window",
       "description": "Second external replication, contributed 2026-11-10: an unmodified ecocompute-mlcube energy.json from a Tesla V100S-PCIE-32GB (Volta) - the project's first Volta-architecture data. First externally produced natively protocol-conformant reports (post-#29 container, thermal block t=c). Disclosed deviation: torch 2.6.0+cu124 (the pinned CUDA-13 stack ships no sm70 wheel). Published as received.",
       "gpu": "Tesla V100S-PCIE-32GB",
       "gpu_arch": "volta",
@@ -370,6 +541,8 @@
       "url": "https://quantenergy.tech/data/replications/2026-11-10-oliveryanghoo-v100s-qwen25-3b-nf4.energy.json",
       "title": "Community replication: Tesla V100S, Qwen2.5-3B, NF4",
       "kind": "replication",
+      "layer": "legacy",
+      "comparability_class": "legacy-generation-window",
       "description": "Second external replication, contributed 2026-11-10: Qwen2.5-3B NF4 on a Tesla V100S-PCIE-32GB (Volta), -7.9% vs FP16 - the strongest saving in the Volta set. Same session and disclosed torch deviation as the TinyLlama run. Published as received.",
       "gpu": "Tesla V100S-PCIE-32GB",
       "gpu_arch": "volta",
@@ -385,6 +558,8 @@
       "url": "https://quantenergy.tech/data/replications/2026-11-10-oliveryanghoo-v100s-qwen25-7b-nf4.energy.json",
       "title": "Community replication: Tesla V100S, Qwen2.5-7B, NF4",
       "kind": "replication",
+      "layer": "legacy",
+      "comparability_class": "legacy-generation-window",
       "description": "Second external replication, contributed 2026-11-10: Qwen2.5-7B NF4 on a Tesla V100S-PCIE-32GB (Volta), -3.6% vs FP16. Same session and disclosed torch deviation as the TinyLlama run. Published as received.",
       "gpu": "Tesla V100S-PCIE-32GB",
       "gpu_arch": "volta",
@@ -400,6 +575,8 @@
       "url": "https://quantenergy.tech/data/llamacpp_v2_traces/",
       "title": "RTX 4090 llama.cpp v2 session, raw per-run power traces",
       "kind": "raw-traces",
+      "layer": "legacy",
+      "comparability_class": "full-run-power-trace",
       "description": "The 45 per-run JSONs the rented 4090 wrote on 2026-09-03: full 100 Hz power_trace_w / temp_trace_c for every run (F16, Q4_0 ours, Q4_0 the MLPerf Client v2.0 file x 64/320/576 tokens x 5 replicates), plus the NVML counter aggregate and wall time. The Zenodo record 10.5281/zenodo.22295184 archived only the aggregate CSVs, so these traces are vendored here to make the window re-analysis (rtx4090_llamacpp_window_comparison_2026-09-24) reproducible from the repo alone.",
       "gpu": "RTX 4090",
       "gpu_arch": "ada",
@@ -418,14 +595,20 @@
       "title": "The curve-fitting dataset (2026-07 sessions)",
       "description": "29 anchors, five cards: the FP16 absolute energies and quantization deltas the site's fitted crossover curves are built from. Carried in the main dataset; the original seed rows are archived as v1.1.0. Not pooled with the later supplementary sessions - those are cited by their own DOIs.",
       "url": "https://quantenergy.tech/build/measured.csv",
-      "doi": "10.5281/zenodo.24709376"
+      "doi": "10.5281/zenodo.24709376",
+      "layer": "legacy",
+      "comparability_class": "legacy-generation-window"
     },
     {
       "path": "curves.json",
       "title": "Fitted crossover-curve parameters",
       "description": "The dE%(N) = A - S*(x/(1+x)) parameters per architecture and precision, as used by the in-browser estimator (/estimate).",
       "url": "https://quantenergy.tech/curves.json",
-      "doi": null
+      "doi": null,
+      "layer": "legacy",
+      "derived_from": [
+        "legacy-generation-window"
+      ]
     },
     {
       "path": "schema/quantization-energy-report-schema.yaml",
@@ -440,36 +623,47 @@
       "name": "EcoCompute measured dataset (main)",
       "concept_doi": "10.5281/zenodo.19647289",
       "version_doi": "10.5281/zenodo.24709376",
+      "layer": "legacy",
+      "relation": "main dataset; includes the v1.1.0 seed rows",
       "covers": "the published dataset behind every number on the site; includes the v1.1.0 seed rows behind build/measured.csv and the fitted curves"
     },
     {
       "name": "EcoCompute measured dataset v1.1.0 (seed rows)",
       "concept_doi": "10.5281/zenodo.19647289",
       "version_doi": "10.5281/zenodo.19647290",
+      "layer": "legacy",
+      "relation": "superseded seed rows, included in the main dataset v1.2.0",
       "covers": "the no-GPU reference values: the 2026-07 anchor rows the fitted curves interpolate"
     },
     {
       "name": "RTX 4090 deep dive",
       "concept_doi": "10.5281/zenodo.22019741",
       "version_doi": "10.5281/zenodo.22037483",
+      "layer": "legacy",
+      "relation": "supplement to the main dataset; never pooled into it",
       "covers": "rtx4090_paired_energy_quality_2026-08-19 and rtx4090_int8_repeats_2026-08-20, with the raw energy.json reports"
     },
     {
       "name": "RTX 4090 llama.cpp GGUF v2 session",
       "concept_doi": "10.5281/zenodo.22295183",
       "version_doi": "10.5281/zenodo.22295184",
+      "layer": "legacy",
+      "relation": "supplement (separate llama.cpp runtime/workload class)",
       "covers": "rtx4090_llamacpp_gguf_v2_2026-09-03, with raw run records, scripts, environment snapshot and model hashes"
     },
     {
       "name": "RTX 5090 session (bnb + FP8 tracks)",
       "concept_doi": "10.5281/zenodo.22855132",
       "version_doi": "10.5281/zenodo.22855133",
+      "layer": "legacy",
+      "relation": "supplement to the main dataset; never pooled into it",
       "covers": "rtx5090_bnb_2026-09-20 and rtx5090_fp8_torchao_2026-09-20, with the raw reports, both scripts and the environment snapshot"
     }
   ],
   "notes": [
     "Measurement windows differ across these files and the difference is not small: re-integrating one llama.cpp session over different windows moved the 64-token delta-vs-F16 by ~11-13 points while the 576-token figures agreed within ~2. Every energy claim should name its window AND its output length.",
     "The bitsandbytes container rows are the legacy container generation window: NVML sampling starts after the model is loaded, quantized and warmed up, and each of the 10 iterations re-runs the prompt prefill inside the window (idle power not subtracted). They were earlier described on this site as whole-process at a fixed output length; the container source (ecocompute-mlcube entrypoint.py, measure_once) shows that label was wrong. Current main, the schema-1.4-r13 container/quickstart assets and the pinned Colab notebook measure decode-only - prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler, then 10x256 greedy tokens from the cached KV prefix - which is a separate comparability class from these legacy rows and from the v1.1.0 anchors until reference curves are refreshed. From container schema 1.3, runs can opt into a power-trace sidecar so the window can be re-cut post hoc.",
-    "All figures are GPU-package joules from NVML software telemetry: no CPU, DRAM, PSU, wall AC power, PUE or CO2e. Nothing here is an MLPerf result or a certified benchmark."
+    "All figures are GPU-package joules from NVML software telemetry: no CPU, DRAM, PSU, wall AC power, PUE or CO2e. Nothing here is an MLPerf result or a certified benchmark.",
+    "Data layers (schema 1.1): every indexed file carries layer (legacy or decode-only) and comparability_class; layers are never pooled. All files archived to date are legacy, because they predate the schema-1.4-r13 decode-only window; the decode-only layer currently has no archived session. version_correspondence maps each layer to its protocol text, report schema, container assets and dataset DOIs."
   ]
 }

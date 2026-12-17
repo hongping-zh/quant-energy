@@ -25,8 +25,20 @@ encoded here:
     site called these rows "whole-process"; the container source shows that
     label was wrong.
 
-Fail loudly if a file appears under data/ without curated metadata, so the
-index can never silently drift out of date.
+Schema 1.1 (2026-12-17) makes the layer split machine-readable:
+
+  * `layer` is `legacy` (everything published before the decode-only cut:
+    v1.1.0 anchors, r12-and-earlier container/quickstart sessions and the
+    standalone/llama.cpp studies) or `decode-only` (schema-1.4-r13 container,
+    current main, pinned Colab notebook; no archived files yet);
+  * `comparability_class` names the exact window/workload rule inside a
+    layer, so a legacy table can never masquerade as decode-only (the
+    llama.cpp "decode-only by differencing" study is its own historical class);
+  * `version_correspondence` maps each layer to its protocol text, report
+    schema, container assets and dataset DOIs.
+
+Fail loudly if a file appears under data/ without curated metadata or without a
+comparability class, so the index can never silently drift out of date.
 
     python3 build/make_data_index.py
 """
@@ -38,6 +50,116 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://quantenergy.tech"
 LICENSE = "CC BY 4.0"
+
+# ---------------------------------------------------------------------------
+# Data layers and comparability classes (schema 1.1, 2026-12-17).
+# A layer is the top-level split a reader must never pool across; a class is
+# the exact window/workload rule inside a layer. Every indexed file names
+# exactly one class, and the class fixes its layer.
+# ---------------------------------------------------------------------------
+LAYER_INFO = {
+    "legacy": {
+        "label": "Legacy layer (pre-r13)",
+        "status": "historical",
+        "summary": (
+            "Everything published before the decode-only cut: v1.1.0 anchors, "
+            "r12-and-earlier container/quickstart sessions, and standalone or "
+            "llama.cpp studies. The dominant class is the legacy container "
+            "generation window (per-iteration prompt prefill inside the "
+            "window); every file also names its own comparability_class. Never "
+            "pool with the decode-only layer."
+        ),
+        "not_comparable_with": ["decode-only"],
+    },
+    "decode-only": {
+        "label": "Decode-only layer (schema-1.4-r13 onward)",
+        "status": "current",
+        "summary": (
+            "Measurements from the decode-only protocol: schema-1.4-r13 "
+            "container/quickstart assets, current main and the pinned Colab "
+            "notebook. Prompt tiled/truncated to context_length 2048 (clamped "
+            "to the model maximum) and prefilled once per arm outside the "
+            "sampler, then 10 iterations x 256 greedy tokens decoded from the "
+            "cached KV prefix. Separate comparability class from the legacy "
+            "layer; no session is archived under data/ yet."
+        ),
+        "not_comparable_with": ["legacy"],
+    },
+}
+
+COMPARABILITY_CLASSES = {
+    "legacy-generation-window": {
+        "layer": "legacy",
+        "label": "Legacy container generation window (per-iteration prompt prefill)",
+        "summary": (
+            "The v1.1.0 anchors, r12-and-earlier container/quickstart assets and "
+            "the pre-r13 supplementary sessions: NVML sampling starts after "
+            "load, quantization and warm-up, and each of the 10 iterations "
+            "re-runs the prompt prefill inside the window. Comparable only "
+            "with other runs of this class; never pooled with decode-only-2048."
+        ),
+        "prefill_inside_window": True,
+    },
+    "legacy-rollup": {
+        "layer": "legacy",
+        "label": "Derived roll-up over legacy-layer sessions",
+        "summary": (
+            "Not a primary measurement: a table or report derived from "
+            "legacy-layer sessions (and, for coverage_matrix.csv, the llama.cpp "
+            "generation-window re-cut row). Its rows inherit the limitations of "
+            "their source classes and are not comparable with decode-only-2048."
+        ),
+    },
+    "generation-only-standalone": {
+        "layer": "legacy",
+        "label": "Standalone generation-only track (torchao FP8)",
+        "summary": (
+            "The 2026-09-20 torchao FP8 script with its own same-run FP16 "
+            "baselines and a generation-only window; comparable inside that "
+            "file only, not with the bitsandbytes rows or decode-only-2048."
+        ),
+    },
+    "llama-cpp-decode-only-differenced": {
+        "layer": "legacy",
+        "label": "llama.cpp decode-only by differencing E(576)-E(64)",
+        "summary": (
+            "The 2026-09 llama.cpp GGUF study: one 576-token generation per "
+            "run, weight-load term differenced out. Despite the local "
+            "'decode-only' label it is a different runtime and workload shape, "
+            "not the schema-1.4-r13 container decode-only class."
+        ),
+    },
+    "llama-cpp-multi-window": {
+        "layer": "legacy",
+        "label": "llama.cpp session re-cut over three windows",
+        "summary": (
+            "The 2026-09-03 llama.cpp runs re-integrated whole-process, "
+            "generation-only and decode-only side by side; a window-comparison "
+            "artefact, not a session to pool with either layer."
+        ),
+    },
+    "full-run-power-trace": {
+        "layer": "legacy",
+        "label": "Full-run power traces (re-cuttable)",
+        "summary": (
+            "Raw per-run llama.cpp power traces covering the whole process; the "
+            "window can be re-cut post hoc, so the trace itself belongs to no "
+            "single window class."
+        ),
+    },
+    "decode-only-2048": {
+        "layer": "decode-only",
+        "label": "Decode-only (schema-1.4-r13 / current main / pinned Colab)",
+        "summary": (
+            "Prompt tiled/truncated to context_length 2048 (clamped to the "
+            "model maximum) and prefilled once per arm outside the sampler, "
+            "then 10 iterations x 256 greedy tokens decoded from the cached KV "
+            "prefix. Comparable only with runs of this class at the same "
+            "context_length and engine class; no archived files under data/ yet."
+        ),
+        "prefill_inside_window": False,
+    },
+}
 
 # Files that live under data/ but are not datasets (index/README themselves).
 NON_DATA_FILES = {"README.md", "index.json"}
@@ -597,6 +719,35 @@ DIRS = [
     },
 ]
 
+# One comparability class per indexed file/directory. The class fixes the layer;
+# adding a file without an entry here fails the build.
+COMPARABILITY_BY_PATH = {
+    "data/coverage_matrix.csv": "legacy-rollup",
+    "data/measured.csv": "legacy-rollup",
+    "data/rtx4090_llamacpp_window_comparison_2026-09-24.csv": "llama-cpp-multi-window",
+    "data/rtx4090_llamacpp_window_comparison_2026-09-24.summary.csv": "llama-cpp-multi-window",
+    "data/rtx4090_bnb_2026-09-25.csv": "legacy-generation-window",
+    "data/rtx4090_bnb_2026-09-25.summary.csv": "legacy-generation-window",
+    "data/uncertainty_report_2026-09-25.csv": "legacy-rollup",
+    "data/rtx4090_anchor_2026-09-30.csv": "legacy-generation-window",
+    "data/rtx4090_anchor_2026-09-30.summary.csv": "legacy-generation-window",
+    "data/rtx5090_bnb_2026-09-20.csv": "legacy-generation-window",
+    "data/rtx5090_bnb_2026-09-20.summary.csv": "legacy-generation-window",
+    "data/rtx5090_fp8_torchao_2026-09-20.csv": "generation-only-standalone",
+    "data/rtx4090_llamacpp_gguf_v2_2026-09-03.csv": "llama-cpp-decode-only-differenced",
+    "data/rtx4090_llamacpp_gguf_v2_2026-09-03.summary.csv": "llama-cpp-decode-only-differenced",
+    "data/rtx4090_llamacpp_gguf_2026-08-31.csv": "llama-cpp-decode-only-differenced",
+    "data/rtx4090_llamacpp_gguf_2026-08-31.summary.csv": "llama-cpp-decode-only-differenced",
+    "data/rtx4090_paired_energy_quality_2026-08-19.csv": "legacy-generation-window",
+    "data/rtx4090_int8_repeats_2026-08-20.csv": "legacy-generation-window",
+    "data/rtx4090_int8_repeats_2026-08-20.summary.csv": "legacy-generation-window",
+    "data/replications/2026-08-23-gkgoing-rtx3050ti-tinyllama-nf4.energy.json": "legacy-generation-window",
+    "data/replications/2026-11-10-oliveryanghoo-v100s-tinyllama-nf4.energy.json": "legacy-generation-window",
+    "data/replications/2026-11-10-oliveryanghoo-v100s-qwen25-3b-nf4.energy.json": "legacy-generation-window",
+    "data/replications/2026-11-10-oliveryanghoo-v100s-qwen25-7b-nf4.energy.json": "legacy-generation-window",
+    "data/llamacpp_v2_traces": "full-run-power-trace",
+}
+
 # Site datasets that live outside data/ but belong in an open-data index.
 RELATED = [
     {
@@ -611,6 +762,8 @@ RELATED = [
         ),
         "url": SITE + "/build/measured.csv",
         "doi": "10.5281/zenodo.24709376",
+        "layer": "legacy",
+        "comparability_class": "legacy-generation-window",
     },
     {
         "path": "curves.json",
@@ -621,6 +774,8 @@ RELATED = [
         ),
         "url": SITE + "/curves.json",
         "doi": None,
+        "layer": "legacy",
+        "derived_from": ["legacy-generation-window"],
     },
     {
         "path": "schema/quantization-energy-report-schema.yaml",
@@ -636,6 +791,8 @@ ARCHIVES = [
         "name": "EcoCompute measured dataset (main)",
         "concept_doi": "10.5281/zenodo.19647289",
         "version_doi": "10.5281/zenodo.24709376",
+        "layer": "legacy",
+        "relation": "main dataset; includes the v1.1.0 seed rows",
         "covers": (
             "the published dataset behind every number on the site; includes "
             "the v1.1.0 seed rows behind build/measured.csv and the fitted curves"
@@ -645,6 +802,8 @@ ARCHIVES = [
         "name": "EcoCompute measured dataset v1.1.0 (seed rows)",
         "concept_doi": "10.5281/zenodo.19647289",
         "version_doi": "10.5281/zenodo.19647290",
+        "layer": "legacy",
+        "relation": "superseded seed rows, included in the main dataset v1.2.0",
         "covers": (
             "the no-GPU reference values: the 2026-07 anchor rows the fitted "
             "curves interpolate"
@@ -654,6 +813,8 @@ ARCHIVES = [
         "name": "RTX 4090 deep dive",
         "concept_doi": "10.5281/zenodo.22019741",
         "version_doi": "10.5281/zenodo.22037483",
+        "layer": "legacy",
+        "relation": "supplement to the main dataset; never pooled into it",
         "covers": (
             "rtx4090_paired_energy_quality_2026-08-19 and "
             "rtx4090_int8_repeats_2026-08-20, with the raw energy.json reports"
@@ -663,6 +824,8 @@ ARCHIVES = [
         "name": "RTX 4090 llama.cpp GGUF v2 session",
         "concept_doi": "10.5281/zenodo.22295183",
         "version_doi": "10.5281/zenodo.22295184",
+        "layer": "legacy",
+        "relation": "supplement (separate llama.cpp runtime/workload class)",
         "covers": (
             "rtx4090_llamacpp_gguf_v2_2026-09-03, with raw run records, scripts, "
             "environment snapshot and model hashes"
@@ -672,12 +835,78 @@ ARCHIVES = [
         "name": "RTX 5090 session (bnb + FP8 tracks)",
         "concept_doi": "10.5281/zenodo.22855132",
         "version_doi": "10.5281/zenodo.22855133",
+        "layer": "legacy",
+        "relation": "supplement to the main dataset; never pooled into it",
         "covers": (
             "rtx5090_bnb_2026-09-20 and rtx5090_fp8_torchao_2026-09-20, with the "
             "raw reports, both scripts and the environment snapshot"
         ),
     },
 ]
+
+VERSION_CORRESPONDENCE = {
+    "legacy": {
+        "status": "historical",
+        "protocol": (
+            "EcoCompute Protocol v1.1 (issued 2026-09-25; DOI "
+            "10.5281/zenodo.22958675, concept 10.5281/zenodo.22958674); the "
+            "v1.1.0 seed rows follow the implicit v1.0 protocol"
+        ),
+        "report_schema": [
+            "ecocompute-energy/1.2",
+            "ecocompute-energy/1.3",
+            "ecocompute-energy/1.4",
+        ],
+        "container_assets": (
+            "schema-1.4-r12 and earlier; standalone scripts; llama.cpp studies"
+        ),
+        "measurement_window": (
+            "legacy generation window (per-iteration prompt prefill inside the "
+            "window) for container, anchor, replication and roll-up rows; "
+            "per-file comparability_class names standalone and llama.cpp classes"
+        ),
+        "dataset_dois": [
+            "10.5281/zenodo.19647290",
+            "10.5281/zenodo.24709376",
+            "10.5281/zenodo.22037483",
+            "10.5281/zenodo.22295184",
+            "10.5281/zenodo.22855133",
+        ],
+        "notes": (
+            "All datasets archived to date belong to this layer. The RTX 5090 "
+            "archive also carries a standalone FP8 track (generation-only-standalone) "
+            "and the llama.cpp archive uses differenced decode-only; neither is "
+            "the schema-1.4-r13 container decode-only class."
+        ),
+    },
+    "decode-only": {
+        "status": "current",
+        "protocol": (
+            "EcoCompute Protocol v1.1 live text amended 2026-12-17 for the "
+            "decode-only window; the frozen Zenodo v1.1 record predates r13 and "
+            "an independent protocol version release is pending"
+        ),
+        "report_schema": ["ecocompute-energy/1.4"],
+        "container_assets": (
+            "schema-1.4-r13 "
+            "(ghcr.io/hongping-zh/ecocompute-mlcube@sha256:"
+            "7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d; "
+            "run-v7 one-liner); current main; pinned Colab notebook"
+        ),
+        "measurement_window": (
+            "decode-only: prompt tiled/truncated to context_length 2048 "
+            "(clamped to the model maximum) and prefilled once per arm outside "
+            "the sampler; 10 iterations x 256 greedy tokens decoded from the "
+            "cached KV prefix"
+        ),
+        "dataset_dois": [],
+        "notes": (
+            "No session measured with the decode-only protocol is archived "
+            "under data/ yet. Runs at context_length != 2048, non-transformers "
+            "engines or legacy generation-window reports are separate classes."
+        ),
+    },
+}
 
 NOTES = [
     (
@@ -707,6 +936,14 @@ NOTES = [
         "All figures are GPU-package joules from NVML software telemetry: no CPU, "
         "DRAM, PSU, wall AC power, PUE or CO2e. Nothing here is an MLPerf result "
         "or a certified benchmark."
+    ),
+    (
+        "Data layers (schema 1.1): every indexed file carries layer (legacy or "
+        "decode-only) and comparability_class; layers are never pooled. All "
+        "files archived to date are legacy, because they predate the "
+        "schema-1.4-r13 decode-only window; the decode-only layer currently has "
+        "no archived session. version_correspondence maps each layer to its "
+        "protocol text, report schema, container assets and dataset DOIs."
     ),
 ]
 
@@ -742,16 +979,28 @@ def file_stats(path):
     return {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(), "rows": rows}
 
 
+def comparability_for(path):
+    cls = COMPARABILITY_BY_PATH.get(path)
+    if cls is None:
+        raise SystemExit("no comparability_class for indexed path: %s" % path)
+    if cls not in COMPARABILITY_CLASSES:
+        raise SystemExit("unknown comparability_class %r for %s" % (cls, path))
+    return cls, COMPARABILITY_CLASSES[cls]["layer"]
+
+
 def index_entry(meta):
     path = meta["path"]
     full = os.path.join(ROOT, path.replace("/", os.sep))
     if not os.path.exists(full):
         raise SystemExit("indexed file missing on disk: %s" % path)
+    cls, layer = comparability_for(path)
     entry = {
         "path": path,
         "url": "%s/%s" % (SITE, path),
         "title": meta["title"],
         "kind": meta["kind"],
+        "layer": layer,
+        "comparability_class": cls,
         "description": meta["description"],
         "gpu": meta.get("gpu"),
         "gpu_arch": meta.get("gpu_arch"),
@@ -789,11 +1038,14 @@ def dir_entry(meta):
     full = os.path.join(ROOT, path.replace("/", os.sep))
     if not os.path.isdir(full):
         raise SystemExit("indexed directory missing on disk: %s" % path)
+    cls, layer = comparability_for(path)
     entry = {
         "path": path + "/",
         "url": "%s/%s/" % (SITE, path),
         "title": meta["title"],
         "kind": meta["kind"],
+        "layer": layer,
+        "comparability_class": cls,
         "description": meta["description"],
         "gpu": meta.get("gpu"),
         "gpu_arch": meta.get("gpu_arch"),
@@ -827,6 +1079,24 @@ def check_complete_coverage():
             on_disk.add(rel)
     missing = sorted(on_disk - indexed - dir_covered)
     stale = sorted(indexed - on_disk)
+    all_indexed = set(indexed)
+    for dmeta in DIRS:
+        all_indexed.add(dmeta["path"])
+    no_class = sorted(all_indexed - set(COMPARABILITY_BY_PATH))
+    extra_class = sorted(set(COMPARABILITY_BY_PATH) - all_indexed)
+    if no_class:
+        raise SystemExit(
+            "indexed paths without a comparability_class (add them to "
+            "COMPARABILITY_BY_PATH in build/make_data_index.py):\n  "
+            + "\n  ".join(no_class))
+    if extra_class:
+        raise SystemExit(
+            "COMPARABILITY_BY_PATH names paths that are not indexed:\n  "
+            + "\n  ".join(extra_class))
+    for cls, info in COMPARABILITY_CLASSES.items():
+        if info.get("layer") not in LAYER_INFO:
+            raise SystemExit(
+                "comparability_class %r names unknown layer %r" % (cls, info.get("layer")))
     if missing:
         raise SystemExit(
             "data/ contains files without index metadata (add them to FILES or DIRS "
@@ -839,13 +1109,27 @@ def check_complete_coverage():
 
 def render():
     import datetime
+    entries = [index_entry(m) for m in FILES] + [dir_entry(m) for m in DIRS]
+    layers = []
+    for layer_id, info in LAYER_INFO.items():
+        layer = {"id": layer_id}
+        layer.update(info)
+        layer["comparability_classes"] = [
+            cls for cls, cinfo in COMPARABILITY_CLASSES.items()
+            if cinfo.get("layer") == layer_id
+        ]
+        layer["files"] = [e["path"] for e in entries if e["layer"] == layer_id]
+        layers.append(layer)
     index = {
-        "schema": "quantenergy/data-index/1.0",
+        "schema": "quantenergy/data-index/1.1",
         "generated_utc": datetime.datetime.now(datetime.timezone.utc)
             .strftime("%Y-%m-%dT%H:%M:%SZ"),
         "site": SITE,
         "license": LICENSE,
-        "files": [index_entry(m) for m in FILES] + [dir_entry(m) for m in DIRS],
+        "layers": layers,
+        "comparability_classes": COMPARABILITY_CLASSES,
+        "version_correspondence": VERSION_CORRESPONDENCE,
+        "files": entries,
         "related": RELATED,
         "archives": ARCHIVES,
         "notes": NOTES,

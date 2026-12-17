@@ -155,6 +155,18 @@
           v1.2.0 already has RTX 5090 NF4 rows: the same card crosses at ~4.8B on the v1.1.0 stack
                               and at ~1.8B (raw) on this session's newer stack
                               -> a crossover belongs to the card-stack pair, not to either alone; do not pool</pre>
+    <p class="meta"><b>Data layers and version correspondence (2026-12-17).</b> Every dataset archived so far belongs to the
+    <b>legacy</b> layer: v1.1.0 anchors, <code>schema-1.4-r12</code>-and-earlier container sessions, and standalone or
+    llama.cpp studies, whose dominant comparability class is the legacy container generation window (per-iteration prompt
+    prefill inside the window). The <code>schema-1.4-r13</code> container and quickstart assets, current <code>main</code>
+    and the pinned Colab notebook measure <b>decode-only</b> (a 2048-token prompt prefilled once per arm outside the
+    sampler, then 10&times;256 tokens from the cached KV prefix) and form a separate layer; no decode-only session is
+    archived yet and none may be pooled with the legacy DOIs above. The machine-readable mapping — layer → protocol text /
+    report schema / container assets / dataset DOIs — is in
+    <a href="/data/index.json"><code>data/index.json</code></a> (schema <code>quantenergy/data-index/1.1</code>,
+    <code>version_correspondence</code>). The frozen Zenodo Protocol v1.1 record (2026-09-25) predates the decode-only cut;
+    the live specification carries the 2026-12-17 disclosure until an independent protocol version is issued.</p>
+
     <p>Concretely: <b>supplements</b> means the RTX 4090 run adds coverage v1.2.0 does not have (INT8 on Ada, and 7B
     on Ada) at a lower repeat count, so it is a deep dive rather than a replacement — and if you quote a
     figure from the RTX 4090 column, cite it; otherwise cite v1.2.0. <b>Supersedes</b> means v1 should no longer be
