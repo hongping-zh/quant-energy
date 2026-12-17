@@ -140,7 +140,7 @@
       <p style="margin:0 0 8px"><b>Core submission</b> (2048-token decode-only protocol class):</p>
       <ul style="margin:0 0 12px;padding-left:20px">
         <li><code>context_length = 2048</code>, engine <code>transformers</code> (or absent)</li>
-        <li>Report declares <code>measurement.window_class: "decode-only"</code> (schema 1.4; Protocol v1.2 §4.4) and states the window in <code>measurement.window_note</code>; reports from the released r13 container carry the prose note only and are unclassified until rerun. Still a new class until curves are refreshed under this protocol</li>
+        <li>Report declares <code>measurement.window_class: "decode-only"</code> (schema 1.4; Protocol v1.2 §4.4), declares top-level <code>protocol_version</code> <code>ecocompute-protocol/1.2</code> or later (§4.4.5; required for a measured decode-only report, missing or older fails closed), and states the window in <code>measurement.window_note</code>; reports from the released r13 container carry the prose note only, lack both fields and are unclassified until rerun. Still a new class until curves are refreshed under this protocol</li>
       </ul>
       <p style="margin:0 0 8px"><b>Exploratory / separate comparability class:</b></p>
       <ul style="margin:0;padding-left:20px">

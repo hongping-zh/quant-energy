@@ -166,9 +166,9 @@ sha256sum -c SHA256SUMS &amp;&amp; bash quickstart.sh</div>
       <div class="card">
         <table>
           <tr><th>层级</th><th>当前版本</th><th>DOI / Release</th><th>作用</th></tr>
-          <tr><td>协议</td><td>v1.2（站点版）</td><td>Zenodo 归档/DOI 待补 · 已归档 v1.1：<a href="https://doi.org/10.5281/zenodo.22958675" target="_blank" rel="noopener">10.5281/zenodo.22958675</a></td><td>规范性要求（decode-only 默认；<code>measurement.window_class</code>）</td></tr>
-          <tr><td>报告 Schema</td><td><code>ecocompute-energy/1.4</code></td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13" target="_blank" rel="noopener">GitHub release schema-1.4-r13</a></td><td>机器校验</td></tr>
-          <tr><td>容器</td><td>schema-1.4-r13</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13" target="_blank" rel="noopener">GitHub release · 镜像 digest 见 release 说明</a></td><td>可执行测量</td></tr>
+          <tr><td>协议</td><td>v1.2（站点版）</td><td>Zenodo 归档/DOI 待补 · 已归档 v1.1：<a href="https://doi.org/10.5281/zenodo.22958675" target="_blank" rel="noopener">10.5281/zenodo.22958675</a></td><td>规范性要求（decode-only 默认；<code>measurement.window_class</code>；<code>protocol_version</code>）</td></tr>
+          <tr><td>报告 Schema</td><td><code>ecocompute-energy/1.4</code></td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13" target="_blank" rel="noopener">GitHub release schema-1.4-r13</a></td><td>机器校验（r13 早于 <code>window_class</code> 与 <code>protocol_version</code>）</td></tr>
+          <tr><td>容器</td><td>schema-1.4-r13</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13" target="_blank" rel="noopener">GitHub release · 镜像 digest 见 release 说明</a></td><td>可执行测量（r13 仅写 <code>window_note</code>）</td></tr>
           <tr><td>主数据集</td><td>v1.2.0</td><td><a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a></td><td>公开测量数据（360+ 配置）</td></tr>
           <tr><td>补充包</td><td>RTX 4090 深测 v3</td><td><a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">10.5281/zenodo.22037483</a></td><td>深度复测（Ada）：重复性、同测困惑度</td></tr>
         </table>
@@ -184,7 +184,7 @@ sha256sum -c SHA256SUMS &amp;&amp; bash quickstart.sh</div>
       </details>
       <details>
         <summary>我没有 GPU，能用吗？</summary>
-        <p>能。在线估算器纯前端、零硬件；要拿到自己的实测数字，一个免费的 Colab T4 就够（20–35 分钟）。notebook 是同一套 Protocol v1.2 decode-only 测量的独立实现（2048-token prompt 每个 arm 只在采样窗口外 prefill 一次，再从缓存 KV 前缀 decode 10×256 个 greedy token），写盘前会对照固定的 <code>schema-1.4-r13</code> schema 与校验器验证，产出 <code>ecocompute-energy/1.4</code> 报告（声明 <code>measurement.window_class: "decode-only"</code> 与 <code>ecocompute-protocol/1.2</code>）；它记录 Colab 实际软件栈，不等同于容器镜像及其固定依赖集。当前 <code>main</code>、固定 Colab notebook 与 <code>schema-1.4-r13</code> 容器/quickstart 资产都测 decode-only，而 v1.1.0 anchor 与 r12 及更早的容器/quickstart 资产仍是旧 generation-window（每次迭代都重新 prefill），两者不直接可比，见<a href="/contribute/#comparability">可比性说明</a>。</p>
+        <p>能。在线估算器纯前端、零硬件；要拿到自己的实测数字，一个免费的 Colab T4 就够（20–35 分钟）。notebook 是同一套 Protocol v1.2 decode-only 测量的独立实现（2048-token prompt 每个 arm 只在采样窗口外 prefill 一次，再从缓存 KV 前缀 decode 10×256 个 greedy token），写盘前会对照固定的 <code>schema-1.4-r13</code> schema 与校验器验证，产出 <code>ecocompute-energy/1.4</code> 报告（声明 <code>measurement.window_class: "decode-only"</code> 与顶层 <code>protocol_version: "ecocompute-protocol/1.2"</code>）；它记录 Colab 实际软件栈，不等同于容器镜像及其固定依赖集。当前 <code>main</code>、固定 Colab notebook 与 <code>schema-1.4-r13</code> 容器/quickstart 资产都测 decode-only，而 v1.1.0 anchor 与 r12 及更早的容器/quickstart 资产仍是旧 generation-window（每次迭代都重新 prefill），两者不直接可比，见<a href="/contribute/#comparability">可比性说明</a>。</p>
       </details>
       <details>
         <summary>结果能指导生产环境吗？</summary>

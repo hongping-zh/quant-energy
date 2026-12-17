@@ -113,6 +113,12 @@
       sampler; the Protocol v1.2 default) or <code>legacy-generation-window</code> (per-iteration prompt prefill inside
       the window). A measured report without the field is not protocol-conformant, and prose in
       <code>measurement.window_note</code> never substitutes for it.</li>
+      <li><b>Protocol version:</b> a measured <code>decode-only</code> report <b>MUST</b> also declare the top-level
+      string <code>protocol_version</code> = <code>ecocompute-protocol/1.2</code> (or later, pattern
+      <code>^ecocompute-protocol/[0-9]+\.[0-9]+$</code>; §4.4.5). The schema checks the pattern; the semantic validator
+      fails closed when the field is missing or older, while legacy v1.1 reports may omit it. Current <code>main</code>
+      writes <code>ecocompute-protocol/1.2</code> on every report; the released r13 schema and validator predate the
+      field but accept it as an additive property.</li>
       <li><b>Required in the report:</b> GPU and architecture, driver, runtime/engine and version, model and
       <code>params_b</code>, precision, batch size, context length, J/token, tok/s, mean package watts — schema
       <code>ecocompute-energy/1.4</code>, validated by <code>tools/validate.py</code> (1.3 added power-trace sidecars
