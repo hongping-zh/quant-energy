@@ -258,8 +258,10 @@
       measure decode-only (2048-token prompt prefilled once per arm outside the sampler; 10×256 tokens decoded
       from the cached KV prefix), a separate comparability class until these reference curves are refreshed.
       Conforming measured reports declare <code>measurement.window_class</code> (<code>decode-only</code> or
-      <code>legacy-generation-window</code>, Protocol v1.2 §4.4); reports from the released r13 container carry the
-      decode-only window in <code>window_note</code> only and are unclassified until rerun.
+      <code>legacy-generation-window</code>, Protocol v1.2 §4.4) and, for decode-only runs, top-level
+      <code>protocol_version</code> <code>ecocompute-protocol/1.2</code> or later (§4.4.5); reports from the released
+      r13 container carry the decode-only window in <code>window_note</code> only, lack both fields, and are
+      unclassified until rerun.
       The llama.cpp row stays below a rule because it is a <em>different runtime and workload shape</em> —
       one 576-token generation per run against the container's 10×256 tokens — same window, still not one benchmark.
       All of it is GPU-package power, not wall AC, and none of it is a certified benchmark result.

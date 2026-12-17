@@ -875,7 +875,7 @@ sha256sum -c SHA256SUMS && bash quickstart.sh</div>
         <div style="flex:1;min-width:220px;border:1px solid rgba(56,189,248,.5);background:rgba(56,189,248,.05);border-radius:12px;padding:14px 14px 12px">
           <div style="font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px">rung 2</div>
           <div style="font-weight:700;color:var(--accent);margin-bottom:6px">protocol-conformant</div>
-          <p class="chartnote" style="margin:0">Every Protocol v1.2 MUST holds: NVML sampling ≥ 10&nbsp;Hz <em>achieved</em>, same-session FP16 baseline, machine-readable <code>measurement.window_class</code> declared (<code>decode-only</code> or <code>legacy-generation-window</code>), thermal state and decoding/window/arm-order recorded. Checked by <code>validate.py --profile v1.1-core</code>.</p>
+          <p class="chartnote" style="margin:0">Every Protocol v1.2 MUST holds: NVML sampling ≥ 10&nbsp;Hz <em>achieved</em>, same-session FP16 baseline, machine-readable <code>measurement.window_class</code> declared (<code>decode-only</code> or <code>legacy-generation-window</code>), top-level <code>protocol_version</code> <code>ecocompute-protocol/1.2</code> or later on a measured decode-only report, thermal state and decoding/window/arm-order recorded. Checked by <code>validate.py --profile v1.1-core</code>.</p>
         </div>
         <div style="flex:1;min-width:220px;border:1px solid rgba(52,211,153,.5);background:rgba(52,211,153,.05);border-radius:12px;padding:14px 14px 12px">
           <div style="font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px">rung 3</div>
@@ -938,9 +938,9 @@ sha256sum -c SHA256SUMS && bash quickstart.sh</div>
         <h2>Version matrix — what you are actually running</h2>
         <table class="vmx">
           <tr><th>Layer</th><th>Current version</th><th>DOI / release</th><th>Role</th></tr>
-          <tr><td>Protocol</td><td>v1.2 (site edition)</td><td>Zenodo DOI pending · archived v1.1: <a href="https://doi.org/10.5281/zenodo.22958675" target="_blank" rel="noopener">10.5281/zenodo.22958675</a></td><td>Normative requirements (decode-only default; <code>measurement.window_class</code>)</td></tr>
-          <tr><td>Report schema</td><td><code>ecocompute-energy/1.4</code></td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13" target="_blank" rel="noopener">GitHub release schema-1.4-r13</a></td><td>Machine validation</td></tr>
-          <tr><td>Container</td><td>schema-1.4-r13</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13" target="_blank" rel="noopener">GitHub release · image digest in the release notes</a></td><td>Executable measurement</td></tr>
+          <tr><td>Protocol</td><td>v1.2 (site edition)</td><td>Zenodo DOI pending · archived v1.1: <a href="https://doi.org/10.5281/zenodo.22958675" target="_blank" rel="noopener">10.5281/zenodo.22958675</a></td><td>Normative requirements (decode-only default; <code>measurement.window_class</code>; <code>protocol_version</code>)</td></tr>
+          <tr><td>Report schema</td><td><code>ecocompute-energy/1.4</code></td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13" target="_blank" rel="noopener">GitHub release schema-1.4-r13</a></td><td>Machine validation (r13 predates <code>window_class</code> and <code>protocol_version</code>)</td></tr>
+          <tr><td>Container</td><td>schema-1.4-r13</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13" target="_blank" rel="noopener">GitHub release · image digest in the release notes</a></td><td>Executable measurement (r13 emits <code>window_note</code> only)</td></tr>
           <tr><td>Main dataset</td><td>v1.2.0</td><td><a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a></td><td>Published measurements (360+ configurations)</td></tr>
           <tr><td>Supplement</td><td>RTX 4090 deep dive v3</td><td><a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">10.5281/zenodo.22037483</a></td><td>Deep re-test (Ada): repeatability, paired perplexity</td></tr>
         </table>

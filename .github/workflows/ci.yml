@@ -37,6 +37,11 @@ jobs:
       - name: headline claims vs estimator (Python + JS)
         run: python3 build/test_headlines.py
 
+      # Protocol v1.2 current-main pins and protocol_version claims must match
+      # the spec, changelog and reader pages; the r13 notebook pins stay put.
+      - name: protocol pins and protocol_version consistency
+        run: python3 build/check_protocol_pins.py
+
       # The committed coverage matrix CSV must still equal a fresh
       # regeneration from the published source CSVs and replication reports.
       # (--check skips matplotlib, so it needs no extra packages in CI.)
