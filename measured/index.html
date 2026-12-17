@@ -254,14 +254,15 @@
       prompt inside the sampler window (this grid once mislabelled them whole-process); the llama.cpp row is re-cut
       from its archived 100&nbsp;Hz power traces
       (<a href="/data/rtx4090_llamacpp_window_comparison_2026-09-24.summary.csv" target="_blank" rel="noopener">window comparison</a>).
-      Current <code>main</code>, the pinned Colab notebook and the schema-1.4-r13 container and quickstart assets
+      Current <code>main</code>, the pinned Colab notebook and the schema-1.4-r14 container and quickstart assets
       measure decode-only (2048-token prompt prefilled once per arm outside the sampler; 10×256 tokens decoded
       from the cached KV prefix), a separate comparability class until these reference curves are refreshed.
       Conforming measured reports declare <code>measurement.window_class</code> (<code>decode-only</code> or
       <code>legacy-generation-window</code>, Protocol v1.2 §4.4) and, for decode-only runs, top-level
-      <code>protocol_version</code> <code>ecocompute-protocol/1.2</code> or later (§4.4.5); reports from the released
-      r13 container carry the decode-only window in <code>window_note</code> only, lack both fields, and are
-      unclassified until rerun.
+      <code>protocol_version</code> <code>ecocompute-protocol/1.2</code> or later (§4.4.5). The schema-1.4-r14 container
+      and quickstart assets write both fields and current <code>main</code> requires them; the r13 assets also
+      measured decode-only, but reports from the released r13 container carry the decode-only window in
+      <code>window_note</code> only, lack both fields, and are unclassified until rerun.
       The llama.cpp row stays below a rule because it is a <em>different runtime and workload shape</em> —
       one 576-token generation per run against the container's 10×256 tokens — same window, still not one benchmark.
       All of it is GPU-package power, not wall AC, and none of it is a certified benchmark result.
@@ -539,7 +540,7 @@
       <code>transformers 4.57.6</code> · <code>bitsandbytes 0.50.2</code> · driver 595.71.05 — the current stack, same
       as the <a href="#rtx5090-2026-09">5090 re-test</a>.</li>
       <li><b>Quality probe corpus SHA-256:</b> <code>22ac091a6383740d30f8e41ae144032c873c772db5e1c901112c1c330fdc5504</code>.</li>
-      <li><b>One-container command:</b> <code>mkdir -p out && docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/out:/workspace/outputs" ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d energy_estimate --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --params_b 1.1 --precision INT8 --gpu_arch auto --output_dir /workspace/outputs</code> — writes a schema-validated <code>energy.json</code>; drop it into <a href="/replications/">/replications/</a> to overlay it on the curve. (The image's default user is unprivileged; <code>--user</code> makes the report land in a directory you own. Or skip Docker entirely with the <a href="/container/">verified quickstart</a>.)</li>
+      <li><b>One-container command:</b> <code>mkdir -p out && docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/out:/workspace/outputs" ghcr.io/hongping-zh/ecocompute-mlcube@sha256:04667168955463e3e0d6cb078c741e1e6956c8f0c258326fc9581b3b45d6529e energy_estimate --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --params_b 1.1 --precision INT8 --gpu_arch auto --output_dir /workspace/outputs</code> — writes a schema-validated <code>energy.json</code>; drop it into <a href="/replications/">/replications/</a> to overlay it on the curve. (The image's default user is unprivileged; <code>--user</code> makes the report land in a directory you own. Or skip Docker entirely with the <a href="/container/">verified quickstart</a>.)</li>
     </ul>
   </div>
 
@@ -583,7 +584,8 @@
     labels every published file with a <code>layer</code> and a <code>comparability_class</code>. Everything archived under
     <code>data/</code> today is <b>legacy</b> (pre-r13): legacy generation-window container rows plus the standalone FP8
     and llama.cpp studies, each its own comparability class. Decode-only runs from the
-    <code>schema-1.4-r13</code> container and quickstart, current <code>main</code> and the pinned Colab notebook are the
+    <code>schema-1.4-r14</code> container and quickstart (the r13 container also measured decode-only but predates
+    the machine-readable fields, so its reports are unclassified until rerun), current <code>main</code> and the pinned Colab notebook are the
     separate <b>decode-only</b> layer; no such session is archived under <code>data/</code> yet, and none may be pooled
     with the legacy rows until reference curves are refitted. The same file carries the
     <code>version_correspondence</code> map from each layer to its protocol, report schema, container assets and dataset DOIs.

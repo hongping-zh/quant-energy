@@ -51,7 +51,7 @@
     <tr><td>License</td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td></tr>
     <tr><td>Validation</td><td><code>ecocompute-energy/1.2</code> or later (live: <code>1.4</code>)</td></tr>
     <tr><td>Archive</td><td>Zenodo deposit pending; cite this site edition by URL <a href="https://quantenergy.tech/spec/ecocompute-protocol-v1.2.html">quantenergy.tech/spec/ecocompute-protocol-v1.2.html</a> until archived. The archived v1.1 record stays at <a href="https://doi.org/10.5281/zenodo.22958675">DOI 10.5281/zenodo.22958675</a></td></tr>
-    <tr><td>Machine contract</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/schema/energy.schema.json"><code>ecocompute-mlcube/schema/energy.schema.json</code></a> and <a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/tools/validate.py"><code>tools/validate.py</code></a> on current <code>main</code> after r13 — SHA-256 <code>026f2ca8…18c57408</code> and <code>db0763af…3fc9c07f</code> over the LF blobs (full pins and the released r13 artifact hashes in §5.1)</td></tr>
+    <tr><td>Machine contract</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/schema/energy.schema.json"><code>ecocompute-mlcube/schema/energy.schema.json</code></a> and <a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/tools/validate.py"><code>tools/validate.py</code></a> in the <code>schema-1.4-r14</code> release and on current <code>main</code> — SHA-256 <code>026f2ca8…18c57408</code> and <code>db0763af…3fc9c07f</code> over the LF blobs (full pins and the released r13 historical hashes in §5.1)</td></tr>
   </table>
 </header>
 
@@ -87,7 +87,7 @@ exists, cite this site edition by URL; for legacy generation-window reports the 
 remains the historical citation. Dataset DOIs and protocol citations are separate and correspond
 through the version table (§8).</p>
 <p>The latest archived <strong>software</strong> record on Zenodo remains release r11
-(<a href="https://doi.org/10.5281/zenodo.25240683">10.5281/zenodo.25240683</a>); r12, r13 and this v1.2 site
+(<a href="https://doi.org/10.5281/zenodo.25240683">10.5281/zenodo.25240683</a>); r12, r13, r14 and this v1.2 site
 edition have no Zenodo deposit yet.</p>
 <h2>1. Introduction</h2>
 <h3>1.1 Scope</h3>
@@ -124,8 +124,9 @@ RFC 2119 and RFC 8174 when, and only when, they appear in all capitals.</p>
 <li><strong>Decode-only window</strong> — the v1.2 default generation window: the prompt is tiled or truncated to
   <code>context_length</code> (default 2048, clamped to the model's maximum positions) and prefilled <strong>once
   per arm outside the sampler window</strong>; each measured iteration decodes from the cached KV prefix.
-  Current <code>main</code>, the pinned Colab notebook and the <code>schema-1.4-r13</code> container and quickstart
-  assets measure decode-only. Its machine-readable class is <code>decode-only</code>.</li>
+  The <code>schema-1.4-r14</code> container and quickstart assets measure decode-only like current <code>main</code>
+  and the pinned Colab notebook (the r13 assets also measured decode-only but predate the
+  machine-readable fields). Its machine-readable class is <code>decode-only</code>.</li>
 <li><strong>Legacy generation-window</strong> — the pre-v1.2 window in which the prompt is re-prefilled inside
   every measured iteration and that prefill energy is included in the reported figure. The v1.1.0
   anchors and r12-and-earlier container/quickstart assets are legacy generation-window runs; their
@@ -136,12 +137,12 @@ RFC 2119 and RFC 8174 when, and only when, they appear in all capitals.</p>
 <li><strong><code>protocol_version</code></strong> — the optional top-level string (schema 1.4, pattern
   <code>^ecocompute-protocol/[0-9]+\.[0-9]+$</code>) naming the protocol revision a report claims to follow. A
   measured decode-only report MUST declare <code>ecocompute-protocol/1.2</code> or later; the semantic validator
-  fails closed when it is missing or older, while legacy v1.1 reports may omit it. Current <code>main</code>
-  writes <code>ecocompute-protocol/1.2</code> on every report.</li>
+  fails closed when it is missing or older, while legacy v1.1 reports may omit it. The r14 release
+  and current <code>main</code> write <code>ecocompute-protocol/1.2</code> on every report.</li>
 <li><strong>Unclassified report</strong> — a measured report without <code>measurement.window_class</code>. It fails closed
   for protocol conformance and MUST NOT be pooled with decode-only runs; reports from the released
   <code>schema-1.4-r13</code> image predate the field and are unclassified until rerun with a build that
-  writes it.</li>
+  writes it (<code>schema-1.4-r14</code> or current <code>main</code>).</li>
 <li><strong>Thermal mode</strong> — <code>cold</code> (cool to idle, fixed warm-up, measure) or <code>steady</code> (keep warming until
   three consecutive readings fall within 2 °C, then measure a hot card). Two different
   measurements, not two spellings of one.</li>
@@ -218,8 +219,8 @@ generation-window anchors; such numbers are not comparable with decode-only repo
 <ol>
 <li>Single-stream decode, <strong>batch 1</strong>.</li>
 <li><strong>256 generated tokens</strong> per run; 10 decode iterations after a warm-up; greedy decoding.</li>
-<li>The context length MUST be recorded. On the decode-only protocol (the v1.2 default; current
-   <code>main</code>, the pinned Colab notebook and the <code>schema-1.4-r13</code> container and quickstart assets) the
+<li>The context length MUST be recorded. On the decode-only protocol (the v1.2 default; the
+   <code>schema-1.4-r14</code> container and quickstart assets, current <code>main</code> and the pinned Colab notebook) the
    prompt is tiled or truncated to <code>context_length</code> (default 2048, clamped to the model's maximum
    positions) and prefilled once per arm outside the measurement window; each measured iteration
    decodes from the cached KV prefix. The prompt length and prefill energy are then not part of
@@ -258,8 +259,8 @@ generation-window anchors; such numbers are not comparable with decode-only repo
    semantic validator fails closed when a decode-only report omits the field or claims a version
    older than <code>1.2</code> (a §4.4 protocol violation, not protocol-conformant). The legacy class is only
    for runs that actually re-prefilled inside every measured iteration, and legacy v1.1 reports
-   may omit <code>protocol_version</code>; current <code>main</code> writes <code>ecocompute-protocol/1.2</code> on every report it
-   emits.</li>
+   may omit <code>protocol_version</code>; the <code>schema-1.4-r14</code> release and current <code>main</code> write
+   <code>ecocompute-protocol/1.2</code> on every report they emit.</li>
 </ol>
 <h3 id="s4-5-report-validation">4.5 Report contents and validation — MUST</h3>
 <ol>
@@ -345,9 +346,10 @@ windows would grade the wrong quantity and produce false failures or false passe
 every answer with <code>window_class: "legacy-generation-window"</code> and state in text and tool
 descriptions that the curves are fitted to legacy generation-window anchors and are not comparable
 to decode-only runs. The pinned Colab notebook writes <code>measurement.window_class: "decode-only"</code>
-and <code>protocol_version: "ecocompute-protocol/1.2"</code>. The released r13 schema and validator predate
-both fields but accept additive properties, so those notebook reports still validate against the
-pinned r13 artifacts.</p>
+and <code>protocol_version: "ecocompute-protocol/1.2"</code> and validates against the pinned
+<code>schema-1.4-r14</code> schema and validator, which require both fields. The released r13 schema and
+validator predate both fields but accept additive properties, so those notebook reports still
+validate against the pinned r13 artifacts as well.</p>
 <p>"Valid" is not one binary. A report is graded at the highest level it satisfies, and each level
 is checked by a different mechanism:</p>
 <table class="grid">
@@ -390,37 +392,38 @@ has been emitted since r9/r10. Reports from before those blocks existed (includi
 own 2026-09-25 re-test) grade as schema-valid but not protocol-conformant, which the validator
 states rather than hides. A report produced by the released <code>schema-1.4-r13</code> container states the
 decode-only window only in <code>measurement.window_note</code> and has no <code>window_class</code> or <code>protocol_version</code>;
-under v1.2 it is schema-valid but unclassified and not protocol-conformant.</p>
+under v1.2 it is schema-valid but unclassified and not protocol-conformant. A report produced by
+the <code>schema-1.4-r14</code> release or current <code>main</code> declares both fields and can reach protocol-conformant.</p>
 <h3 id="s5-1-pinned-artifacts">5.1 Pinned artifacts</h3>
-<p>GitHub links in this document resolve to <code>main</code> for readability; <code>main</code> moves. This v1.2 site
-edition has not been cut as a tagged release or Zenodo deposit. The hashes below pin the current
-<code>main</code> implementation (post-r13, carrying the additive <code>measurement.window_class</code> and top-level
-<code>protocol_version</code> changes) and, for reference, the released <code>schema-1.4-r13</code> artifacts that the
-published image was built from. The r13 schema has no <code>additionalProperties</code> restriction and the r13
-validator ignores unknown keys, so a report that declares both additive fields still validates
-against the pinned r13 artifacts even though those artifacts predate both fields. The next tagged
-release is expected to carry the v1.2 schema/validator and write the class and protocol version from
-the container itself; until then, the released r13 image measures decode-only and declares it in
-<code>window_note</code> only.</p>
+<p>The pins below are the <code>schema-1.4-r14</code> release artifacts (release commit <code>eb59786</code>; tag <code>schema-1.4-r14</code>
+on the digest-pinning follow-up commit <code>6a3dcf4</code>) and, for reference, the released <code>schema-1.4-r13</code>
+artifacts that the r13 image was built from. <code>schema-1.4-r14</code> is the first tagged release that writes and
+enforces the v1.2 window class and protocol version. The pinned image digest
+<code>ghcr.io/hongping-zh/ecocompute-mlcube@sha256:04667168955463e3e0d6cb078c741e1e6956c8f0c258326fc9581b3b45d6529e</code>
+was CI-built from <code>eb59786</code> (run 50018242479, whose smoke test pulled and validated the built image) and is
+pinned in <code>6a3dcf4</code>; a tag-triggered build from <code>6a3dcf4</code> is a distinct manifest (<code>:0.1.0</code>, <code>:sha-6a3dcf4</code>)
+with identical runtime code, schema and validator. The r13 schema has no <code>additionalProperties</code> restriction
+and the r13 validator ignores unknown keys, so a report that declares both additive fields still validates
+against the pinned r13 artifacts even though those artifacts predate both fields.</p>
 <table class="grid">
 <thead>
 <tr>
 <th>Artifact</th>
-<th>Pin (2026-12-17, current <code>main</code> after r13)</th>
+<th>Pin (2026-12-17, <code>schema-1.4-r14</code> release)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Report schema (current <code>main</code>)</td>
-<td><code>schema/energy.schema.json</code> — SHA-256 <code>026f2ca8e4d1c837c43be13f028298531583a8bd2a0f85eefeae94e618c57408</code> over the LF blob (schema 1.4; additive <code>measurement.window_class</code> enum and optional top-level <code>protocol_version</code> string with pattern <code>^ecocompute-protocol/[0-9]+\.[0-9]+$</code>; no release tag yet)</td>
+<td>Report schema (<code>schema-1.4-r14</code>)</td>
+<td>release <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r14"><code>schema-1.4-r14</code></a> · commit <code>eb59786</code> · <code>schema/energy.schema.json</code> — SHA-256 <code>026f2ca8e4d1c837c43be13f028298531583a8bd2a0f85eefeae94e618c57408</code> over the LF blob (schema 1.4; additive <code>measurement.window_class</code> enum and optional top-level <code>protocol_version</code> string with pattern <code>^ecocompute-protocol/[0-9]+\.[0-9]+$</code>; also on current <code>main</code>)</td>
 </tr>
 <tr>
 <td>Report schema (released r13)</td>
 <td>release <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13"><code>schema-1.4-r13</code></a> · commit <code>98c0ae0</code> · SHA-256 <code>094bec1555f559ada7979bc0a47b0752388f74a237876d4156d0f07f632c7d0f</code> (predates <code>window_class</code> and <code>protocol_version</code>; accepts additive fields; 1.3 reports remain valid)</td>
 </tr>
 <tr>
-<td>Semantic validator (current <code>main</code>)</td>
-<td><code>tools/validate.py</code> — SHA-256 <code>db0763afe1998f5ba9ae9cde423c62c347845ffffc44039aa8b112863fc9c07f</code> over the LF blob (built-in stdlib schema checker; basis-relabel guard; strict §4.1.2 achieved-rate floor at 10.0 Hz with no tolerance; requires <code>measurement.window_class</code> for every measured report and <code>protocol_version</code> <code>ecocompute-protocol/1.2</code>+ on a decode-only report — missing, older or malformed fails closed; no release tag yet)</td>
+<td>Semantic validator (<code>schema-1.4-r14</code>)</td>
+<td><code>tools/validate.py</code> — SHA-256 <code>db0763afe1998f5ba9ae9cde423c62c347845ffffc44039aa8b112863fc9c07f</code> over the LF blob (built-in stdlib schema checker; basis-relabel guard; strict §4.1.2 achieved-rate floor at 10.0 Hz with no tolerance; requires <code>measurement.window_class</code> for every measured report and <code>protocol_version</code> <code>ecocompute-protocol/1.2</code>+ on a decode-only report — missing, older or malformed fails closed; also on current <code>main</code>)</td>
 </tr>
 <tr>
 <td>Semantic validator (released r13)</td>
@@ -428,22 +431,31 @@ the container itself; until then, the released r13 image measures decode-only an
 </tr>
 <tr>
 <td>Reference container image</td>
-<td><code>ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d</code> (CI-built from <code>98c0ae0</code>, the <code>schema-1.4-r13</code> tag commit; non-root default user; ships <code>tools/validate.py</code> and <code>schema/energy.schema.json</code>; measures the decode-only window and states it in <code>window_note</code>; its reports predate <code>window_class</code> and <code>protocol_version</code>, so current <code>main</code> / the next release is needed to emit them)</td>
+<td><code>ghcr.io/hongping-zh/ecocompute-mlcube@sha256:04667168955463e3e0d6cb078c741e1e6956c8f0c258326fc9581b3b45d6529e</code> (CI-built from <code>eb59786</code>, the <code>schema-1.4-r14</code> release commit, pinned in the tagged follow-up <code>6a3dcf4</code>; non-root default user; ships <code>tools/validate.py</code> and <code>schema/energy.schema.json</code>; measures the decode-only window, writes <code>measurement.window_class: "decode-only"</code> and <code>protocol_version: "ecocompute-protocol/1.2"</code>; a tag-triggered build from <code>6a3dcf4</code> is a distinct manifest with identical runtime code, schema and validator)</td>
 </tr>
 <tr>
-<td>Quickstart (pinned run)</td>
-<td>release asset <code>quickstart.sh</code> · SHA-256 <code>13d276ac47cf6d17f3c438509e9af9f2d583090521277071416488491fb970d6</code> · run with <code>ECOCOMPUTE_REF=schema-1.4-r13</code> · accepts <code>ECOCOMPUTE_IMAGE=&lt;image@digest&gt;</code> and <code>ECOCOMPUTE_BATCH_SIZE</code> (the site's <code>run.sh</code> wrapper exports the digest above by default)</td>
+<td>Historical container image (r13)</td>
+<td><code>ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d</code> (CI-built from <code>98c0ae0</code>, the <code>schema-1.4-r13</code> tag commit; measures the decode-only window and states it in <code>window_note</code> only; its reports predate <code>window_class</code> and <code>protocol_version</code> and are unclassified until rerun with <code>schema-1.4-r14</code> or current <code>main</code>)</td>
+</tr>
+<tr>
+<td>Quickstart (<code>schema-1.4-r14</code>)</td>
+<td>release asset <code>quickstart.sh</code> · SHA-256 <code>2d114e94412e9778932b0e2f181db07c7f078e32dc54427a9cc680144ca6bff4</code> (from commit <code>6a3dcf4</code>) · run with <code>ECOCOMPUTE_REF=schema-1.4-r14</code> · accepts <code>ECOCOMPUTE_IMAGE=&lt;image@digest&gt;</code> and <code>ECOCOMPUTE_BATCH_SIZE</code> (the site's <code>run.sh</code> wrapper exports the digest above by default)</td>
+</tr>
+<tr>
+<td>Quickstart (historical r13)</td>
+<td>release asset <code>quickstart.sh</code> · SHA-256 <code>13d276ac47cf6d17f3c438509e9af9f2d583090521277071416488491fb970d6</code> · run with <code>ECOCOMPUTE_REF=schema-1.4-r13</code></td>
 </tr>
 <tr>
 <td>SBOM</td>
-<td><code>sbom.cdx.json</code> (CycloneDX 1.6, from the pinned <code>requirements.lock.txt</code>) — published with the r13 release assets</td>
+<td><code>sbom.cdx.json</code> (CycloneDX 1.6, from the pinned <code>requirements.lock.txt</code>) — published with the r14 release assets, identical bytes to the r13 SBOM (SHA-256 <code>4026d092e894ee4721632916413f2099495566d25e175a3d1207469531812300</code>)</td>
 </tr>
 </tbody>
 </table>
-<p>A claim of "protocol-conformant" against this document is a claim against the current <code>main</code>
-hashes above once a release pins them, or against the next tagged release that supersedes them
-with its own pins. The <code>schema-1.4-r13</code> release artifacts remain valid historical artifacts but
-predate the v1.2 window-class and protocol_version requirements.</p>
+<p>A claim of "protocol-conformant" against this document is a claim against the pinned <code>schema-1.4-r14</code>
+artifacts above (release commit <code>eb59786</code>; the <code>schema-1.4-r14</code> tag tree at <code>6a3dcf4</code> differs only in the
+image digest, release-pin notes and tests) or against a later tagged release that supersedes them with its
+own pins. The <code>schema-1.4-r13</code> release artifacts remain valid historical artifacts but predate the v1.2
+window-class and protocol_version requirements.</p>
 <h2>6. Versioning, Pooling and Comparability</h2>
 <h3 id="s6-1-reports-never-rewritten">6.1 Reports are never rewritten</h3>
 <p>A <code>1.2</code> report stays <code>1.2</code>. If its numbers are re-derived (window re-cut, baseline recomputed),
@@ -461,10 +473,10 @@ MUST NOT be silently pooled into seed counts or fitted curves; versioning is by 
 and the changelog says which counts, if any, a session entered.</p>
 <p>Comparability classes for the measurement window:</p>
 <ul>
-<li><strong>Core class — decode-only, 2048-token prompt, <code>transformers</code> engine.</strong> Current <code>main</code>, the
-  pinned Colab notebook and the <code>schema-1.4-r13</code> container and quickstart assets measure
-  decode-only. A conforming decode-only report declares
-  <code>measurement.window_class: "decode-only"</code>.</li>
+<li><strong>Core class — decode-only, 2048-token prompt, <code>transformers</code> engine.</strong> The <code>schema-1.4-r14</code>
+  container and quickstart assets measure decode-only like current <code>main</code> and the pinned Colab
+  notebook; the released r13 assets also measured decode-only but predate the machine-readable
+  fields. A conforming decode-only report declares <code>measurement.window_class: "decode-only"</code>.</li>
 <li><strong>Legacy generation-window class.</strong> The v1.1.0 anchors and the r12-and-earlier
   container/quickstart assets re-prefilled the prompt inside every measured iteration and
   included that prefill energy; a conforming legacy report declares
@@ -473,8 +485,8 @@ and the changelog says which counts, if any, a session entered.</p>
   non-<code>transformers</code> engine, or with any other workload difference are separate classes and MUST
   NOT be pooled with the core class.</li>
 <li><strong>Unclassified reports.</strong> A measured report with no <code>measurement.window_class</code> (including
-  reports emitted by the released <code>schema-1.4-r13</code> container, which predates the field) MUST NOT
-  be pooled with decode-only runs or treated as protocol-conformant.</li>
+  reports emitted by the released <code>schema-1.4-r13</code> container or the r13 quickstart assets, which
+  predate the field) MUST NOT be pooled with decode-only runs or treated as protocol-conformant.</li>
 </ul>
 <p>A 2048-token decode-only run is <strong>not directly comparable</strong> with the v1.1.0 anchors or
 r12-and-earlier legacy assets: both prompt length and measurement window differ, so it forms a
@@ -498,8 +510,9 @@ least two sessions.</p>
    versions recorded in each report. A statement like "INT8 cost energy at every size we tested"
    is a claim about that backend on those cards, not about INT8 as a format.</li>
 <li>The published curves and anchors are legacy generation-window runs; decode-only reference
-   curves have not been refitted yet, and the released r13 container does not write
-   <code>measurement.window_class</code> or <code>protocol_version</code>.</li>
+   curves have not been refitted yet. The <code>schema-1.4-r14</code> release and current <code>main</code> write
+   <code>measurement.window_class</code> and <code>protocol_version</code>; reports from the released r13 container
+   predate both fields and remain unclassified.</li>
 <li>This is a research protocol, not a certified benchmark.</li>
 </ol>
 <p>What would falsify the central claims this protocol produces: a measured run, from this container
@@ -527,14 +540,14 @@ replications page whether they agree or not.</p>
 <tr>
 <td>Report schema</td>
 <td><code>ecocompute-energy/1.4</code></td>
-<td>current <code>main</code> SHA-256 <code>026f2ca8…18c57408</code>; released <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13">schema-1.4-r13</a></td>
-<td>Machine validation (r13 predates <code>window_class</code> and <code>protocol_version</code>)</td>
+<td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r14">schema-1.4-r14</a> SHA-256 <code>026f2ca8…18c57408</code> (also current <code>main</code>); historical <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13">schema-1.4-r13</a></td>
+<td>Machine validation (r14 enforces <code>window_class</code> and the <code>protocol_version</code> floor; r13 predates <code>window_class</code> and <code>protocol_version</code>)</td>
 </tr>
 <tr>
 <td>Container</td>
-<td>schema-1.4-r13</td>
-<td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13">GitHub release schema-1.4-r13</a> · <code>ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d</code></td>
-<td>Executable measurement (decode-only; emits <code>window_note</code> only; predates <code>window_class</code> and <code>protocol_version</code>)</td>
+<td>schema-1.4-r14</td>
+<td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r14">GitHub release schema-1.4-r14</a> · <code>ghcr.io/hongping-zh/ecocompute-mlcube@sha256:04667168955463e3e0d6cb078c741e1e6956c8f0c258326fc9581b3b45d6529e</code></td>
+<td>Executable measurement (decode-only; writes <code>measurement.window_class: "decode-only"</code> and <code>protocol_version: "ecocompute-protocol/1.2"</code>; the r13 container predates both fields)</td>
 </tr>
 <tr>
 <td>Main dataset</td>
@@ -553,17 +566,19 @@ replications page whether they agree or not.</p>
 <div class="note"><p><strong>Comparability note (2026-12-17):</strong> the measurement window and prompt length both differ across
 classes. The v1.1.0 anchors and the r12-and-earlier container/quickstart assets are
 <strong>legacy generation-window</strong> runs: a nominal ~20-token prompt (before PR #22) was re-prefilled in
-every one of the 10 iterations and included in the reported energy. Current <code>main</code>, the pinned
-Colab notebook and the <code>schema-1.4-r13</code> container and quickstart assets measure <strong>decode-only</strong>:
+every one of the 10 iterations and included in the reported energy. The <code>schema-1.4-r14</code> container
+and quickstart assets measure <strong>decode-only</strong> like current <code>main</code> and the pinned Colab notebook:
 the prompt is tiled or truncated to <code>context_length</code> (2048 by default) and prefilled once per arm
-outside the sampler, then 10 iterations decode 256 greedy tokens from the cached KV prefix. A
+outside the sampler, then 10 iterations decode 256 greedy tokens from the cached KV prefix. The
+<code>schema-1.4-r14</code> release writes <code>measurement.window_class: "decode-only"</code> and
+<code>protocol_version: "ecocompute-protocol/1.2"</code> on every measured report. A
 2048-token decode-only run is <strong>not directly comparable</strong> with the v1.1.0 anchors or r12-and-earlier
 legacy assets — both prompt length and measurement window differ — so it forms a new comparability
 class until reference curves are refreshed under decode-only. Runs at <code>context_length ≠ 2048</code>,
 non-<code>transformers</code> engines, or legacy generation-window reports are exploratory / separate classes.
-The schema-1.4-r13 container and quickstart assets measure decode-only but predate the
+The schema-1.4-r13 container and quickstart assets also measured decode-only but predate the
 machine-readable <code>measurement.window_class</code> field and top-level <code>protocol_version</code>; reports from
-them are unclassified until rerun with current <code>main</code> or a later build.</p></div>
+them are unclassified until rerun with <code>schema-1.4-r14</code> or current <code>main</code>.</p></div>
 <p>The layers above version independently; the detailed correspondence across protocol revisions follows. Each dataset release states, in its metadata, the protocol version its sessions were measured under.</p>
 <table class="grid">
 <thead>
@@ -592,7 +607,7 @@ them are unclassified until rerun with current <code>main</code> or a later buil
 </tr>
 <tr>
 <td><strong>v1.2 (this document, site edition)</strong></td>
-<td><code>1.4</code> with <code>measurement.window_class</code> and top-level <code>protocol_version</code> on current <code>main</code>; released r13 <code>1.4</code> predates the fields</td>
+<td><code>1.4</code> with <code>measurement.window_class</code> and top-level <code>protocol_version</code> in the <code>schema-1.4-r14</code> release and on current <code>main</code>; released r13 <code>1.4</code> predates the fields</td>
 <td><strong>required</strong> (§4.6)</td>
 <td>draft, optional (§4.8)</td>
 <td>same datasets; decode-only archived layer empty until a decode-only deposit exists</td>

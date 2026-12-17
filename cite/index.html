@@ -165,17 +165,22 @@
     <p class="meta"><b>Data layers and version correspondence (2026-12-17).</b> Every dataset archived so far belongs to the
     <b>legacy</b> layer: v1.1.0 anchors, <code>schema-1.4-r12</code>-and-earlier container sessions, and standalone or
     llama.cpp studies, whose dominant comparability class is the legacy container generation window (per-iteration prompt
-    prefill inside the window). The <code>schema-1.4-r13</code> container and quickstart assets, current <code>main</code>
+    prefill inside the window). The <code>schema-1.4-r14</code> container and quickstart assets, current <code>main</code>
     and the pinned Colab notebook measure <b>decode-only</b> (a 2048-token prompt prefilled once per arm outside the
-    sampler, then 10&times;256 tokens from the cached KV prefix) and form a separate layer; no decode-only session is
+    sampler, then 10&times;256 tokens from the cached KV prefix; the r14 container and quickstart assets write both
+    <code>window_class</code> and <code>protocol_version</code>, while the r13 assets also measured decode-only but predate
+    both fields) and form a separate layer; no decode-only session is
     archived yet and none may be pooled with the legacy DOIs above. The machine-readable mapping — layer → protocol text /
     report schema / container assets / dataset DOIs — is in
     <a href="/data/index.json"><code>data/index.json</code></a> (schema <code>quantenergy/data-index/1.1</code>,
     <code>version_correspondence</code>). The frozen Zenodo Protocol v1.1 record (2026-09-25) predates the decode-only cut;
     <a href="/spec/ecocompute-protocol-v1.2.html">Protocol v1.2 (site edition, 2026-12-17)</a> is now the normative text
     for the decode-only default and the machine-readable <code>measurement.window_class</code> and <code>protocol_version</code> requirements, with a Zenodo
-    deposit and DOI pending. Reports from the released <code>schema-1.4-r13</code> image state decode-only in
-    <code>window_note</code> only (no <code>window_class</code> or <code>protocol_version</code>) and are unclassified under v1.2 until rerun with current <code>main</code> or a later build.</p>
+    deposit and DOI pending. Reports from the released <code>schema-1.4-r14</code> image declare
+    <code>measurement.window_class: "decode-only"</code> and <code>protocol_version: "ecocompute-protocol/1.2"</code>;
+    reports from the earlier <code>schema-1.4-r13</code> image state decode-only in <code>window_note</code> only (no
+    <code>window_class</code> or <code>protocol_version</code>) and are unclassified under v1.2 until rerun with
+    <code>schema-1.4-r14</code> or current <code>main</code>.</p>
 
     <p>Concretely: <b>supplements</b> means the RTX 4090 run adds coverage v1.2.0 does not have (INT8 on Ada, and 7B
     on Ada) at a lower repeat count, so it is a deep dive rather than a replacement — and if you quote a
@@ -328,15 +333,15 @@
       <li><a href="https://github.com/hongping-zh/ecocompute-ai" target="_blank" rel="noopener">ecocompute-ai</a> — dataset processing and analysis code</li>
       <li><a href="https://github.com/hongping-zh/quant-energy" target="_blank" rel="noopener">quant-energy</a> — this site, the estimator (<code>estimate.js</code>) and the optional REST API</li>
     </ul>
-    <p class="meta">Since the <code>schema-1.3-r11</code> release the container also has a Zenodo software record — cite the version DOI of the release you ran (or the commit); the concept DOI <a href="https://doi.org/10.5281/zenodo.23974825" target="_blank" rel="noopener">10.5281/zenodo.23974825</a> always resolves to the latest archived version. <code>schema-1.4-r13</code> is published on GitHub; the Zenodo record currently archives <code>schema-1.3-r11</code>.</p>
+    <p class="meta">Since the <code>schema-1.3-r11</code> release the container also has a Zenodo software record — cite the version DOI of the release you ran (or the commit); the concept DOI <a href="https://doi.org/10.5281/zenodo.23974825" target="_blank" rel="noopener">10.5281/zenodo.23974825</a> always resolves to the latest archived version. <code>schema-1.4-r14</code> is published on GitHub (as are <code>schema-1.4-r12</code> and <code>schema-1.4-r13</code>); the Zenodo record currently archives <code>schema-1.3-r11</code>.</p>
 <pre>@software{zhang_ecocompute_mlcube,
   title   = {EcoCompute energy MLCube: reproducible LLM inference energy measurement},
   author  = {Zhang, Hongping},
   year    = {2026},
   publisher = {GitHub},
-  version = {schema-1.4-r13},
+  version = {schema-1.4-r14},
   note    = {MLCube-compatible measurement container; Zenodo archive of schema-1.3-r11 is 10.5281/zenodo.25240683, concept DOI 10.5281/zenodo.23974825},
-  url     = {https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13}
+  url     = {https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r14}
 }</pre>
 
     <h2>Press &amp; media kit</h2>

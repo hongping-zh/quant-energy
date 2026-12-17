@@ -105,7 +105,7 @@ results                 total_energy_joules, tokens_generated, energy_per_token_
     full version set actually used and diffs it against the published pins — a run on a different stack is real, but
     is flagged as not directly comparable with pinned-image runs. Since 1.3, a <code>power_trace</code> block may
     carry whole-run 10&nbsp;Hz sidecar CSVs with phase markers (load → quantization → warm-up → measure → quality),
-    so the measurement window can be re-cut post hoc without re-running. Schema 1.4 (r12) adds the <code>ecocompute-energy/1.4</code> tag while 1.3 reports stay valid, types <code>sample_rate_hz</code> as the achieved fractional rate, and gates the r12 validator rules: a verifiable full-L0 measure-window sidecar per required arm, on-disk sidecar digest/byte checks in <code>dataset-eligible</code>, power/throughput consistency (§4.7.9), thermal-peak sanity (§4.6.5), <code>engine.model_format</code> vs the precision label (§4.3.2), and quality-block arithmetic/provenance (§4.5.5). A measured report without a power-trace block stays conformant; once an arm's sidecar is claimed, every L0 field must be present and consistent. The 2026-12-17 post-r13 addition keeps <code>schema_version</code> at <code>ecocompute-energy/1.4</code>, adds the optional <code>measurement.window_class</code> enum and top-level <code>protocol_version</code> string (pattern <code>^ecocompute-protocol/[0-9]+\.[0-9]+$</code>), and makes the validator require <code>protocol_version</code> <code>ecocompute-protocol/1.2</code> or later on a measured decode-only report (missing or older fails closed; malformed is schema-invalid). The released r13 schema and validator predate both fields but accept them as additive properties.</p>
+    so the measurement window can be re-cut post hoc without re-running. Schema 1.4 (r12) adds the <code>ecocompute-energy/1.4</code> tag while 1.3 reports stay valid, types <code>sample_rate_hz</code> as the achieved fractional rate, and gates the r12 validator rules: a verifiable full-L0 measure-window sidecar per required arm, on-disk sidecar digest/byte checks in <code>dataset-eligible</code>, power/throughput consistency (§4.7.9), thermal-peak sanity (§4.6.5), <code>engine.model_format</code> vs the precision label (§4.3.2), and quality-block arithmetic/provenance (§4.5.5). A measured report without a power-trace block stays conformant; once an arm's sidecar is claimed, every L0 field must be present and consistent. The 2026-12-17 schema-1.4-r14 release keeps <code>schema_version</code> at <code>ecocompute-energy/1.4</code>, adds the optional <code>measurement.window_class</code> enum (<code>decode-only</code> or <code>legacy-generation-window</code>) and top-level <code>protocol_version</code> string (pattern <code>^ecocompute-protocol/[0-9]+\.[0-9]+$</code>), and makes the validator require <code>measurement.window_class</code> on measured reports and <code>protocol_version</code> <code>ecocompute-protocol/1.2</code> or later on a measured decode-only report (missing or older fails closed; malformed is schema-invalid). The released r13 schema and validator predate both fields but accept them as additive properties.</p>
 
     <h2>2 · Draft — the <code>environment</code> block for the v1.0 bar</h2>
     <div class="draft">
@@ -215,7 +215,7 @@ results                 total_energy_joules, tokens_generated, energy_per_token_
       rule: the llama.cpp row was re-cut into a new CSV, the original archive untouched.</li>
       <li><b>Backward compatibility:</b> v1.4 validators accept v1.2 and v1.3 reports (the added blocks are
       optional; 1.3 reports remain valid), while v1.3 validators reject v1.4 reports. Submissions at 1.2, 1.3
-      or 1.4 are accepted at compliance level A/B. The 2026-12-17 post-r13 additive change keeps
+      or 1.4 are accepted at compliance level A/B. The 2026-12-17 schema-1.4-r14 release keeps
       <code>ecocompute-energy/1.4</code> and adds optional <code>measurement.window_class</code> and top-level
       <code>protocol_version</code> (pattern <code>^ecocompute-protocol/[0-9]+\.[0-9]+$</code>); the semantic validator
       requires <code>window_class</code> for measured reports and <code>protocol_version</code>
@@ -270,9 +270,9 @@ results                 total_energy_joules, tokens_generated, energy_per_token_
       as behaviour, with <code>--arm_order fixed</code> kept only as an explicitly disclosed
       deviation. A measured container report can therefore reach protocol-conformant, not merely
       schema-valid. <code>measurement.window</code> stays <code>"generation"</code>; the decode-only window on
-      current <code>main</code>, the pinned Colab notebook and the schema-1.4-r13 container and quickstart assets
+      current <code>main</code>, the pinned Colab notebook and the schema-1.4-r14 container and quickstart assets
       (prompt prefilled once per arm outside the sampler) is disclosed in
-      <code>measurement.window_note</code> and, on current <code>main</code>, declared in the machine-readable
+      <code>measurement.window_note</code> and, on current <code>main</code> and in the schema-1.4-r14 release, declared in the machine-readable
       <code>measurement.window_class</code> (<code>decode-only</code> or <code>legacy-generation-window</code>; required
       for measured reports, missing fails closed, non-enum schema-invalid) plus top-level
       <code>protocol_version</code> (<code>ecocompute-protocol/1.2</code> or later on a measured decode-only report;

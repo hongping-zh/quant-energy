@@ -5,27 +5,27 @@
 # GitHub release, verifies it against the SHA-256 hard-coded below, then executes it.
 #
 # Security model:
-#   - The actual logic lives in release run-v7 (tag-pinned). The SHA-256 below is
+#   - The actual logic lives in release run-v8 (tag-pinned). The SHA-256 below is
 #     the anchor: release assets have been re-uploaded before (recorded in the
 #     release notes), and a same-release checksum cannot detect a publisher
 #     replacing both files.
 #   - This stub always downloads from that fixed release URL
 #   - Checksum verification detects transfer damage and unexpected asset changes
-#   - The container image defaults to the pinned r13 digest (ECOCOMPUTE_IMAGE
-#     overrides it) and native mode to the r13 tag (ECOCOMPUTE_REF overrides it)
+#   - The container image defaults to the pinned r14 digest (ECOCOMPUTE_IMAGE
+#     overrides it) and native mode to the r14 tag (ECOCOMPUTE_REF overrides it)
 #   - DNS hijack of quantenergy.tech cannot change what executes
 #
 # Audit this stub: 52 lines in total. The real run.sh is at:
-#   https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/run-v7
+#   https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/run-v8
 set -euo pipefail
 
-RELEASE_URL="https://github.com/hongping-zh/ecocompute-mlcube/releases/download/run-v7"
-CHECKSUM="a01a7262eb769d3fba957da783d8578cdac30464303fe2ce8e2c56e9798beac5"
+RELEASE_URL="https://github.com/hongping-zh/ecocompute-mlcube/releases/download/run-v8"
+CHECKSUM="23c9d172d60882e3f15562f89e5fd5c76772c47949e201d4d4af99eba57abcfe"
 
 TMPDIR=$(mktemp -d)
 trap 'rm -rf "$TMPDIR"' EXIT
 
-echo "EcoCompute one-liner: downloading pinned run.sh from release run-v7 ..."
+echo "EcoCompute one-liner: downloading pinned run.sh from release run-v8 ..."
 curl -fsSL -o "$TMPDIR/run.sh" "$RELEASE_URL/run.sh" || {
   echo "[error] failed to download run.sh from $RELEASE_URL" >&2
   exit 1
@@ -43,8 +43,8 @@ fi
 
 # Default to the pinned image digest and release tag this site pins.
 # A caller-supplied ECOCOMPUTE_IMAGE or ECOCOMPUTE_REF still wins.
-export ECOCOMPUTE_IMAGE="${ECOCOMPUTE_IMAGE:-ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d}"
-export ECOCOMPUTE_REF="${ECOCOMPUTE_REF:-schema-1.4-r13}"
+export ECOCOMPUTE_IMAGE="${ECOCOMPUTE_IMAGE:-ghcr.io/hongping-zh/ecocompute-mlcube@sha256:04667168955463e3e0d6cb078c741e1e6956c8f0c258326fc9581b3b45d6529e}"
+export ECOCOMPUTE_REF="${ECOCOMPUTE_REF:-schema-1.4-r14}"
 
 echo "Checksum OK. Executing run.sh with your arguments: $*"
 echo ""

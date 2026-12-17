@@ -8,9 +8,10 @@ fails when
   * a pre-protocol_version current-main pin survives in current-facing copy,
   * the spec (Markdown + HTML) or key pages drift from the required pins or
     the protocol_version wording, or
-  * the pinned r13 notebook artifacts stop matching their hashes or the
-    notebook stops declaring protocol_version + measurement.window_class
-    (r13 predates both fields but accepts them as additive properties).
+  * the pinned r14 release artifacts (vendor + notebook) stop matching their
+    hashes or the notebook stops declaring protocol_version +
+    measurement.window_class (the historical r13 artifacts predated both
+    fields but accepted them as additive properties).
 """
 import hashlib
 import html
@@ -88,6 +89,10 @@ def main():
             ("section 4.4.5", "4.4.5"),
             ("r13 predates both fields", "predates window_class and protocol_version"),
             ("r13 accepts additive fields", "accept additive properties"),
+            ("r13 schema history pin", R13_SCHEMA_SHA),
+            ("r13 validator history pin", R13_VALIDATOR_SHA),
+            ("r14 release schema pin", SCHEMA_SHA),
+            ("r14 release validator pin", VALIDATOR_SHA),
             ("Level A protocol_version pattern", "protocol_version, when present, must match"),
             ("Level B protocol_version floor", "protocol_version ecocompute-protocol/1.2 or later"),
             ("missing/older fails closed", "missing or older fails closed"),
@@ -133,8 +138,8 @@ def main():
     for label, token in (
         ("SCHEMA_VERSION", 'SCHEMA_VERSION = "ecocompute-energy/1.4"'),
         ("PROTOCOL_VERSION", 'PROTOCOL_VERSION = "ecocompute-protocol/1.2"'),
-        ("r13 schema pin", 'PINNED_SCHEMA_SHA256 = "%s"' % R13_SCHEMA_SHA),
-        ("r13 validator pin", 'PINNED_VALIDATOR_SHA256 = "%s"' % R13_VALIDATOR_SHA),
+        ("r14 schema pin", 'PINNED_SCHEMA_SHA256 = "%s"' % SCHEMA_SHA),
+        ("r14 validator pin", 'PINNED_VALIDATOR_SHA256 = "%s"' % VALIDATOR_SHA),
         ("report protocol_version", '"protocol_version": PROTOCOL_VERSION'),
         ("report window_class", '"window_class": "decode-only"'),
     ):
@@ -142,13 +147,13 @@ def main():
             errs.append("build/colab_report.py: %s drifted (%r)" % (label, token))
 
     for rel, want in (
-        ("build/vendor/mlcube/schema/energy.schema.json", R13_SCHEMA_SHA),
-        ("build/vendor/mlcube/tools/validate.py", R13_VALIDATOR_SHA),
+        ("build/vendor/mlcube/schema/energy.schema.json", SCHEMA_SHA),
+        ("build/vendor/mlcube/tools/validate.py", VALIDATOR_SHA),
     ):
         data = open(os.path.join(ROOT, rel), "rb").read()
         got = hashlib.sha256(data).hexdigest()
         if got != want:
-            errs.append("%s: vendored r13 hash %s != %s" % (rel, got, want))
+            errs.append("%s: vendored r14 hash %s != %s" % (rel, got, want))
 
     nb = json.load(open(os.path.join(ROOT, "notebooks", "ecocompute-measure.ipynb"), encoding="utf-8"))
     code = "\n".join(
@@ -159,8 +164,8 @@ def main():
         ("notebook PROTOCOL_VERSION", 'PROTOCOL_VERSION = "ecocompute-protocol/1.2"'),
         ("notebook protocol_version", '"protocol_version": PROTOCOL_VERSION'),
         ("notebook window_class", '"window_class": "decode-only"'),
-        ("notebook r13 schema pin", R13_SCHEMA_SHA),
-        ("notebook r13 validator pin", R13_VALIDATOR_SHA),
+        ("notebook r14 schema pin", SCHEMA_SHA),
+        ("notebook r14 validator pin", VALIDATOR_SHA),
     ):
         if needle not in code:
             errs.append("notebooks/ecocompute-measure.ipynb: missing %s (%r)" % (label, needle))
@@ -171,7 +176,8 @@ def main():
         return 1
     print(
         "protocol pins OK: current-main schema %s / validator %s across %d current-facing files; "
-        "protocol_version floor documented; r13 pins unchanged and additive in notebook"
+        "protocol_version floor documented; r14 release pins in vendor + notebook; "
+        "r13 pins retained as history"
         % (SCHEMA_SHORT, VALIDATOR_SHORT, len(CURRENT_FACING))
     )
     return 0

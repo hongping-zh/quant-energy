@@ -65,11 +65,11 @@ def main():
 
     need("index.html", [
         "unclassified and not protocol-conformant",
-        "rerun with current main or the next release",
+        "rerun with the schema-1.4-r14 release or current main",
     ])
     need("container/index.html", [
         "unclassified and not protocol-conformant",
-        "rerun with current main or the next release",
+        "rerun with the schema-1.4-r14 release or current main",
         "never infers it from prose",
     ])
     for rel in ("index.html", "container/index.html"):

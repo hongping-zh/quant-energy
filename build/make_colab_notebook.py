@@ -3,7 +3,7 @@
 
 The notebook is a no-Docker, free-Colab-T4 path to a Protocol v1.2 decode-only
 measurement. It is an independent re-implementation for Colab (not the MLCube
-container image), validates against the pinned schema-1.4-r13 schema and
+container image), validates against the pinned schema-1.4-r14 schema and
 validator before writing energy.json, and embeds build/colab_report.py so the
 report builder is reviewable and testable as plain Python.
 """
@@ -49,7 +49,7 @@ the change in decode energy per token.
 | **What you need** | A Colab runtime with a GPU (Runtime → Change runtime type → T4) |
 | **Time** | ~20–35 min for both arms on a ≤3B model |
 | **Output** | `ecocompute-out/energy.json` (`ecocompute-energy/1.4`), its L0 sidecar CSVs, and text you can paste into an issue |
-| **Validation** | Checked before write against the pinned `schema-1.4-r13` schema and validator (`tools/validate.py`) |
+| **Validation** | Checked before write against the pinned `schema-1.4-r14` schema and validator (`tools/validate.py`) |
 | **Method** | NVML GPU-package power sampling, batch 1, 2048-token prompt prefilled once, 256-token cached decode × 10 iterations, 2 warmup |
 
 **Read this before you trust the number it prints:**
@@ -75,11 +75,14 @@ the change in decode energy per token.
 
 **Comparability with the published curves.** The published v1.1.0 anchors and the
 r12-and-earlier container/quickstart assets are legacy **generation-window** runs (the
-prompt was re-prefilled inside every measured iteration), while the `schema-1.4-r13`
-container and quickstart assets measure decode-only like this notebook. A 2048-token
-decode-only run is a **separate comparability class** from those legacy anchors until
-reference curves are refreshed under this protocol, so treat the overlay comparison as
-directional and class-aware (see
+prompt was re-prefilled inside every measured iteration), while the `schema-1.4-r14`
+container and quickstart assets measure decode-only like this notebook and declare
+`measurement.window_class: "decode-only"` and `protocol_version: "ecocompute-protocol/1.2"`.
+The r13 container and quickstart assets also measured decode-only, but their decode loop
+was off by one and their reports predate both fields (unclassified under Protocol v1.2).
+A 2048-token decode-only run is a **separate comparability class** from those legacy
+anchors until reference curves are refreshed under this protocol, so treat the overlay
+comparison as directional and class-aware (see
 [the comparability note](https://quantenergy.tech/contribute/#comparability)).
 """)
 
@@ -727,7 +730,7 @@ md(r"""
 
 This cell is an embedded copy of `build/colab_report.py` from the site repository. It
 builds the schema-1.4 report (`ecocompute-energy/1.4`), writes the L0 sidecar descriptors,
-and downloads + hash-verifies the pinned `schema-1.4-r13` schema and `tools/validate.py`
+and downloads + hash-verifies the pinned `schema-1.4-r14` schema and `tools/validate.py`
 before the report is validated and written. Run it, no edits.
 """)
 
@@ -820,7 +823,7 @@ md(r"""
 ## Step 5 · Results, validation and submission
 
 Builds `ecocompute-out/energy.json` (`ecocompute-energy/1.4`) and its L0 sidecars, validates
-them against the pinned `schema-1.4-r13` schema and validator, and only then writes
+them against the pinned `schema-1.4-r14` schema and validator, and only then writes
 `energy.json`. It also prints text you can paste into an issue on
 [ecocompute-mlcube](https://github.com/hongping-zh/ecocompute-mlcube/issues/new).
 
@@ -870,7 +873,7 @@ report = build_report(
     trace_entries=trace_entries,
 )
 
-# ── Validate against the pinned schema-1.4-r13 schema + tools/validate.py ──
+# ── Validate against the pinned schema-1.4-r14 schema + tools/validate.py ──
 
 validator_mod, pinned_schema = load_pinned_validator(OUT_DIR)
 core_verdict, core_violations, _ = validator_mod.validate_report(
@@ -878,7 +881,7 @@ core_verdict, core_violations, _ = validator_mod.validate_report(
 elig_verdict, elig_violations, elig_notes = validator_mod.validate_report(
     report, pinned_schema, "dataset-eligible", report_dir=OUT_DIR)
 
-print("Validation against pinned schema-1.4-r13 schema + tools/validate.py:")
+print("Validation against pinned schema-1.4-r14 schema + tools/validate.py:")
 print(f"  v1.1-core:        {core_verdict}")
 for _v in core_violations:
     print("    " + _v.replace("\n", "\n    "))
@@ -887,7 +890,7 @@ for _v in elig_violations:
     print("    " + _v.replace("\n", "\n    "))
 if core_verdict == "schema-invalid":
     raise RuntimeError(
-        "report is schema-invalid against the pinned schema-1.4-r13 schema; "
+        "report is schema-invalid against the pinned schema-1.4-r14 schema; "
         "energy.json was NOT written:\n" + core_violations[0])
 if core_verdict != "protocol-conformant":
     print("  WARNING: schema-valid but not protocol-conformant (see violations above). "
@@ -999,7 +1002,7 @@ submission = f"""## EcoCompute measurement (community contribution, Colab notebo
 - {report['measurement']['sample_rate_hz']:.1f} Hz ACHIEVED (requested {report['measurement']['sample_rate_hz_requested']} Hz; fixed-deadline monotonic sampler)
 - Batch 1, 256 tokens/run x 10 iterations = {report['results']['tokens_generated']} tokens, 2 warmup runs
 - Arm order this session: {' then '.join(ARMS)} (randomized, seed {ARM_ORDER_SEED}), cooldown to idle before each arm: {'converged' if cool_ok else 'DID NOT converge'}
-- Validation (pinned schema-1.4-r13 schema + tools/validate.py): v1.1-core -> {core_verdict}; dataset-eligible -> {elig_verdict}
+- Validation (pinned schema-1.4-r14 schema + tools/validate.py): v1.1-core -> {core_verdict}; dataset-eligible -> {elig_verdict}
 - n=1 unless the repeat cell was used
 
 ### Evidence (L0 sidecars next to energy.json)
@@ -1148,13 +1151,13 @@ def main(argv=None):
     out = ROOT / "notebooks" / "ecocompute-measure.ipynb"
     text = render()
     if "--check" in argv:
-        # H2 (review 2026-12-16): the generated notebook must stay pinned to
-        # the current release's schema/validator and state its decode-only
-        # window; a template edit that drops either must fail even if the
-        # notebook was regenerated.
+        # H2 (review 2026-12-16; r14 2026-12-17): the generated notebook must
+        # stay pinned to the current release's schema/validator and state its
+        # decode-only window; a template edit that drops either must fail even
+        # if the notebook was regenerated.
         required = (
-            "schema-1.4-r13", "load_pinned_validator", "decode-only",
-            "pinned schema-1.4-r13", "r12-and-earlier container/quickstart",
+            "schema-1.4-r14", "load_pinned_validator", "decode-only",
+            "pinned schema-1.4-r14", "r12-and-earlier container/quickstart",
         )
         missing = [m for m in required if m not in text]
         if missing:

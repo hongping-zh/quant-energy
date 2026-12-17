@@ -44,8 +44,8 @@ jobs:
       # Guard against copy claiming otherwise and keep the warning + rerun path.
       - name: r13 conformance copy and fail-closed gate
         run: python3 build/test_site_claims.py
-      # Protocol v1.2 current-main pins and protocol_version claims must match
-      # the spec, changelog and reader pages; the r13 notebook pins stay put.
+      # Protocol v1.2 release pins and protocol_version claims must match the
+      # spec, changelog and reader pages, vendor and the r14 notebook pins.
       - name: protocol pins and protocol_version consistency
         run: python3 build/check_protocol_pins.py
 
@@ -63,12 +63,12 @@ jobs:
       # The Colab notebook is generated from build/make_colab_notebook.py and
       # embeds build/colab_report.py verbatim. Fail when the committed notebook
       # drifts, and validate a synthetic notebook report through the pinned
-      # schema-1.4-r13 schema + validator (the same gate the notebook applies
+      # schema-1.4-r14 schema + validator (the same gate the notebook applies
       # before it writes energy.json).
       - name: Colab notebook is current
         run: python3 build/make_colab_notebook.py --check
 
-      - name: Colab notebook report validates against pinned r13 schema
+      - name: Colab notebook report validates against pinned r14 schema
         run: python3 build/test_colab_notebook.py
 
       # N1: the Colab notebook is pinned by tag site-2026-12-17b.

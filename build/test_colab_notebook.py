@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Colab notebook report tests: the notebook template must produce a report the
-pinned schema-1.4-r13 schema and validator accept before energy.json is written.
+pinned schema-1.4-r14 schema and validator accept before energy.json is written.
 
 Runs standalone (stdlib only; no pytest required): python3 build/test_colab_notebook.py
 """
@@ -41,7 +41,7 @@ def _lf_bytes(path):
 
 
 def _write_cache(root):
-    """Put LF-normalized vendored r13 files in the notebook's cache layout."""
+    """Put LF-normalized vendored r14 files in the notebook's cache layout."""
     schema = pathlib.Path(root) / "_pinned_mlcube" / "schema" / "energy.schema.json"
     validator = pathlib.Path(root) / "_pinned_mlcube" / "tools" / "validate.py"
     schema.parent.mkdir(parents=True, exist_ok=True)
@@ -119,7 +119,7 @@ def test_pinned_files_and_urls():
     assert hashlib.sha256(_lf_bytes(VENDOR_SCHEMA)).hexdigest() == cr.PINNED_SCHEMA_SHA256
     assert hashlib.sha256(_lf_bytes(VENDOR_VALIDATOR)).hexdigest() == cr.PINNED_VALIDATOR_SHA256
     for url in (cr.PINNED_SCHEMA_URL, cr.PINNED_VALIDATOR_URL):
-        assert "/schema-1.4-r13/" in url, url
+        assert "/schema-1.4-r14/" in url, url
     assert cr.SCHEMA_VERSION == "ecocompute-energy/1.4"
     assert cr.PROTOCOL_VERSION == "ecocompute-protocol/1.2"
     assert len(cr.PINNED_SCHEMA_SHA256) == 64 and len(cr.PINNED_VALIDATOR_SHA256) == 64
@@ -541,7 +541,7 @@ def test_notebook_discloses_protocol_and_gates_write_on_validation():
     cells = _code_cells(nb)
     joined = "\n".join(cells)
     for token in (
-        "schema-1.4-r13", "PINNED_SCHEMA_SHA256", "PINNED_VALIDATOR_SHA256",
+        "schema-1.4-r14", "PINNED_SCHEMA_SHA256", "PINNED_VALIDATOR_SHA256",
         "r12-and-earlier container/quickstart",
         "validate_report", "load_pinned_validator", "_decode_cached",
         "_prefill_for_decode", "_crop_past_key_values",
@@ -636,7 +636,7 @@ def main():
             shutil.rmtree(tmpdir, ignore_errors=True)
     if failures:
         return 1
-    print("colab notebook tests: %d checks passed (pinned r13 validation, "
+    print("colab notebook tests: %d checks passed (pinned r14 validation, "
           "decode-only helpers, pinned links, no container-equivalence/immutable claims)"
           % len(checks))
     return 0
