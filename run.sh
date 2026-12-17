@@ -15,7 +15,7 @@
 #     overrides it) and native mode to the r13 tag (ECOCOMPUTE_REF overrides it)
 #   - DNS hijack of quantenergy.tech cannot change what executes
 #
-# Audit this stub: it's ~20 lines below. The real run.sh is at:
+# Audit this stub: 52 lines in total. The real run.sh is at:
 #   https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/run-v7
 set -euo pipefail
 
