@@ -196,12 +196,12 @@ bash quickstart.sh</pre>
     only the two bind mounts writable. What the script changes on your host is written out in full in its header:
     the output dir, the model cache, and (native mode only) a checkout + venv on the data disk — nothing else.</p>
     <p><b>One-liner convenience, same security model:</b> the <a href="/#run"><code>quantenergy.tech/run.sh</code> one-liner</a>
-    uses the same pinned-release approach — the site serves a 20-line stub that downloads the real wrapper from
+    uses the same pinned-release approach — the site serves a thin 52-line stub that downloads the real wrapper from
     <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/run-v7" target="_blank" rel="noopener">release run-v7</a>
     (tag-pinned, checksummed), verifies it against the SHA-256 hard-coded in the stub, then executes. DNS hijack of the site
     cannot change what runs; the hard-coded digest is the anchor, and any asset re-upload is recorded in the release notes.
     The four-line version above is for users who want to inspect every step; the one-liner is for users who trust
-    the pinned release and want convenience. Both execute the same checksummed code. Add <code>--dry-run</code> to print the plan without executing; the <a href="/run.sh" target="_blank" rel="noopener">20-line stub</a> and the <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/download/run-v7/run.sh" target="_blank" rel="noopener">wrapper asset</a> are both readable before you run anything.</p>
+    the pinned release and want convenience. Both execute the same checksummed code. Add <code>--dry-run</code> to print the plan without executing; the <a href="/run.sh" target="_blank" rel="noopener">thin 52-line stub</a> and the <a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/download/run-v7/run.sh" target="_blank" rel="noopener">wrapper asset</a> are both readable before you run anything.</p>
     <p><b>Pin the image by digest</b> (instead of the mutable <code>:latest</code>) for a fully reproducible run:</p>
 <pre>ECOCOMPUTE_IMAGE=ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d \
 ECOCOMPUTE_REF=schema-1.4-r13 bash quickstart.sh</pre>
@@ -278,9 +278,12 @@ cat workspace/outputs/energy.json</pre>
     --precision NF4 --gpu_arch auto --params_b 1.1 \
     --output_dir workspace/outputs --prefetch --share</pre>
     <ul>
-      <li><code>--prefetch</code> — asks the site estimator for its <em>prediction</em> before measuring and prints it,
-      so you see prediction vs. measurement side by side. Offline or slow? It is skipped silently; the measurement is
-      never blocked or altered.</li>
+      <li><code>--prefetch</code> — asks the site estimator for its <em>prediction</em> before measuring and prints it
+      with its <code>basis</code> and <code>window_class</code>, so you see prediction vs. measurement side by side.
+      The estimator&#8217;s curves are fitted to legacy generation-window anchors, so its API labels every answer
+      <code>window_class: "legacy-generation-window"</code> — <b>not directly comparable</b> with the decode-only
+      measurement this container records; an answer without the field is unclassified. Offline or slow? It is
+      skipped silently; the measurement is never blocked or altered.</li>
       <li><code>--share</code> — prints (and writes <code>share_url.txt</code>) a link of the form
       <code>quantenergy.tech/?tab=run&amp;overlay=…</code>. Your point is encoded <b>in the URL itself</b>: opening it
       restores your marker on the crossover curve entirely in the browser. Nothing is uploaded and no server stores

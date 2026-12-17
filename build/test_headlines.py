@@ -528,6 +528,42 @@ def check_data_layers():
     return errs
 
 
+def check_stub_and_prefetch_copy():
+    """The site stub is a thin 52-line script, not the 20-line stub current
+    copy used to claim, and the --prefetch bullet must disclose that the
+    estimator's legacy-generation-window prediction is not directly comparable
+    with the container's decode-only measurement."""
+    def norm(path):
+        with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+            return " ".join(fh.read().replace("*", "").replace("`", "").split())
+
+    errs = []
+    with open(os.path.join(ROOT, "run.sh"), encoding="utf-8") as fh:
+        n_lines = len(fh.read().splitlines())
+    pages = {rel: norm(rel)
+             for rel in ("index.html", "container/index.html", "run.sh")}
+    for rel, text in pages.items():
+        if "20-line" in text or "~20 lines" in text:
+            errs.append("%s still describes the %d-line stub as 20 lines"
+                        % (rel, n_lines))
+    if "thin %d-line stub" % n_lines not in pages["index.html"]:
+        errs.append("index.html does not call run.sh a thin %d-line stub" % n_lines)
+    if "thin %d-line stub" % n_lines not in pages["container/index.html"]:
+        errs.append("container/index.html does not call run.sh a thin %d-line stub"
+                    % n_lines)
+    if "%d lines in total" % n_lines not in pages["run.sh"]:
+        errs.append("run.sh audit note does not state its %d-line length" % n_lines)
+    container = pages["container/index.html"]
+    idx = container.find("--prefetch</code>")
+    bullet = container[idx:idx + 900] if idx >= 0 else ""
+    for phrase in ("--prefetch", "window_class",
+                   'window_class: "legacy-generation-window"',
+                   "not directly comparable", "decode-only"):
+        if phrase not in bullet:
+            errs.append("container/index.html --prefetch bullet lacks %r" % phrase)
+    return errs
+
+
 def main():
     bad = check_data_invariants()
     for claim in CLAIMS:
@@ -543,6 +579,7 @@ def main():
     bad += check_coverage_neutral()
     bad += check_h1_h2_copy_consistency()
     bad += check_data_layers()
+    bad += check_stub_and_prefetch_copy()
     bad += check_csp()
     if bad:
         for e in bad:
