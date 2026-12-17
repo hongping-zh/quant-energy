@@ -102,10 +102,11 @@
       <li><b>Baseline:</b> an <b>FP16 run measured in the same session on the same card</b> — a quantized run on its
       own cannot produce a ΔE%.</li>
       <li><b>Measurement:</b> <b>NVML</b> GPU-package power at ≥&nbsp;10&nbsp;Hz, integrated over the decode loop
-      (the <b>generation window</b>: model load, quantization and warm-up excluded; current <code>main</code> prefills
-      the 2048-token prompt once per arm <em>outside</em> the sampler window and measures decode-only, while the
-      published v1.1.0 anchors and <code>schema-1.4-r12</code> container assets re-prefilled the prompt in every
-      iteration inside the window). Not wall power. State the window and the output length with every energy claim —
+      (the <b>generation window</b>: model load, quantization and warm-up excluded). Current <code>main</code>, the
+      pinned Colab notebook and the schema-1.4-r13 container and quickstart assets measure decode-only: the
+      2048-token prompt is prefilled once per arm <em>outside</em> the sampler window; the v1.1.0 anchors and
+      r12-and-earlier container/quickstart assets are legacy generation window runs that re-prefilled the prompt in
+      every iteration inside the window. Not wall power. State the window and the output length with every energy claim —
       re-integrating one session over different windows moves its 64-token figure by up to 12.5 percentage points.</li>
       <li><b>Required in the report:</b> GPU and architecture, driver, runtime/engine and version, model and
       <code>params_b</code>, precision, batch size, context length, J/token, tok/s, mean package watts — schema
@@ -140,14 +141,14 @@
       <li><b>1 ·</b> Pick a configuration nobody has measured — the
       <a href="/measured/#matrix">coverage matrix</a> shows which ones (<b>29 of 64 cells</b> have data today).</li>
       <li><b>2 ·</b> Run it. Either the
-      <a href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/site-2026-12-16/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">Colab notebook</a>
-      (no card needed; pinned to tag <code>site-2026-12-16</code>) or the <a href="/container/">container</a> — both
+      <a href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/site-2026-12-17/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">Colab notebook</a>
+      (no card needed; pinned to tag <code>site-2026-12-17</code>) or the <a href="/container/">container</a> — both
       emit an <code>ecocompute-energy/1.4</code> report. The notebook is an independent re-implementation of the
-      decode-only protocol and validates its report against the pinned <code>schema-1.4-r12</code> schema and validator
+      decode-only protocol and validates its report against the pinned <code>schema-1.4-r13</code> schema and validator
       before writing <code>energy.json</code>; it records its own Colab software stack rather than the container image's
-      pinned dependency set. The current <code>schema-1.4-r12</code> container assets still use the legacy
-      generation-window protocol (per-iteration prefill), while current <code>main</code> and the notebook are
-      decode-only — see <a href="/contribute/#comparability">comparability</a>.</li>
+      pinned dependency set. The schema-1.4-r13 container and quickstart assets measure decode-only like current
+      <code>main</code> and the notebook, while the v1.1.0 anchors and r12-and-earlier container assets remain
+      legacy generation window runs (per-iteration prefill) — see <a href="/contribute/#comparability">comparability</a>.</li>
       <li><b>3 ·</b> Drop that file on <a href="/replications/#submit">/replications/</a>. It is parsed
       <b>in your browser</b>, drawn against the published curve, and one button copies the submission and opens a
       GitHub issue for you to send. There is no upload endpoint; nothing is submitted behind your back.</li>
@@ -279,8 +280,9 @@
     <h2>5 · Reproduce it on your GPU</h2>
     <p>The measurement code is a container, not a description. The <b>EcoCompute energy MLCube</b> runs direct NVML
     power sampling on your hardware and writes an <code>energy.json</code> the charts on this site can read (the
-    published <code>schema-1.4-r12</code> image uses the legacy generation window; current <code>main</code> measures
-    decode-only — see <a href="/contribute/#comparability">comparability</a>):</p>
+    schema-1.4-r13 container and quickstart assets measure decode-only like current <code>main</code>, while the
+    published v1.1.0 anchors and r12-and-earlier container assets use the legacy generation window — see
+    <a href="/contribute/#comparability">comparability</a>):</p>
 <pre>git clone https://github.com/hongping-zh/ecocompute-mlcube.git
 cd ecocompute-mlcube
 

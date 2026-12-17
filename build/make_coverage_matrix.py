@@ -18,9 +18,10 @@ container generation window (the container starts NVML sampling after load,
 quantization and warm-up - the "whole-process" label this grid once carried was
 wrong - and each of the 10 iterations re-prefills the prompt inside that
 window), and the llama.cpp row is re-cut from its archived 100 Hz power traces by
-build/make_window_comparison.py. Current main and the pinned Colab notebook
-instead measure decode-only (2048-token prompt prefilled once per arm outside
-the sampler; 10 x 256 tokens decoded from the cached KV prefix), a separate
+build/make_window_comparison.py. Current main, the schema-1.4-r13
+container/quickstart assets and the pinned Colab notebook instead measure
+decode-only (2048-token prompt prefilled once per arm outside the sampler;
+10 x 256 tokens decoded from the cached KV prefix), a separate
 comparability class until the reference curves are refreshed. The llama.cpp
 block is still drawn separately because it is a different runtime and workload
 shape (one 576-token generation per run vs the container's 10 x 256 tokens) -

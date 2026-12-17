@@ -11,9 +11,10 @@ creates or updates that comment on the pull request via gh (CI only).
         --base origin/main --post
 
 New reports are graded by the vendored ecocompute-mlcube validator
-(build/vendor/mlcube/, schema and validator from release schema-1.4-r12,
-commit e22d9a9: schema 1.4, full-L0 per-arm targets, verifiable dataset
-sidecars, power/throughput, thermal-peak, model_format and quality checks):
+(build/vendor/mlcube/, schema and validator from release schema-1.4-r13,
+commit 98c0ae0: schema 1.4 unchanged, strict 10 Hz achieved-rate floor,
+full-L0 per-arm targets, verifiable dataset sidecars, power/throughput,
+thermal-peak, model_format and quality checks):
 schema-invalid reports and Protocol v1.1 violations fail the check the same
 way a malformed row does.
 The check is blocking; a maintainer who decides to accept a non-conformant
@@ -248,7 +249,7 @@ def build_comment(base, n_csv, csv_problems, old_rows, rows_md,
         parts += ["", "ΔE is energy per token vs the FP16 baseline on the same card; "
                   "fitted values come from `build/estimate.py` (published curves built "
                   "from legacy generation-window anchors, batch 1, ctx 2048; decode-only "
-                  "current-main runs are a separate comparability class until the curves "
+                  "current-main and r13-container runs are a separate comparability class until the curves "
                   "are refreshed). A magnitude residual (pp) is only shown when the "
                   "row's bitsandbytes version matches the curve's fit stack; rows from "
                   "another stack, or with either stack unrecorded, get a direction-only "

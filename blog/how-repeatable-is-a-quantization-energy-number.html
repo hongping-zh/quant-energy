@@ -171,7 +171,7 @@
     <p>Same one command as always; run it three times into three directories and you have your own CV:</p>
 <pre>for i in 1 2 3; do
   docker run --rm --gpus all -v "$PWD/out:/out" \
-    ghcr.io/hongping-zh/ecocompute-mlcube@sha256:b8b1e8571e59343a9b503fa26ccc1bdd58c4c8d0e19210b6cb0e35724de91f3e \
+    ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d \
     --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --precision INT8 \
     --output_dir /out/rep$i
 done</pre>

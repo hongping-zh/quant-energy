@@ -258,7 +258,7 @@
     and the perplexity of a precision pair you choose, with the FP16 baseline measured in the same
     session:</p>
 <pre>docker run --rm --gpus all -v "$PWD/out:/out" \
-  ghcr.io/hongping-zh/ecocompute-mlcube@sha256:b8b1e8571e59343a9b503fa26ccc1bdd58c4c8d0e19210b6cb0e35724de91f3e \
+  ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d \
   --model Qwen/Qwen2-7B --precision NF4 --output_dir /out</pre>
     <p>Keep the boundary in view when you put the two reports side by side: client tokens/second is a
     whole-system, vendor-optimized number; our joules are GPU-package only. And the container's

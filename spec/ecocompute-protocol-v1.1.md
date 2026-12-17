@@ -10,7 +10,7 @@
 | **License** | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | **Validation** | `ecocompute-energy/1.2` or later (live: `1.4`) |
 | **Canonical** | [DOI 10.5281/zenodo.22958675](https://doi.org/10.5281/zenodo.22958675) (concept: [10.5281/zenodo.22958674](https://doi.org/10.5281/zenodo.22958674)) · rendered at `quantenergy.tech/spec/` |
-| **Machine contract** | [`ecocompute-mlcube/schema/energy.schema.json`](https://github.com/hongping-zh/ecocompute-mlcube/blob/main/schema/energy.schema.json) — pinned: release `schema-1.4-r12`, commit `e22d9a9`, SHA-256 `094bec15…2c7d0f` (full pins in §5.1) |
+| **Machine contract** | [`ecocompute-mlcube/schema/energy.schema.json`](https://github.com/hongping-zh/ecocompute-mlcube/blob/main/schema/energy.schema.json) — pinned: release `schema-1.4-r13`, commit `98c0ae0`, SHA-256 `094bec15…2c7d0f` (full pins in §5.1) |
 
 ---
 
@@ -74,11 +74,11 @@ Terms used by this specification:
 - **Baseline** — the FP16 arm of the same model in the same session (§4.2).
 - **Generation window** — the measured interval: from the first generated token after warm-up to
   the last. Model load, quantization and warm-up are excluded. On the decode-only protocol (current
-  `main` and the Colab notebook) the prompt prefill also runs once per arm outside the window and
-  each measured iteration decodes from the cached KV prefix; legacy generation-window reports (the
-  v1.1.0 anchors and `schema-1.4-r12` container assets) re-run the prompt prefill inside every
-  measured iteration and include that prefill energy, and MUST be treated as a separate
-  comparability class.
+  `main`, the pinned Colab notebook and the `schema-1.4-r13` container and quickstart assets) the
+  prompt prefill also runs once per arm outside the window and each measured iteration decodes from
+  the cached KV prefix; legacy generation-window reports (the v1.1.0 anchors and r12-and-earlier
+  container/quickstart assets) re-run the prompt prefill inside every measured iteration and include
+  that prefill energy, and MUST be treated as a separate comparability class.
 - **Thermal mode** — `cold` (cool to idle, fixed warm-up, measure) or `steady` (keep warming until
   three consecutive readings fall within 2 °C, then measure a hot card). Two different
   measurements, not two spellings of one.
@@ -88,7 +88,8 @@ Terms used by this specification:
 
 Energy per configuration is obtained by sampling GPU-package power while the model generates
 tokens, and integrating power over wall-clock time of the generation window (decode-only on current
-`main`; the v1.1.0 anchors and r12 assets include the per-iteration prompt prefill). The reported
+`main`, the pinned Colab notebook and the `schema-1.4-r13` container and quickstart assets; the
+v1.1.0 anchors and r12-and-earlier assets include the per-iteration prompt prefill). The reported
 quantities are:
 
 - `energy_per_token_mj` — millijoules per generated token, per arm;
@@ -144,14 +145,15 @@ silently, and an estimator output MUST NOT be archived as a measurement.
 
 1. Single-stream decode, **batch 1**.
 2. **256 generated tokens** per run; 10 decode iterations after a warm-up; greedy decoding.
-3. The context length MUST be recorded. On the decode-only protocol (current `main`) the prompt is
-   tiled or truncated to `context_length` (default 2048, clamped to the model's maximum positions)
-   and prefilled once per arm outside the measurement window; each measured iteration decodes from
-   the cached KV prefix. The prompt length and prefill energy are then not part of the reported
+3. The context length MUST be recorded. On the decode-only protocol (current `main`, the pinned
+   Colab notebook and the `schema-1.4-r13` container and quickstart assets) the prompt is tiled or
+   truncated to `context_length` (default 2048, clamped to the model's maximum positions) and
+   prefilled once per arm outside the measurement window; each measured iteration decodes from the
+   cached KV prefix. The prompt length and prefill energy are then not part of the reported
    per-token energy.
 4. Warm-up MUST precede measurement (§4.4 excludes it from the window).
 5. A legacy generation-window report (per-iteration prefill inside the window, as in the v1.1.0
-   anchors and `schema-1.4-r12` container assets) MUST disclose that window in
+   anchors and r12-and-earlier container/quickstart assets) MUST disclose that window in
    `measurement.window_note`; it forms a separate comparability class from decode-only reports.
 
 ### 4.4 Measurement window — MUST
@@ -262,12 +264,12 @@ are not platform-immutable (re-uploads have happened and are recorded in the rel
 hard-coded SHA-256 values below and in the site `run.sh` wrapper are the anchor and a same-release
 `SHA256SUMS` detects transfer damage rather than a publisher replacing both files:
 
-| Artifact | Pin (2026-12-16, schema-1.4-r12) |
+| Artifact | Pin (2026-12-17, schema-1.4-r13) |
 |---|---|
-| Report schema | release [`schema-1.4-r12`](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r12) · commit `e22d9a9` · SHA-256 `094bec1555f559ada7979bc0a47b0752388f74a237876d4156d0f07f632c7d0f` (schema 1.4, hash over the LF blob; 1.3 reports remain valid) |
-| Semantic validator | `tools/validate.py` at release [`schema-1.4-r12`](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r12) · commit `e22d9a9` · SHA-256 `df5b2d557a2627f53b55914a51c6433ed473d5f5e4b0356658bf74dfef89a59e` (built-in stdlib schema checker so validation works without `jsonschema`, as in the production image; basis-relabel guard kept; r12 adds full-L0 per-arm targets, verifiable dataset sidecars with on-disk digest/byte checks, power/throughput consistency, thermal-peak sanity, `engine.model_format` vs precision and quality-block checks) |
-| Reference container image | `ghcr.io/hongping-zh/ecocompute-mlcube@sha256:b8b1e8571e59343a9b503fa26ccc1bdd58c4c8d0e19210b6cb0e35724de91f3e` (CI-built from `b47a367` — release commit `e22d9a9` plus the Dockerfile non-root UID fix; non-root default user; ships `tools/validate.py` and `schema/energy.schema.json`; SHA256SUMS.all pins the schema, validator and quickstart) |
-| Quickstart (pinned run) | release asset `quickstart.sh` · SHA-256 `2f98de953c69e2aa02a47a2643a9f26c8dba4ef32d94a8f2d31112307221680c` · run with `ECOCOMPUTE_REF=schema-1.4-r12` · accepts `ECOCOMPUTE_IMAGE=<image@digest>` (the site's `run.sh` wrapper exports the digest above by default) |
+| Report schema | release [`schema-1.4-r13`](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13) · commit `98c0ae0` · SHA-256 `094bec1555f559ada7979bc0a47b0752388f74a237876d4156d0f07f632c7d0f` (schema 1.4, hash over the LF blob; unchanged from r12; 1.3 reports remain valid) |
+| Semantic validator | `tools/validate.py` at release [`schema-1.4-r13`](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13) · commit `98c0ae0` · SHA-256 `e45dc4fb27cac67dfc268571835d6893c25547f326f46818c193befc78955eac` (built-in stdlib schema checker so validation works without `jsonschema`, as in the production image; basis-relabel guard kept; r13 enforces the §4.1.2 achieved-rate floor at 10 Hz with no undocumented 5% tolerance, so a 9.5 Hz run fails rather than passes, and adds parity tests that the stdlib checker agrees with `jsonschema`; r12 checks retained: full-L0 per-arm targets, verifiable dataset sidecars with on-disk digest/byte checks, power/throughput consistency, thermal-peak sanity, `engine.model_format` vs precision and quality-block checks) |
+| Reference container image | `ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d` (CI-built from `98c0ae0`, the tag commit; non-root default user; ships `tools/validate.py` and `schema/energy.schema.json`; measures the decode-only window; SHA256SUMS.all pins the schema, validator and quickstart) |
+| Quickstart (pinned run) | release asset `quickstart.sh` · SHA-256 `13d276ac47cf6d17f3c438509e9af9f2d583090521277071416488491fb970d6` · run with `ECOCOMPUTE_REF=schema-1.4-r13` · accepts `ECOCOMPUTE_IMAGE=<image@digest>` and `ECOCOMPUTE_BATCH_SIZE` (the site's `run.sh` wrapper exports the digest above by default) |
 | SBOM | `sbom.cdx.json` (CycloneDX 1.6, from the pinned `requirements.lock.txt`) — published with the release assets |
 
 A claim of "protocol-conformant" against this document is a claim against these pins (or a
@@ -291,11 +293,12 @@ MUST NOT be silently pooled into seed counts or fitted curves; versioning is by 
 and the changelog says which counts, if any, a session entered.
 
 Comparability classes for the measurement window: decode-only runs with `context_length = 2048` on
-`transformers` are the core class; reports at `context_length != 2048`, with a non-`transformers`
-engine, or measured under the legacy generation window (per-iteration prompt prefill, including the
-v1.1.0 anchors and `schema-1.4-r12` container assets) are separate and MUST NOT be pooled or
-plotted as directly comparable. Reference curves fitted to the legacy anchors remain legacy until
-refreshed under the decode-only protocol.
+`transformers` are the core class (current `main`, the pinned Colab notebook and the `schema-1.4-r13`
+container and quickstart assets measure decode-only); reports at `context_length != 2048`, with a
+non-`transformers` engine, or measured under the legacy generation window (per-iteration prompt
+prefill, including the v1.1.0 anchors and r12-and-earlier container/quickstart assets) are separate
+and MUST NOT be pooled or plotted as directly comparable. Reference curves fitted to the legacy
+anchors remain legacy until refreshed under the decode-only protocol.
 
 ### 6.3 Card vs session identity
 
@@ -328,22 +331,22 @@ For a reader who just needs to know what to run and cite *today*, the current sn
 | Layer | Current version | DOI / release | Role |
 |---|---|---|---|
 | Protocol | v1.1 | [10.5281/zenodo.22958675](https://doi.org/10.5281/zenodo.22958675) | Normative requirements |
-| Report schema | `ecocompute-energy/1.4` | [GitHub release schema-1.4-r12](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r12) | Machine validation |
-| Container | schema-1.4-r12 | [GitHub release schema-1.4-r12](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r12) · `ghcr.io/hongping-zh/ecocompute-mlcube@sha256:b8b1e8571e59343a9b503fa26ccc1bdd58c4c8d0e19210b6cb0e35724de91f3e` | Executable measurement |
+| Report schema | `ecocompute-energy/1.4` | [GitHub release schema-1.4-r13](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13) | Machine validation |
+| Container | schema-1.4-r13 | [GitHub release schema-1.4-r13](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13) · `ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d` | Executable measurement |
 | Main dataset | v1.2.0 | [10.5281/zenodo.24709376](https://doi.org/10.5281/zenodo.24709376) | Published measurements (360+ configurations) |
 | Supplement | RTX 4090 deep dive v3 | [10.5281/zenodo.22037483](https://doi.org/10.5281/zenodo.22037483) | Deep re-test (Ada): repeatability, paired perplexity |
 
-> **Comparability note (2026-12-16):** the measurement window and prompt length both differ across
-> classes. The v1.1.0 anchors and the published `schema-1.4-r12` container/quickstart assets are
+> **Comparability note (2026-12-17):** the measurement window and prompt length both differ across
+> classes. The v1.1.0 anchors and the r12-and-earlier container/quickstart assets are
 > **legacy generation-window** runs: a nominal ~20-token prompt (before PR #22) was re-prefilled in
-> every one of the 10 iterations and included in the reported energy. Current `main` (and the
-> pinned Colab notebook) measure **decode-only**: the prompt is tiled or truncated to
-> `context_length` (2048 by default) and prefilled once per arm outside the sampler, then 10
-> iterations decode 256 greedy tokens from the cached KV prefix. A 2048-token decode-only run is
-> **not directly comparable** with the v1.1.0 anchors or r12 legacy assets — both prompt length and
-> measurement window differ — so it forms a new comparability class until reference curves are
-> refreshed under decode-only. Runs at `context_length ≠ 2048`, non-`transformers` engines, or
-> legacy generation-window reports are exploratory / separate classes.
+> every one of the 10 iterations and included in the reported energy. Current `main`, the pinned
+> Colab notebook and the `schema-1.4-r13` container and quickstart assets measure **decode-only**:
+> the prompt is tiled or truncated to `context_length` (2048 by default) and prefilled once per arm
+> outside the sampler, then 10 iterations decode 256 greedy tokens from the cached KV prefix. A
+> 2048-token decode-only run is **not directly comparable** with the v1.1.0 anchors or r12-and-earlier
+> legacy assets — both prompt length and measurement window differ — so it forms a new comparability
+> class until reference curves are refreshed under decode-only. Runs at `context_length ≠ 2048`,
+> non-`transformers` engines, or legacy generation-window reports are exploratory / separate classes.
 
 The layers above version independently; the detailed correspondence across protocol revisions follows. Each dataset release states, in its metadata, the protocol version its sessions were measured under.
 

@@ -18,7 +18,8 @@ encoded here:
     window — NVML sampling starts after the model is loaded, quantized and
     warmed up (ecocompute-mlcube entrypoint.py, measure_once), and each of the
     10 iterations re-runs the prompt prefill inside the window. That is the
-    legacy protocol still shipped in schema-1.4-r12; current main and the pinned
+    legacy protocol still shipped in schema-1.4-r12 and earlier; the
+    schema-1.4-r13 container/quickstart assets, current main and the pinned
     Colab notebook measure decode-only (prompt prefilled once per arm outside
     the sampler) and form a separate comparability class. Earlier prose on this
     site called these rows "whole-process"; the container source shows that
@@ -71,10 +72,11 @@ FILES = [
             "starts after load, quantization and warm-up, and each of the 10 iterations "
             "re-runs the prompt prefill inside the window), and since 2026-09-24 the "
             "llama.cpp row is re-cut from its archived 100 Hz power traces (see "
-            "rtx4090_llamacpp_window_comparison_2026-09-24). Current main and the "
-            "pinned Colab notebook measure decode-only (prompt prefilled once per arm "
-            "outside the sampler) and form a separate comparability class until the "
-            "reference curves are refreshed. The llama.cpp row is still listed "
+            "rtx4090_llamacpp_window_comparison_2026-09-24). Current main, the "
+            "schema-1.4-r13 container/quickstart assets and the pinned Colab notebook "
+            "measure decode-only (prompt prefilled once per arm outside the sampler) "
+            "and form a separate comparability class until the reference curves are "
+            "refreshed. The llama.cpp row is still listed "
             "separately because it is a different runtime and workload shape (1x576 "
             "tokens vs 10x256), not a different denominator."
         ),
@@ -173,8 +175,9 @@ FILES = [
         "window_note": (
             "NVML sampling starts after load, quantization and warm-up; each of the 10 "
             "iterations re-runs the prompt prefill inside the window (legacy "
-            "generation-window protocol; current main measures decode-only and is a "
-            "separate comparability class); idle not subtracted. Whole-run power-trace "
+            "generation-window protocol; current main and the schema-1.4-r13 "
+            "container/quickstart assets measure decode-only and are a separate "
+            "comparability class); idle not subtracted. Whole-run power-trace "
             "sidecars exist for all six arms "
             "(3 trials x NF4+FP16), so any window can be re-cut post hoc. Trial B's "
             "nvidia-smi power-state log was captured post hoc on the same card "
@@ -224,8 +227,9 @@ FILES = [
         "window_note": (
             "Derived ledger over the published sessions, whose bitsandbytes rows use "
             "the legacy container generation window (per-iteration prompt prefill "
-            "inside the window); current main decode-only runs are a separate "
-            "comparability class."
+            "inside the window); decode-only runs on current main and in the "
+            "schema-1.4-r13 container/quickstart assets are a separate comparability "
+            "class."
         ),
         "doi": None,
         "regenerate": "python3 build/make_uncertainty_report.py",
@@ -265,7 +269,8 @@ FILES = [
         "window_note": (
             "NVML sampling starts after load, quantization and warm-up; each iteration "
             "re-runs the prompt prefill inside the legacy container generation window "
-            "(current main measures decode-only, a separate comparability class). No "
+            "(current main and the schema-1.4-r13 container/quickstart assets measure "
+            "decode-only, a separate comparability class). No "
             "power-trace sidecar exists for these runs, so unlike the 2026-09-24 "
             "window-comparison session this window cannot be re-cut post hoc."
         ),
@@ -309,8 +314,9 @@ FILES = [
         "window_note": (
             "NVML sampling starts after the model is loaded, quantized and warmed up; "
             "each of the 10 iterations re-runs the ~10-token prompt prefill inside the "
-            "window (legacy generation-window protocol; current main measures "
-            "decode-only and is a separate comparability class); idle power is not "
+            "window (legacy generation-window protocol; current main and the "
+            "schema-1.4-r13 container/quickstart assets measure decode-only and are "
+            "a separate comparability class); idle power is not "
             "subtracted. Earlier site prose called these rows whole-process; the "
             "container source shows load and quantization are outside the sampling "
             "window."
@@ -456,8 +462,9 @@ FILES = [
         "window_note": (
             "NVML sampling starts after load, quantization and warm-up; each of the "
             "10 iterations re-runs the ~10-token prompt prefill inside the legacy "
-            "container generation window (current main measures decode-only, a "
-            "separate comparability class); idle not subtracted. Earlier site prose "
+            "container generation window (current main and the schema-1.4-r13 "
+            "container/quickstart assets measure decode-only, a separate "
+            "comparability class); idle not subtracted. Earlier site prose "
             "called this whole-process; the container source shows otherwise."
         ),
         "doi": "10.5281/zenodo.22037483",
@@ -687,8 +694,9 @@ NOTES = [
         "(idle power not subtracted). They were earlier described on this site as "
         "whole-process at a fixed output length; the container source "
         "(ecocompute-mlcube entrypoint.py, measure_once) shows that label was "
-        "wrong. Current main (after schema-1.4-r12) and the pinned Colab notebook "
-        "measure decode-only - prompt tiled/truncated to context_length 2048 and "
+        "wrong. Current main, the schema-1.4-r13 container/quickstart assets and "
+        "the pinned Colab notebook measure decode-only - prompt tiled/truncated to "
+        "context_length 2048 and "
         "prefilled once per arm outside the sampler, then 10x256 greedy tokens from "
         "the cached KV prefix - which is a separate comparability class from these "
         "legacy rows and from the v1.1.0 anchors until reference curves are "

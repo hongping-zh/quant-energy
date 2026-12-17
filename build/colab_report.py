@@ -3,7 +3,7 @@
 Stdlib only. This file is embedded verbatim into
 notebooks/ecocompute-measure.ipynb by build/make_colab_notebook.py, so the
 notebook can write an schema-1.4 report, dump its L0 sidecars and validate the
-result against the pinned schema-1.4-r12 schema and validator before writing
+result against the pinned schema-1.4-r13 schema and validator before writing
 energy.json, without importing anything from this repository at runtime.
 """
 import datetime
@@ -15,17 +15,17 @@ import urllib.request
 
 SCHEMA_VERSION = "ecocompute-energy/1.4"
 PROTOCOL_VERSION = "ecocompute-protocol/1.1"
-PINNED_MLCUBE_REF = "schema-1.4-r12"
-NOTEBOOK_PIN = "site-2026-12-16"
+PINNED_MLCUBE_REF = "schema-1.4-r13"
+NOTEBOOK_PIN = "site-2026-12-17"
 PINNED_SCHEMA_SHA256 = "094bec1555f559ada7979bc0a47b0752388f74a237876d4156d0f07f632c7d0f"
-PINNED_VALIDATOR_SHA256 = "df5b2d557a2627f53b55914a51c6433ed473d5f5e4b0356658bf74dfef89a59e"
+PINNED_VALIDATOR_SHA256 = "e45dc4fb27cac67dfc268571835d6893c25547f326f46818c193befc78955eac"
 PINNED_SCHEMA_URL = (
     "https://raw.githubusercontent.com/hongping-zh/ecocompute-mlcube/"
-    "schema-1.4-r12/schema/energy.schema.json"
+    "schema-1.4-r13/schema/energy.schema.json"
 )
 PINNED_VALIDATOR_URL = (
     "https://raw.githubusercontent.com/hongping-zh/ecocompute-mlcube/"
-    "schema-1.4-r12/tools/validate.py"
+    "schema-1.4-r13/tools/validate.py"
 )
 
 # Same compared pins as entrypoint.py reference_pins() (requirements.txt,
@@ -50,10 +50,12 @@ DECODE_ONLY_WINDOW_NOTE = (
     "greedy tokens from that cached KV prefix (the KV cache is rewound to the "
     "prompt length between iterations). Prefill, model load, quantization and "
     "warm-up are excluded from the integral; idle power is not subtracted. "
-    "The published v1.1.0 anchors and the schema-1.4-r12 container/quickstart "
+    "The published v1.1.0 anchors and the r12-and-earlier container/quickstart "
     "assets are legacy generation-window runs that re-prefilled the prompt "
-    "inside every iteration; 2048-token decode-only runs are a separate "
-    "comparability class until reference curves are refreshed."
+    "inside every iteration; the schema-1.4-r13 container/quickstart assets "
+    "measure decode-only, and 2048-token decode-only runs are a separate "
+    "comparability class from those legacy anchors until reference curves are "
+    "refreshed."
 )
 
 
@@ -163,7 +165,7 @@ def build_software(python_version, packages, torch_cuda, nvidia_driver):
             "by construction (torch is recorded but not pin-compared). "
             "reference_pins lists the published requirements.txt pins that are "
             "compared. The report was validated against the pinned "
-            "schema-1.4-r12 schema and tools/validate.py before being written."
+            "schema-1.4-r13 schema and tools/validate.py before being written."
             + (" This run differs from those pins: bitsandbytes/transformers "
                "quantization kernels change between releases, so "
                "vs_fp16_energy_pct may not be directly comparable with reports "
@@ -394,7 +396,7 @@ def _read_pinned(url, digest, label):
 
 
 def load_pinned_validator(workdir="ecocompute-out"):
-    """Fetch/verify the pinned schema-1.4-r12 schema and validator and load it."""
+    """Fetch/verify the pinned schema-1.4-r13 schema and validator and load it."""
     root = pathlib.Path(workdir) / "_pinned_mlcube"
     schema_path = root / "schema" / "energy.schema.json"
     validator_path = root / "tools" / "validate.py"

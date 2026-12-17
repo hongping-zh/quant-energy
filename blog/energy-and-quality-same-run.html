@@ -79,14 +79,14 @@
     (CC&nbsp;BY&nbsp;4.0, raw <code>energy.json</code> included).</p>
 
     <div class="callout">
-      <strong>Update (2026-12-16) — measurement window.</strong> This note's 2026-08-19 session ran the
+      <strong>Update (2026-12-17) — measurement window.</strong> This note's 2026-08-19 session ran the
       legacy container generation window: a nominal ~20-token prompt was re-prefilled in each of the 10
       iterations <em>inside</em> the NVML sampling window, so prefill was not excluded from the reported
-      joules (an earlier version of the caveat below said it was). Current <code>main</code> and the pinned
-      Colab notebook measure <b>decode-only</b> — the prompt is prefilled once per arm outside the sampler —
-      while the published <code>schema-1.4-r12</code> container assets still use the legacy generation
-      window. The paired energy and perplexity numbers in this note are historical records and are
-      unchanged; decode-only runs are a separate comparability class (see
+      joules (an earlier version of the caveat below said it was). Current <code>main</code>, the pinned
+      Colab notebook and the schema-1.4-r13 container and quickstart assets measure <b>decode-only</b> — the
+      prompt is prefilled once per arm outside the sampler — while the r12-and-earlier container/quickstart
+      assets still use the legacy generation window. The paired energy and perplexity numbers in this note
+      are historical records and are unchanged; decode-only runs are a separate comparability class (see
       <a href="/contribute/#comparability">comparability</a>).
     </div>
 
@@ -192,7 +192,7 @@
     <p>Every number above comes out of the same open container you can run in one command; the quality
     probe is on by default and adds a few seconds:</p>
 <pre>docker run --rm --gpus all -v "$PWD/out:/out" \
-  ghcr.io/hongping-zh/ecocompute-mlcube@sha256:b8b1e8571e59343a9b503fa26ccc1bdd58c4c8d0e19210b6cb0e35724de91f3e \
+  ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d \
   --model Qwen/Qwen2-7B --precision NF4 --output_dir /out</pre>
     <p>The report it writes (<code>energy.json</code>, schema
     <code>ecocompute-energy/1.1</code>) carries the energy, the FP16 baseline, both perplexities and

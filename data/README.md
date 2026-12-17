@@ -32,10 +32,10 @@ information than the mean wherever the two differ. And every cell is on the **ge
 generation window**, where each of the 10 iterations re-prefills the prompt inside the sampler
 window (the container starts NVML sampling after warm-up, and this grid once mislabelled them
 "whole-process"); the llama.cpp row is re-cut to the same window from its archived power traces
-(file below). Current `main` and the pinned Colab notebook instead measure **decode-only** (prompt
-tiled/truncated to `context_length` 2048, prefilled once per arm outside the sampler, then 10×256
-greedy tokens decoded from the cached KV prefix) — a separate comparability class until the
-reference curves are refreshed. The llama.cpp row is still kept below the rule in the rendered grid
+(file below). Current `main`, the `schema-1.4-r13` container/quickstart assets and the pinned Colab
+notebook instead measure **decode-only** (prompt tiled/truncated to `context_length` 2048, prefilled
+once per arm outside the sampler, then 10×256 greedy tokens decoded from the cached KV prefix) — a
+separate comparability class until the reference curves are refreshed. The llama.cpp row is still kept below the rule in the rendered grid
 because it is a different runtime and workload shape (one 576-token generation per run vs the
 container's 10×256 tokens), not because of a denominator change.
 

@@ -121,7 +121,7 @@
   -e HOME=/workspace/models/.hf -e HF_HOME=/workspace/models/.hf \
   -v "$PWD/ecocompute-out:/workspace/outputs" \
   -v "$HOME/.cache/ecocompute-hf:/workspace/models/.hf" \
-  ghcr.io/hongping-zh/ecocompute-mlcube@sha256:b8b1e8571e59343a9b503fa26ccc1bdd58c4c8d0e19210b6cb0e35724de91f3e \
+  ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d \
   energy_estimate --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 \
   --params_b 1.1 --precision NF4 --gpu_arch auto \
   --iterations 10 --warmup 2 --output_dir /workspace/outputs --share</code></pre>
@@ -133,9 +133,9 @@
     </ul>
 
     <h3>方式二：无 Docker（AutoDL / vast.ai 等租卡）—— 校验后运行</h3>
-    <p>从不可变的 release 下载脚本、对 SHA-256 校验和验签后再执行——你跑的是一份固定且可校验的版本，而不是 <code>main</code> 分支此刻的内容。租卡环境通常不能嵌套 Docker，脚本会自动克隆仓库、在数据盘上建 venv 并运行（想先看它会做什么：<code>bash quickstart.sh --dry-run</code>）：</p>
-<pre><code>curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.4-r12/quickstart.sh
-curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.4-r12/SHA256SUMS
+    <p>从按 tag 固定并校验和的 release 下载脚本、对 SHA-256 校验和验签后再执行——你跑的是一份固定且可校验的版本，而不是 <code>main</code> 分支此刻的内容（同一 release 的校验和只能发现传输损坏，资产重新上传会记录在 release notes 中）。租卡环境通常不能嵌套 Docker，脚本会自动克隆仓库、在数据盘上建 venv 并运行（想先看它会做什么：<code>bash quickstart.sh --dry-run</code>）：</p>
+<pre><code>curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.4-r13/quickstart.sh
+curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.4-r13/SHA256SUMS
 sha256sum -c SHA256SUMS && bash quickstart.sh</code></pre>
     <ul>
       <li>脚本自己判定：有可用 Docker 就走镜像，没有就走 venv（native）模式，并打印它选了哪条。</li>
@@ -190,7 +190,7 @@ cat workspace/outputs/energy.json</code></pre>
   -e HOME=/workspace/models/.hf -e HF_HOME=/workspace/models/.hf \
   -v "$PWD/ecocompute-out:/workspace/outputs" \
   -v "$HOME/.cache/ecocompute-hf:/workspace/models/.hf" \
-  ghcr.io/hongping-zh/ecocompute-mlcube@sha256:b8b1e8571e59343a9b503fa26ccc1bdd58c4c8d0e19210b6cb0e35724de91f3e \
+  ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d \
   energy_estimate --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 \
   --params_b 1.1 --precision INT8 --gpu_arch auto \
   --iterations 10 --warmup 2 --output_dir /workspace/outputs --share</code></pre>

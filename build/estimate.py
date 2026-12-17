@@ -9,7 +9,8 @@ estimate(N, arch, precision, data=None, batch=1, ctx=2048, card=None) -> dict wi
 
 batch/ctx default to the measurement baseline (=> identical to the pure curve).
 The published curves are fitted to legacy generation-window anchors (per-iteration
-prompt prefill included; nominal ~20-token prompts in v1.1.0). Current main measures
+prompt prefill included; nominal ~20-token prompts in v1.1.0). Current main, the
+schema-1.4-r13 container/quickstart assets and the pinned Colab notebook measure
 decode-only (2048-token prompt prefilled once per arm outside the sampler), a
 separate comparability class until reference curves are refreshed.
 card selects one card's per-card fit (data["per_card"]) instead of the pooled

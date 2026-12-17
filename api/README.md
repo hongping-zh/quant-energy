@@ -99,9 +99,10 @@ parseQuery("13B on A100, INT8, batch 32, ctx 8k");
 
 `batch=1, ctx≤2048` reproduces the published fitted curve exactly. Those curves and FP16
 baselines come from **legacy generation-window anchors** (per-iteration prompt prefill inside the
-sampler window; nominal ~20-token prompts in v1.1.0). Current `main` measures decode-only (2048-token
-prompt prefilled once per arm outside the sampler), a separate comparability class until the curves
-are refreshed. When `batch`/`ctx` grow, a transparent, conservative model shrinks **savings toward
+sampler window; nominal ~20-token prompts in v1.1.0). Current `main`, the `schema-1.4-r13`
+container/quickstart assets and the pinned Colab notebook measure decode-only (2048-token prompt
+prefilled once per arm outside the sampler), a separate comparability class until the curves are
+refreshed. When `batch`/`ctx` grow, a transparent, conservative model shrinks **savings toward
 zero** (more batched / longer-context work is more compute-bound, so weight-only quant helps less) —
 it never invents a new penalty.
 Such results are flagged `modelled`, with lower confidence and a wider band.

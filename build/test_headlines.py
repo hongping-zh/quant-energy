@@ -389,7 +389,7 @@ def check_card(claim):
 def check_h1_h2_copy_consistency():
     """H1/H2 (review 2026-12-16): generated and hand-maintained pages must keep
     the decode-only/legacy comparability disclosure, and the pinned Colab
-    notebook must keep its r12 validation gate. Generated pages are also
+    notebook must keep its r13 validation gate. Generated pages are also
     guarded inside make_coverage_page.py / make_colab_notebook.py --check;
     this catches the committed copies drifting away from those statements."""
     import make_colab_notebook as mcn
@@ -405,18 +405,24 @@ def check_h1_h2_copy_consistency():
     required = {
         "coverage/index.html": (
             "legacy container window with per-iteration prompt prefill",
-            "current-main decode-only runs are a separate comparability class"),
+            "schema-1.4-r13 container and quickstart assets measure decode-only",
+            "decode-only runs on current-main, the schema-1.4-r13 container and quickstart, "
+            "and the pinned Colab notebook are a separate comparability class"),
         "measured/index.html": (
             "legacy container generation window", "decode-only",
-            "separate comparability class"),
+            "separate comparability class",
+            "schema-1.4-r13 container and quickstart assets measure decode-only"),
         "contribute/index.html": (
             "separate comparability classes", "legacy", "decode-only",
-            "not directly comparable"),
+            "not directly comparable",
+            "schema-1.4-r13 container and quickstart assets measure decode-only"),
         "method/index.html": (
-            "legacy generation window", "decode-only", "comparability"),
+            "legacy generation window", "decode-only", "comparability",
+            "schema-1.4-r13 container and quickstart assets measure decode-only"),
         "spec/ecocompute-protocol-v1.1.md": (
             "legacy generation-window", "decode-only",
-            "not directly comparable", "comparability class"),
+            "not directly comparable", "comparability class",
+            "schema-1.4-r13 container and quickstart assets measure decode-only"),
     }
     for rel, phrases in required.items():
         path = os.path.join(ROOT, rel)
@@ -430,8 +436,9 @@ def check_h1_h2_copy_consistency():
             if phrase.lower() not in text:
                 errs.append("%s lost H1 disclosure phrase %r" % (rel, phrase))
     notebook_text = mcn.render()
-    for phrase in ("schema-1.4-r12", "load_pinned_validator", "decode-only",
-                   "pinned schema-1.4-r12"):
+    for phrase in ("schema-1.4-r13", "load_pinned_validator", "decode-only",
+                   "pinned schema-1.4-r13",
+                   "r12-and-earlier container/quickstart"):
         if phrase not in notebook_text:
             errs.append("generated Colab notebook lost H2 marker %r" % phrase)
     if "blob/main/notebooks/ecocompute-measure.ipynb" in notebook_text:
@@ -441,7 +448,7 @@ def check_h1_h2_copy_consistency():
         errs.append("missing notebooks/ecocompute-measure.ipynb")
     else:
         committed = open(nb_path, encoding="utf-8").read()
-        for phrase in ("schema-1.4-r12", "load_pinned_validator", "decode-only"):
+        for phrase in ("schema-1.4-r13", "load_pinned_validator", "decode-only"):
             if phrase not in committed:
                 errs.append("committed Colab notebook lost H2 marker %r" % phrase)
     return errs

@@ -1,6 +1,6 @@
 {
   "schema": "quantenergy/data-index/1.0",
-  "generated_utc": "2026-12-16T10:17:36Z",
+  "generated_utc": "2026-12-17T03:20:37Z",
   "site": "https://quantenergy.tech",
   "license": "CC BY 4.0",
   "files": [
@@ -15,7 +15,7 @@
       "session_date": "2026-09-09",
       "measurement_window": "generation-only (bnb rows legacy per-iteration prefill; llama.cpp re-cut)",
       "license": "CC BY 4.0",
-      "window_note": "Every cell is on the generation window (the file name keeps its original date): the bitsandbytes rows are the legacy container window (sampling starts after load, quantization and warm-up, and each of the 10 iterations re-runs the prompt prefill inside the window), and since 2026-09-24 the llama.cpp row is re-cut from its archived 100 Hz power traces (see rtx4090_llamacpp_window_comparison_2026-09-24). Current main and the pinned Colab notebook measure decode-only (prompt prefilled once per arm outside the sampler) and form a separate comparability class until the reference curves are refreshed. The llama.cpp row is still listed separately because it is a different runtime and workload shape (1x576 tokens vs 10x256), not a different denominator.",
+      "window_note": "Every cell is on the generation window (the file name keeps its original date): the bitsandbytes rows are the legacy container window (sampling starts after load, quantization and warm-up, and each of the 10 iterations re-runs the prompt prefill inside the window), and since 2026-09-24 the llama.cpp row is re-cut from its archived 100 Hz power traces (see rtx4090_llamacpp_window_comparison_2026-09-24). Current main, the schema-1.4-r13 container/quickstart assets and the pinned Colab notebook measure decode-only (prompt prefilled once per arm outside the sampler) and form a separate comparability class until the reference curves are refreshed. The llama.cpp row is still listed separately because it is a different runtime and workload shape (1x576 tokens vs 10x256), not a different denominator.",
       "regenerate": "python3 build/make_coverage_matrix.py",
       "bytes": 4808,
       "sha256": "fa21c7105483e8c6a4c57c39e7446a28aae1db3e73d985fc70a68b369adae013",
@@ -86,7 +86,7 @@
       "session_date": "2026-09-25",
       "measurement_window": "legacy generation-window (container, per-iteration prefill)",
       "license": "CC BY 4.0",
-      "window_note": "NVML sampling starts after load, quantization and warm-up; each of the 10 iterations re-runs the prompt prefill inside the window (legacy generation-window protocol; current main measures decode-only and is a separate comparability class); idle not subtracted. Whole-run power-trace sidecars exist for all six arms (3 trials x NF4+FP16), so any window can be re-cut post hoc. Trial B's nvidia-smi power-state log was captured post hoc on the same card (the pre-run capture was skipped by mistake); clocks and power caps are card-level defaults either way, not session-tuned.",
+      "window_note": "NVML sampling starts after load, quantization and warm-up; each of the 10 iterations re-runs the prompt prefill inside the window (legacy generation-window protocol; current main and the schema-1.4-r13 container/quickstart assets measure decode-only and are a separate comparability class); idle not subtracted. Whole-run power-trace sidecars exist for all six arms (3 trials x NF4+FP16), so any window can be re-cut post hoc. Trial B's nvidia-smi power-state log was captured post hoc on the same card (the pre-run capture was skipped by mistake); clocks and power caps are card-level defaults either way, not session-tuned.",
       "companion_of": "data/rtx4090_bnb_2026-09-25.summary.csv",
       "regenerate": "python3 build/make_rtx4090_bnb_csv.py <unpacked_bundle_dir> data",
       "bytes": 1223,
@@ -119,7 +119,7 @@
       "session_date": "2026-09-25",
       "measurement_window": "generation-only (mostly legacy container window, per-iteration prefill)",
       "license": "CC BY 4.0",
-      "window_note": "Derived ledger over the published sessions, whose bitsandbytes rows use the legacy container generation window (per-iteration prompt prefill inside the window); current main decode-only runs are a separate comparability class.",
+      "window_note": "Derived ledger over the published sessions, whose bitsandbytes rows use the legacy container generation window (per-iteration prompt prefill inside the window); decode-only runs on current main and in the schema-1.4-r13 container/quickstart assets are a separate comparability class.",
       "regenerate": "python3 build/make_uncertainty_report.py",
       "bytes": 8373,
       "sha256": "ae916691b0cbcc9b96ee668841b975f4c56cdc8037aafbc66a75d562defb4358",
@@ -136,7 +136,7 @@
       "session_date": "2026-09-30",
       "measurement_window": "legacy generation-window (container, per-iteration prefill)",
       "license": "CC BY 4.0",
-      "window_note": "NVML sampling starts after load, quantization and warm-up; each iteration re-runs the prompt prefill inside the legacy container generation window (current main measures decode-only, a separate comparability class). No power-trace sidecar exists for these runs, so unlike the 2026-09-24 window-comparison session this window cannot be re-cut post hoc.",
+      "window_note": "NVML sampling starts after load, quantization and warm-up; each iteration re-runs the prompt prefill inside the legacy container generation window (current main and the schema-1.4-r13 container/quickstart assets measure decode-only, a separate comparability class). No power-trace sidecar exists for these runs, so unlike the 2026-09-24 window-comparison session this window cannot be re-cut post hoc.",
       "companion_of": "data/rtx4090_anchor_2026-09-30.summary.csv",
       "regenerate": "python3 build/make_rtx4090_anchor_csv.py <unpacked_bundle_dir> data",
       "bytes": 6971,
@@ -169,7 +169,7 @@
       "session_date": "2026-09-20",
       "measurement_window": "legacy generation-window (container, per-iteration prefill)",
       "license": "CC BY 4.0",
-      "window_note": "NVML sampling starts after the model is loaded, quantized and warmed up; each of the 10 iterations re-runs the ~10-token prompt prefill inside the window (legacy generation-window protocol; current main measures decode-only and is a separate comparability class); idle power is not subtracted. Earlier site prose called these rows whole-process; the container source shows load and quantization are outside the sampling window.",
+      "window_note": "NVML sampling starts after the model is loaded, quantized and warmed up; each of the 10 iterations re-runs the ~10-token prompt prefill inside the window (legacy generation-window protocol; current main and the schema-1.4-r13 container/quickstart assets measure decode-only and are a separate comparability class); idle power is not subtracted. Earlier site prose called these rows whole-process; the container source shows load and quantization are outside the sampling window.",
       "doi": "10.5281/zenodo.22855133",
       "doi_url": "https://doi.org/10.5281/zenodo.22855133",
       "companion_of": "data/rtx5090_bnb_2026-09-20.summary.csv",
@@ -293,7 +293,7 @@
       "session_date": "2026-08-19",
       "measurement_window": "legacy generation-window (container, per-iteration prefill)",
       "license": "CC BY 4.0",
-      "window_note": "NVML sampling starts after load, quantization and warm-up; each of the 10 iterations re-runs the ~10-token prompt prefill inside the legacy container generation window (current main measures decode-only, a separate comparability class); idle not subtracted. Earlier site prose called this whole-process; the container source shows otherwise.",
+      "window_note": "NVML sampling starts after load, quantization and warm-up; each of the 10 iterations re-runs the ~10-token prompt prefill inside the legacy container generation window (current main and the schema-1.4-r13 container/quickstart assets measure decode-only, a separate comparability class); idle not subtracted. Earlier site prose called this whole-process; the container source shows otherwise.",
       "doi": "10.5281/zenodo.22037483",
       "doi_url": "https://doi.org/10.5281/zenodo.22037483",
       "bytes": 4809,
@@ -469,7 +469,7 @@
   ],
   "notes": [
     "Measurement windows differ across these files and the difference is not small: re-integrating one llama.cpp session over different windows moved the 64-token delta-vs-F16 by ~11-13 points while the 576-token figures agreed within ~2. Every energy claim should name its window AND its output length.",
-    "The bitsandbytes container rows are the legacy container generation window: NVML sampling starts after the model is loaded, quantized and warmed up, and each of the 10 iterations re-runs the prompt prefill inside the window (idle power not subtracted). They were earlier described on this site as whole-process at a fixed output length; the container source (ecocompute-mlcube entrypoint.py, measure_once) shows that label was wrong. Current main (after schema-1.4-r12) and the pinned Colab notebook measure decode-only - prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler, then 10x256 greedy tokens from the cached KV prefix - which is a separate comparability class from these legacy rows and from the v1.1.0 anchors until reference curves are refreshed. From container schema 1.3, runs can opt into a power-trace sidecar so the window can be re-cut post hoc.",
+    "The bitsandbytes container rows are the legacy container generation window: NVML sampling starts after the model is loaded, quantized and warmed up, and each of the 10 iterations re-runs the prompt prefill inside the window (idle power not subtracted). They were earlier described on this site as whole-process at a fixed output length; the container source (ecocompute-mlcube entrypoint.py, measure_once) shows that label was wrong. Current main, the schema-1.4-r13 container/quickstart assets and the pinned Colab notebook measure decode-only - prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler, then 10x256 greedy tokens from the cached KV prefix - which is a separate comparability class from these legacy rows and from the v1.1.0 anchors until reference curves are refreshed. From container schema 1.3, runs can opt into a power-trace sidecar so the window can be re-cut post hoc.",
     "All figures are GPU-package joules from NVML software telemetry: no CPU, DRAM, PSU, wall AC power, PUE or CO2e. Nothing here is an MLPerf result or a certified benchmark."
   ]
 }

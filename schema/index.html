@@ -252,8 +252,9 @@ results                 total_energy_joules, tokens_generated, energy_per_token_
       as behaviour, with <code>--arm_order fixed</code> kept only as an explicitly disclosed
       deviation. A measured container report can therefore reach protocol-conformant, not merely
       schema-valid. <code>measurement.window</code> stays <code>"generation"</code>; the decode-only window on
-      current <code>main</code> (prompt prefilled once per arm outside the sampler) is disclosed in
-      <code>measurement.window_note</code>. The published v1.1.0 anchors and <code>schema-1.4-r12</code> container
+      current <code>main</code>, the pinned Colab notebook and the schema-1.4-r13 container and quickstart assets
+      (prompt prefilled once per arm outside the sampler) is disclosed in
+      <code>measurement.window_note</code>. The published v1.1.0 anchors and r12-and-earlier container
       assets are legacy generation-window runs with per-iteration prompt prefill; decode-only reports are a separate
       comparability class until the reference curves are refreshed.</li>
       <li><b>Environment block (draft, §2):</b> still a draft, not part of the live 1.4 schema and not yet
