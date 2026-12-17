@@ -446,20 +446,34 @@ def test_notebook_code_compiles_and_helpers_work():
     seed = _FakeToken(0)
     decode = ns["_decode_cached"]
     cache, last, produced = decode(model, cache, seed, prompt_len, tokens, batch, _FakeTorch())
-    assert produced == 3 and last.value == 3
-    assert model.calls == [(5, 6, 0), (6, 7, 1), (7, 8, 2)]
+    assert produced == 3 and last.value == 2
+    assert cache.length == prompt_len + tokens - 1
+    assert model.calls == [(5, 6, 0), (6, 7, 1)]
     model.calls.clear()
     cache, last, produced = decode(model, cache, seed, prompt_len, tokens, batch, _FakeTorch())
-    assert produced == 3 and last.value == 3
+    assert produced == 3 and last.value == 2
     assert cache.crop_lengths == [prompt_len, prompt_len]
-    assert model.calls == [(5, 6, 0), (6, 7, 1), (7, 8, 2)]
+    assert model.calls == [(5, 6, 0), (6, 7, 1)]
+
+    cache = _FakeCache(5)
+    model = _FakeDecodeModel(cache)
+    cache, last, produced = decode(
+        model, cache, _FakeToken(7), 5, 1, 3, _FakeTorch())
+    assert produced == 3 and last.value == 7
+    assert model.calls == [] and cache.length == 5
+
+    cache = _FakeCache(4)
+    model = _FakeDecodeModel(cache)
+    _cache, last, produced = decode(
+        model, cache, _FakeToken(9), 4, 0, 4, _FakeTorch())
+    assert produced == 0 and last.value == 9 and model.calls == []
 
     cache = _FakeCache(4)
     model = _FakeDecodeModel(cache)
     _cache, last, produced = decode(
         model, cache, _FakeToken(9), 4, 2, 4, _FakeTorch())
-    assert produced == 8 and len(model.calls) == 2
-    assert last.value == (9 + 2) % 11
+    assert produced == 8 and len(model.calls) == 1
+    assert last.value == (9 + 1) % 11
 
     class _PrefillModel:
         def __call__(self, **kw):
@@ -489,6 +503,13 @@ def test_notebook_code_compiles_and_helpers_work():
     cropped = ns["_crop_past_key_values"](legacy, 4)
     assert cropped[0] == ("k", "v")
     assert cropped[1][0].length == 4 and cropped[1][1].length == 4
+
+    try:
+        ns["_crop_past_key_values"]({"length": 9}, 4)
+    except TypeError as exc:
+        assert "unsupported KV cache type" in str(exc)
+    else:
+        raise AssertionError("an unknown KV cache type must raise TypeError")
 
     fake_pynvml = types.ModuleType("pynvml")
     fake_pynvml.NVML_TEMPERATURE_GPU = 0

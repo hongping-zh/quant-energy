@@ -457,7 +457,11 @@ def _fit_prompt_to_context_length(tok, text, context_length):
 
 
 def _crop_past_key_values(cache, length):
-    """Truncate a KV cache to its first length positions."""
+    """Truncate a KV cache to its first length positions.
+
+    Any cache type without crop() that is not a legacy tuple is unsupported:
+    failing loudly is safer than decoding from an unrewound cache.
+    """
     if cache is None:
         return cache
     crop = getattr(cache, "crop", None)
@@ -474,7 +478,8 @@ def _crop_past_key_values(cache, length):
             else:
                 cropped.append(layer)
         return tuple(cropped)
-    return cache
+    raise TypeError(
+        "unsupported KV cache type for cropping: %s" % type(cache).__name__)
 
 
 def _prefill_for_decode(model, input_ids, attention_mask):
@@ -488,15 +493,17 @@ def _prefill_for_decode(model, input_ids, attention_mask):
 
 
 def _decode_cached(model, cache, seed_token, prompt_len, tokens, batch_size, torch):
-    """Run exactly tokens greedy decode steps on the cached prompt prefix.
+    """Generate exactly tokens greedy tokens per sequence from a cached prompt.
 
-    Rewinds the cache to prompt_len first so every measured iteration decodes
-    the same 256 tokens from the same prefill state.
+    The prefill's greedy argmax is the first generated token, so only
+    tokens - 1 further forward passes are needed. Rewinds the cache to
+    prompt_len first so every measured iteration decodes the same tokens
+    from the same prefill state. Returns (cache, last_token, tokens_generated).
     """
     cache = _crop_past_key_values(cache, prompt_len)
     next_token = seed_token
-    total_new = 0
-    for step in range(int(tokens)):
+    steps = max(int(tokens) - 1, 0)
+    for step in range(steps):
         position_ids = torch.full(
             (batch_size, 1), prompt_len + step, dtype=torch.long,
             device=next_token.device)
@@ -508,8 +515,7 @@ def _decode_cached(model, cache, seed_token, prompt_len, tokens, batch_size, tor
                     use_cache=True)
         cache = out.past_key_values
         next_token = out.logits[:, -1, :].argmax(dim=-1, keepdim=True)
-        total_new += batch_size
-    return cache, next_token, total_new
+    return cache, next_token, max(int(tokens), 0) * int(batch_size)
 
 
 # ── Software version collection ──

@@ -80,6 +80,12 @@
     </div>
 
     <div class="entry">
+      <div class="ehead"><span class="edate">2026-12-17</span><span class="etag site">site</span><span class="etag protocol">protocol</span></div>
+      <h2>Colab notebook decode loop: the prefill seed is the first greedy token (off-by-one fixed)</h2>
+      <p><b>Correction.</b> The embedded measurement engine in the pinned Colab notebook shared an off-by-one with the container&#8217;s decode-only loop: the prefill&#8217;s greedy argmax is already the first generated token, yet <code>_decode_cached</code> ran <code>tokens</code> further cached forward passes after it, so a nominal 256-token iteration generated 257 tokens while reporting 256. The loop now starts from the prefill seed and runs only <code>tokens - 1</code> cached forward passes (seed plus 255 passes for a 256-token iteration); the returned generated count is exact for every positive token count &#8212; a single-token decode needs no forward pass, zero tokens yields zero &#8212; and <code>measure_once</code> still refuses to report a run whose generated count differs from <code>tokens &#215; iterations</code>. An unrecognised KV-cache type without <code>crop()</code> now raises <code>TypeError</code> instead of being returned unrewound. The notebook is regenerated from <code>build/make_colab_notebook.py</code>; its report schema, <code>protocol_version</code>, <code>measurement.window_class: "decode-only"</code> and pinned <code>schema-1.4-r13</code> validation are unchanged, and <code>build/test_colab_notebook.py</code> now checks the seed-as-first-token count, single-token and zero-token cases, and the unknown-cache rejection. Runs measured with the previous notebook loop recorded 256 tokens while performing 256 cached forward passes after the prefill seed; re-run with the fixed engine for a measurement whose recorded token count matches the work performed.</p>
+    </div>
+
+    <div class="entry">
       <div class="ehead"><span class="edate">2026-12-17</span><span class="etag data">data</span><span class="etag site">site</span></div>
       <h2>Data layers become machine-readable: legacy vs decode-only, with a version-correspondence map</h2>
       <p><b>1 · Layer stratification.</b> <code>data/index.json</code> moves to schema <code>quantenergy/data-index/1.1</code>:
