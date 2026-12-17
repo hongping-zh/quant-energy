@@ -24,7 +24,7 @@ NOTEBOOK = ROOT / "notebooks" / "ecocompute-measure.ipynb"
 VENDOR = ROOT / "build" / "vendor" / "mlcube"
 VENDOR_SCHEMA = VENDOR / "schema" / "energy.schema.json"
 VENDOR_VALIDATOR = VENDOR / "tools" / "validate.py"
-NOTEBOOK_TAG = "site-2026-12-17"
+NOTEBOOK_TAG = cr.NOTEBOOK_PIN
 
 MATCHING_PACKAGES = {
     "torch": "2.5.1",

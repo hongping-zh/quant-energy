@@ -177,8 +177,8 @@
     <p><b>Prerequisite for a real measurement:</b> an NVIDIA GPU with NVML power telemetry. Docker is optional — see
     the two modes below. Without a GPU you can still verify the whole pipeline — see step 3.</p>
     <p><b>No GPU at all?</b> The
-    <a href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/site-2026-12-17/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">Colab notebook</a>
-    (<a href="https://github.com/hongping-zh/quant-energy/blob/site-2026-12-17/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">source</a>, pinned to tag <code>site-2026-12-17</code>)
+    <a href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/site-2026-12-17b/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">Colab notebook</a>
+    (<a href="https://github.com/hongping-zh/quant-energy/blob/site-2026-12-17b/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">source</a>, pinned to tag <code>site-2026-12-17b</code>)
     runs an independent re-implementation of the same Protocol v1.2 decode-only NVML measurement on a free T4 and emits
     an <code>ecocompute-energy/1.4</code> report validated against the pinned <code>schema-1.4-r13</code> schema and
     validator before it writes <code>energy.json</code>. It is a re-implementation rather than the container itself,
@@ -412,7 +412,7 @@ cat workspace/outputs/energy.json</pre>
       <li><b>Wall-power implementations</b> for your BMC or PDU.</li>
     </ol>
     <p>If you have no GPU to spare, the
-    <a href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/site-2026-12-17/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">Colab notebook</a>
+    <a href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/site-2026-12-17b/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">Colab notebook</a>
     produces a schema-1.4 report validated against the pinned <code>schema-1.4-r13</code> schema and validator on a free T4 in well under an hour. It is an independent re-implementation of the same decode-only Protocol v1.2 measurement, not the container image or its pinned dependency set. Current <code>main</code> declares <code>measurement.window_class: "decode-only"</code> and <code>ecocompute-protocol/1.2</code>; the r13 container reports predate <code>window_class</code> and are unclassified under Protocol v1.2 until rerun.</p>
     <p>How: use <a href="/replications/#submit">the submission form</a> — it parses your <code>energy.json</code> in your
     browser, previews your point against the fitted curve, then copies the submission to your clipboard and opens an issue you paste into and send yourself. You can also open
