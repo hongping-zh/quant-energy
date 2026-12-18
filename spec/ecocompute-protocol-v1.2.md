@@ -379,14 +379,6 @@ artifacts above (release commit `eb59786`; the `schema-1.4-r14` tag tree at `6a3
 image digest, release-pin notes and tests) or against a later tagged release that supersedes them with its
 own pins. The `schema-1.4-r13` release artifacts remain valid historical artifacts but predate the v1.2
 window-class and protocol_version requirements.
-| Reference container image | `ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d` (CI-built from `98c0ae0`, the `schema-1.4-r13` tag commit; non-root default user; ships `tools/validate.py` and `schema/energy.schema.json`; measures the decode-only window and states it in `window_note`; its reports predate `window_class` and `protocol_version`, so current `main` / the next release is needed to emit them) |
-| Quickstart (pinned run) | release asset `quickstart.sh` · SHA-256 `13d276ac47cf6d17f3c438509e9af9f2d583090521277071416488491fb970d6` · run with `ECOCOMPUTE_REF=schema-1.4-r13` · accepts `ECOCOMPUTE_IMAGE=<image@digest>` and `ECOCOMPUTE_BATCH_SIZE` (the site's `run.sh` wrapper exports the digest above by default) |
-| SBOM | `sbom.cdx.json` (CycloneDX 1.6, from the pinned `requirements.lock.txt`) — published with the r13 release assets |
-
-A claim of "protocol-conformant" against this document is a claim against the current `main`
-hashes above once a release pins them, or against the next tagged release that supersedes them
-with its own pins. The `schema-1.4-r13` release artifacts remain valid historical artifacts but
-predate the v1.2 window-class and protocol_version requirements.
 
 ## 6. Versioning, Pooling and Comparability
 
