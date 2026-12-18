@@ -162,15 +162,17 @@
           v1.2.0 already has RTX 5090 NF4 rows: the same card crosses at ~4.8B on the v1.1.0 stack
                               and at ~1.8B (raw) on this session's newer stack
                               -> a crossover belongs to the card-stack pair, not to either alone; do not pool</pre>
-    <p class="meta"><b>Data layers and version correspondence (2026-12-17).</b> Every dataset archived so far belongs to the
+    <p class="meta"><b>Data layers and version correspondence (2026-12-17).</b> Every dataset DOI archived so far belongs to the
     <b>legacy</b> layer: v1.1.0 anchors, <code>schema-1.4-r12</code>-and-earlier container sessions, and standalone or
     llama.cpp studies, whose dominant comparability class is the legacy container generation window (per-iteration prompt
     prefill inside the window). The <code>schema-1.4-r14</code> container and quickstart assets, current <code>main</code>
     and the pinned Colab notebook measure <b>decode-only</b> (a 2048-token prompt prefilled once per arm outside the
     sampler, then 10&times;256 tokens from the cached KV prefix; the r14 container and quickstart assets write both
     <code>window_class</code> and <code>protocol_version</code>, while the r13 assets also measured decode-only but predate
-    both fields) and form a separate layer; no decode-only session is
-    archived yet and none may be pooled with the legacy DOIs above. The machine-readable mapping — layer → protocol text /
+    both fields) and form a separate layer. Its first archived files are the 2026-12-18 A800 r14 replication by
+    <code>@bochencs</code> (Qwen2.5-3B NF4, three trials, protocol-conformant and dataset-eligible; indexed under
+    <code>data/replications/</code>, described in <code>data/README.md</code>); no decode-only deposit or DOI exists yet,
+    and no decode-only file may be pooled with the legacy DOIs above. The machine-readable mapping — layer → protocol text /
     report schema / container assets / dataset DOIs — is in
     <a href="/data/index.json"><code>data/index.json</code></a> (schema <code>quantenergy/data-index/1.1</code>,
     <code>version_correspondence</code>). The frozen Zenodo Protocol v1.1 record (2026-09-25) predates the decode-only cut;

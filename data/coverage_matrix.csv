@@ -1,5 +1,5 @@
-# generated_at: 2026-12-16T10:17:33Z
-# source_commit: a70c6ae
+# generated_at: 2026-12-18T11:19:48Z
+# source_commit: d94f494
 "# schema_version: coverage-matrix-csv/3 (v3: stack column with the bitsandbytes version behind each cell; v2: provenance column, neutral filename; v1: coverage_matrix_2026-09-09.csv)"
 method,gpu_arch,params_b,vs_fp16_energy_pct_mean,vs_fp16_energy_pct_min,vs_fp16_energy_pct_max,n_measurements,gpus,delta_perplexity_pct_mean,thermal_mode,stack,provenance,denominator
 bnb INT8,ada,0.5,472.6,241.9,594.6,5,RTX 4090,0.52,unknown,0.43.3+0.45.5+unknown,maintainer,"legacy generation-window (container, per-iteration prefill)"

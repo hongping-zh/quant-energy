@@ -581,13 +581,16 @@
     </table>
     <p class="chartnote"><b>Two data layers, never pooled.</b>
     <a href="/data/index.json"><code>data/index.json</code></a> (schema <code>quantenergy/data-index/1.1</code>)
-    labels every published file with a <code>layer</code> and a <code>comparability_class</code>. Everything archived under
+    labels every published file with a <code>layer</code> and a <code>comparability_class</code>. Almost everything archived under
     <code>data/</code> today is <b>legacy</b> (pre-r13): legacy generation-window container rows plus the standalone FP8
     and llama.cpp studies, each its own comparability class. Decode-only runs from the
     <code>schema-1.4-r14</code> container and quickstart (the r13 container also measured decode-only but predates
     the machine-readable fields, so its reports are unclassified until rerun), current <code>main</code> and the pinned Colab notebook are the
-    separate <b>decode-only</b> layer; no such session is archived under <code>data/</code> yet, and none may be pooled
-    with the legacy rows until reference curves are refitted. The same file carries the
+    separate <b>decode-only</b> layer; its first archived files are the 2026-12-18 A800 r14 replication by <code>@bochencs</code>
+    (Qwen2.5-3B NF4, three trials, native <code>torch2.7-cu126</code> tier — see the <a href="/replications/">replications gallery</a>
+    and <a href="https://github.com/hongping-zh/quant-energy/blob/main/data/README.md" target="_blank" rel="noopener">data/README.md</a>).
+    Decode-only files are never pooled with the legacy rows, never scored against the legacy-fitted curves, and never folded
+    into <code>coverage_matrix.csv</code>, until decode-only reference curves are fitted. The same file carries the
     <code>version_correspondence</code> map from each layer to its protocol, report schema, container assets and dataset DOIs.
     <a href="/spec/ecocompute-protocol-v1.2.html">Protocol v1.2 (site edition; Zenodo DOI pending)</a> is the normative text
     for the decode-only layer; the estimator, REST API and MCP surfaces label every answer from the legacy-fitted curves

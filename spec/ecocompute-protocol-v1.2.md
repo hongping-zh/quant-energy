@@ -488,7 +488,7 @@ The layers above version independently; the detailed correspondence across proto
 |---|---|---|---|---|
 | v1.0 (implicit, 2026-07 seed sessions) | `ecocompute-energy/1.2` | absent (thermal state unknown) | absent | seed dataset v1.1.0 (archived) [10.5281/zenodo.19647290](https://doi.org/10.5281/zenodo.19647290) |
 | v1.1 (archived 2026-09-25; [DOI 22958675](https://doi.org/10.5281/zenodo.22958675)) | `1.2`/`1.3` accepted, `1.4` live | **required** (§4.6) | draft, optional (§4.8) | main dataset v1.2.0 [24709376](https://doi.org/10.5281/zenodo.24709376) · RTX 4090 deep dive [22037483](https://doi.org/10.5281/zenodo.22037483) (concept [22019741](https://doi.org/10.5281/zenodo.22019741)) · RTX 5090 re-test [22855133](https://doi.org/10.5281/zenodo.22855133) |
-| **v1.2 (this document, site edition)** | `1.4` with `measurement.window_class` and top-level `protocol_version` in the `schema-1.4-r14` release and on current `main`; released r13 `1.4` predates the fields | **required** (§4.6) | draft, optional (§4.8) | same datasets; decode-only archived layer empty until a decode-only deposit exists |
+| **v1.2 (this document, site edition)** | `1.4` with `measurement.window_class` and top-level `protocol_version` in the `schema-1.4-r14` release and on current `main`; released r13 `1.4` predates the fields | **required** (§4.6) | draft, optional (§4.8) | same datasets (all legacy-layer archives); no decode-only deposit or DOI yet — the first archived decode-only files (2026-12-18 A800 r14 replication) are in `data/replications/` and carry no DOI |
 
 Dataset DOIs and the protocol citation are separate. Each dataset release states, in its metadata,
 the protocol version its sessions were measured under; the table above is the normative

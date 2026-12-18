@@ -287,6 +287,11 @@ def render(cells):
     (bnb/torch/cuda not recorded) and &#8722;8.0%%/&#8722;7.4%% when re-measured on bnb 0.50.2. Cells whose anchors carry an
     <i>unknown</i> stack or mix several stacks are therefore shown in neutral grey with an interval only &#8212; no
     green/red direction is assigned, and grey is not a claim of zero effect.</p>
+    <p class="meta">This grid holds legacy generation-window measurements only. Decode-only-layer reports (Protocol v1.2
+    <code>window_class: decode-only</code>) are a separate comparability class and are never folded into this grid or
+    <code>coverage_matrix.csv</code> &#8212; the first archived one, the 2026-12-18 <code>@bochencs</code> A800 r14
+    replication (three trials), is listed in the <a href="/replications/">replications gallery</a> and
+    <code>data/replications/</code> only.</p>
   </div>
 
   <div class="card">

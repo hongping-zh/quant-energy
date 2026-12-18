@@ -19,7 +19,7 @@ encoded here:
     warmed up (ecocompute-mlcube entrypoint.py, measure_once), and each of the
     10 iterations re-runs the prompt prefill inside the window. That is the
     legacy protocol still shipped in schema-1.4-r12 and earlier; the
-    schema-1.4-r13 container/quickstart assets, current main and the pinned
+    schema-1.4-r13/r14 container/quickstart assets, current main and the pinned
     Colab notebook measure decode-only (prompt prefilled once per arm outside
     the sampler) and form a separate comparability class. Earlier prose on this
     site called these rows "whole-process"; the container source shows that
@@ -29,8 +29,9 @@ Schema 1.1 (2026-12-17) makes the layer split machine-readable:
 
   * `layer` is `legacy` (everything published before the decode-only cut:
     v1.1.0 anchors, r12-and-earlier container/quickstart sessions and the
-    standalone/llama.cpp studies) or `decode-only` (schema-1.4-r13 container,
-    current main, pinned Colab notebook; no archived files yet);
+    standalone/llama.cpp studies) or `decode-only` (schema-1.4-r13/r14
+    container, current main, pinned Colab notebook; first archived session:
+    the 2026-12-18 A800 r14 replication);
   * `comparability_class` names the exact window/workload rule inside a
     layer, so a legacy table can never masquerade as decode-only (the
     llama.cpp "decode-only by differencing" study is its own historical class);
@@ -75,13 +76,15 @@ LAYER_INFO = {
         "label": "Decode-only layer (schema-1.4-r13 onward)",
         "status": "current",
         "summary": (
-            "Measurements from the decode-only protocol: schema-1.4-r13 "
+            "Measurements from the decode-only protocol: schema-1.4-r13/r14 "
             "container/quickstart assets, current main and the pinned Colab "
             "notebook. Prompt tiled/truncated to context_length 2048 (clamped "
             "to the model maximum) and prefilled once per arm outside the "
             "sampler, then 10 iterations x 256 greedy tokens decoded from the "
             "cached KV prefix. Separate comparability class from the legacy "
-            "layer; no session is archived under data/ yet."
+            "layer: never scored against the legacy generation-window curve "
+            "and never folded into coverage_matrix.csv. First archived session "
+            "under data/: the 2026-12-18 A800 r14 replication (three trials)."
         ),
         "not_comparable_with": ["legacy"],
     },
@@ -149,13 +152,15 @@ COMPARABILITY_CLASSES = {
     },
     "decode-only-2048": {
         "layer": "decode-only",
-        "label": "Decode-only (schema-1.4-r13 / current main / pinned Colab)",
+        "label": "Decode-only (schema-1.4-r13/r14 / current main / pinned Colab)",
         "summary": (
             "Prompt tiled/truncated to context_length 2048 (clamped to the "
             "model maximum) and prefilled once per arm outside the sampler, "
             "then 10 iterations x 256 greedy tokens decoded from the cached KV "
             "prefix. Comparable only with runs of this class at the same "
-            "context_length and engine class; no archived files under data/ yet."
+            "context_length and engine class; first archived files under "
+            "data/ are the 2026-12-18 A800 r14 replication (three trials, "
+            "15 files)."
         ),
         "prefill_inside_window": False,
     },
@@ -175,9 +180,11 @@ FILES = [
         "title": "Coverage matrix: every measurement on one grid",
         "kind": "roll-up",
         "description": (
-            "Not a session: a derived roll-up of every other file here plus "
-            "build/measured.csv and data/replications/*.json (measured basis only), "
-            "aggregated into (quantization method x GPU architecture) x model size. "
+            "Not a session: a derived roll-up of the legacy-layer session files "
+            "here, build/measured.csv and the legacy-generation-window reports in "
+            "data/replications/ (measured basis only; decode-only-layer reports are "
+            "a separate comparability class and are excluded), aggregated into "
+            "(quantization method x GPU architecture) x model size. "
             "One row per non-empty cell with unweighted mean, full min-max range, "
             "measurement count, cards involved, thermal mode, provenance (maintainer "
             "or @handle + issue link), and paired mean delta-perplexity where it "
@@ -195,10 +202,12 @@ FILES = [
             "re-runs the prompt prefill inside the window), and since 2026-09-24 the "
             "llama.cpp row is re-cut from its archived 100 Hz power traces (see "
             "rtx4090_llamacpp_window_comparison_2026-09-24). Current main, the "
-            "schema-1.4-r13 container/quickstart assets and the pinned Colab notebook "
-            "measure decode-only (prompt prefilled once per arm outside the sampler) "
-            "and form a separate comparability class until the reference curves are "
-            "refreshed. The llama.cpp row is still listed "
+            "schema-1.4-r13/r14 container/quickstart assets and the pinned Colab "
+            "notebook measure decode-only (prompt prefilled once per arm outside the "
+            "sampler) and form a separate comparability class until the reference "
+            "curves are refreshed; decode-only reports in data/replications/ (the "
+            "2026-12-18 A800 r14 replication is the first) are excluded from this "
+            "matrix. The llama.cpp row is still listed "
             "separately because it is a different runtime and workload shape (1x576 "
             "tokens vs 10x256), not a different denominator."
         ),
@@ -692,6 +701,164 @@ FILES = [
     },
 ]
 
+# --- first decode-only-layer session: A800 r14 replication, 2026-12-18 ------
+# Contributed by @bochencs in hongping-zh/ecocompute-mlcube#52 (r14 rerun,
+# 3 trials x 5 files, archived byte-identical). Native run: the reports'
+# provenance.code_commit is "unavailable", so the archive metadata names the
+# cited schema-1.4-r14 tag commit instead.
+R14_BUNDLE = "data/replications/2026-12-18-bochencs-a800-qwen25-3b-nf4-r14"
+R14_COMMENT = "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412"
+R14_COMMIT = "6a3dcf4866ef19121cc03928a24e2e12fb9f835c"
+R14_GPU = "NVIDIA A800-SXM4-80GB"
+R14_WINDOW = "decode-only (prompt prefilled once per arm outside the sampler, per its own report)"
+R14_WINDOW_NOTE = (
+    "Decode-only comparability class (protocol_version ecocompute-protocol/1.2, "
+    "measurement.window_class decode-only): prompt tiled/truncated to "
+    "context_length 2048 and prefilled once per arm outside the sampler; 10 "
+    "iterations x 256 greedy tokens decoded from the cached KV prefix; idle not "
+    "subtracted. Not comparable with legacy generation-window files and not "
+    "folded into coverage_matrix.csv. Native torch2.7-cu126 pin tier (torch "
+    "2.7.1 / CUDA 12.6 / bitsandbytes 0.46.0, driver 535.161.07; "
+    "matches_reference_pins false, differs in bitsandbytes 0.46.0 != 0.43.3). "
+    "Both cooldowns converged; the run used an in-process pre-init wrapper that "
+    "creates the CUDA context before the idle reference is taken (the excluded "
+    "GPU 4 attempt is cited only as the Protocol 4.6.2 example, not archived)."
+)
+_R14_TRIALS = [
+    {
+        "dir": "trial_1",
+        "ts": "2026-12-18T03:27:57Z",
+        "nf4": "2602.492",
+        "fp16": "2977.943",
+        "de": "-12.6",
+        "total": "6662.38",
+        "hz": "14.809",
+        "seed": "784006808",
+        "order": "FP16 baseline first, then NF4",
+        "cooldown": "cooldown before NF4 2.0 s, before FP16 0.0 s, both converged",
+        "samples": (1532, 1242, 1078, 844),
+        "integrals": ("6662.379847", "7623.534183"),
+        "trial": "trial 1 of 3",
+    },
+    {
+        "dir": "trial_2",
+        "ts": "2026-12-18T03:32:03Z",
+        "nf4": "2616.762",
+        "fp16": "3049.620",
+        "de": "-14.2",
+        "total": "6698.91",
+        "hz": "14.733",
+        "seed": "1300432872",
+        "order": "FP16 baseline first, then NF4",
+        "cooldown": "cooldown before NF4 2.0 s, before FP16 0.0 s, both converged",
+        "samples": (1561, 1215, 1114, 878),
+        "integrals": ("6698.909657", "7807.028084"),
+        "trial": "trial 2 of 3",
+    },
+    {
+        "dir": "trial_3",
+        "ts": "2026-12-18T03:36:08Z",
+        "nf4": "2619.653",
+        "fp16": "2975.239",
+        "de": "-12.0",
+        "total": "6706.312",
+        "hz": "14.481",
+        "seed": "1126593081",
+        "order": "NF4 first, then the FP16 baseline",
+        "cooldown": "cooldown before NF4 0.0 s (already at idle), before FP16 2.1 s, both converged",
+        "samples": (1513, 1197, 1102, 879),
+        "integrals": ("6706.311647", "7616.612245"),
+        "trial": "trial 3 of 3",
+    },
+]
+
+
+def _r14_entries():
+    entries = []
+    for t in _R14_TRIALS:
+        base = "%s/%s" % (R14_BUNDLE, t["dir"])
+        label = "Community replication (decode-only): %s, Qwen2.5-3B, NF4 — %s" % (
+            R14_GPU, t["dir"])
+        common = {
+            "gpu": R14_GPU,
+            "gpu_arch": "ampere",
+            "session_date": "2026-12-18",
+            "measurement_window": R14_WINDOW,
+            "window_note": R14_WINDOW_NOTE,
+            "credit": "@bochencs (issue #52)",
+            "source_link": R14_COMMENT,
+            "code_ref": (
+                "schema-1.4-r14 @ %s (reports: provenance.code_commit "
+                "unavailable, native run)" % R14_COMMIT),
+        }
+        entries.append(dict(common, **{
+            "path": base + "/energy.json",
+            "title": label + " (energy.json)",
+            "kind": "replication",
+            "description": (
+                "First decode-only-layer replication, %s, contributed "
+                "2026-12-18 by @bochencs in issue #52: an unmodified "
+                "ecocompute-mlcube energy.json (schema ecocompute-energy/1.4, "
+                "protocol ecocompute-protocol/1.2, timestamp %s) from a single "
+                "%s (Ampere). Decode-only window, 10 iterations x 256 greedy "
+                "tokens; protocol-conformant (v1.1-core) and dataset-eligible "
+                "under r14 tools/validate.py, 0 violations. NF4 %s vs FP16 %s "
+                "mJ/token, %s%% paired (NF4 %.3f J over 2560 tokens); arm "
+                "order randomized (seed %s): %s; %s; sample rate %s Hz; "
+                "perplexity 5.8006 vs 4.5473 (+27.561%%, 14,123 tokens). Native "
+                "torch2.7-cu126 tier: torch 2.7.1 / CUDA 12.6 / bitsandbytes "
+                "0.46.0, driver 535.161.07 (matches_reference_pins false). All "
+                "four power-trace CSVs archived alongside."
+            ) % (t["trial"], t["ts"], R14_GPU, t["nf4"], t["fp16"], t["de"],
+                 float(t["total"]), t["seed"], t["order"], t["cooldown"], t["hz"]),
+        }))
+        csv_meta = [
+            ("power_trace.csv", "power-trace",
+             "NF4 arm whole-run power trace (columns t_s, power_w; load, warm-up, "
+             "measure window and quality scoring)",
+             "role primary, stream whole_run, %d samples" % t["samples"][0],
+             "The trace starts before the model is loaded, so any window can be re-cut post hoc."),
+            ("power_trace_measure.csv", "power-trace",
+             "NF4 arm measure-window power trace",
+             "role primary, stream measure_window, %d samples; trapezoid-csv-v1 integral "
+             "%s J reproduces total_energy_joules (%s)" % (
+                 t["samples"][1], t["integrals"][0], t["total"]),
+             "In-window samples of the decode-only measurement window (NF4 arm)."),
+            ("power_trace_fp16.csv", "power-trace",
+             "FP16 baseline whole-run power trace (columns t_s, power_w; load, warm-up, "
+             "measure window and quality scoring)",
+             "role fp16_baseline, stream whole_run, %d samples" % t["samples"][2],
+             "The trace starts before the model is loaded, so any window can be re-cut post hoc."),
+            ("power_trace_fp16_measure.csv", "power-trace",
+             "FP16 baseline measure-window power trace",
+             "role fp16_baseline, stream measure_window, %d samples; trapezoid-csv-v1 "
+             "integral %s J reproduces fp16_energy_per_token_mj x 2560 / 1000" % (
+                 t["samples"][3], t["integrals"][1]),
+             "In-window samples of the decode-only measurement window (FP16 baseline arm)."),
+        ]
+        role_label = {
+            "power_trace.csv": "%s %s NF4 whole-run power trace" % (R14_GPU, t["dir"]),
+            "power_trace_measure.csv": "%s %s NF4 measure-window power trace" % (R14_GPU, t["dir"]),
+            "power_trace_fp16.csv": "%s %s FP16 baseline whole-run power trace" % (R14_GPU, t["dir"]),
+            "power_trace_fp16_measure.csv": "%s %s FP16 baseline measure-window power trace" % (R14_GPU, t["dir"]),
+        }
+        for name, kind, what, derivation, note in csv_meta:
+            entries.append(dict(common, **{
+                "path": base + "/" + name,
+                "title": "Community replication (decode-only): " + role_label[name],
+                "kind": kind,
+                "description": (
+                    "First decode-only-layer replication, %s, contributed "
+                    "2026-12-18 by @bochencs in issue #52: %s of %s/%s/energy.json "
+                    "(%s; sha256 matches the report's power_trace.files[].sha256). "
+                    "%s"
+                ) % (t["trial"], what, R14_BUNDLE, t["dir"], derivation, note),
+            }))
+    return entries
+
+
+FILES.extend(_r14_entries())
+
 # Whole directories of same-shaped raw files, indexed as one entry each.
 # Every file under these directories must match the declared pattern, and the
 # completeness check below accepts exactly the files that exist there.
@@ -747,6 +914,13 @@ COMPARABILITY_BY_PATH = {
     "data/replications/2026-11-10-oliveryanghoo-v100s-qwen25-7b-nf4.energy.json": "legacy-generation-window",
     "data/llamacpp_v2_traces": "full-run-power-trace",
 }
+
+# First decode-only-layer session: every file of the r14 A800 bundle above is
+# decode-only-2048 (energy.json and its four power-trace sidecars per trial).
+for _t in _R14_TRIALS:
+    for _name in ("energy.json", "power_trace.csv", "power_trace_measure.csv",
+                  "power_trace_fp16.csv", "power_trace_fp16_measure.csv"):
+        COMPARABILITY_BY_PATH["%s/%s/%s" % (R14_BUNDLE, _t["dir"], _name)] = "decode-only-2048"
 
 # Site datasets that live outside data/ but belong in an open-data index.
 RELATED = [
@@ -893,13 +1067,18 @@ VERSION_CORRESPONDENCE = {
             "https://quantenergy.tech/spec/ecocompute-protocol-v1.2.html; "
             "Zenodo deposit and DOI pending); the frozen Zenodo v1.1 record "
             "predates r13; measurement.window_class: decode-only is required "
-            "for measured reports from current main, while schema-1.4-r13 "
+            "for measured reports from the schema-1.4-r14 container, "
+            "quickstart assets and current main, while schema-1.4-r13 "
             "container reports state decode-only in window_note only and are "
             "unclassified until rerun"
         ),
         "report_schema": ["ecocompute-energy/1.4"],
         "container_assets": (
-            "schema-1.4-r13 "
+            "schema-1.4-r14 "
+            "(ghcr.io/hongping-zh/ecocompute-mlcube@sha256:"
+            "04667168955463e3e0d6cb078c741e1e6956c8f0c258326fc9581b3b45d6529e; "
+            "run-v8 one-liner; tag commit "
+            "6a3dcf4866ef19121cc03928a24e2e12fb9f835c); schema-1.4-r13 "
             "(ghcr.io/hongping-zh/ecocompute-mlcube@sha256:"
             "7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d; "
             "run-v7 one-liner); current main; pinned Colab notebook"
@@ -912,11 +1091,16 @@ VERSION_CORRESPONDENCE = {
         ),
         "dataset_dois": [],
         "notes": (
-            "No session measured with the decode-only protocol is archived "
-            "under data/ yet. Measured reports declare measurement.window_class "
+            "First archived session: the 2026-12-18 A800 r14 replication by "
+            "@bochencs (three trials, native torch2.7-cu126 tier with "
+            "bitsandbytes 0.46.0; protocol-conformant and dataset-eligible "
+            "under r14 tools/validate.py). No dataset DOI covers this layer "
+            "yet. Measured reports declare measurement.window_class "
             "(decode-only or legacy-generation-window); runs at context_length "
             "!= 2048, non-transformers engines or legacy generation-window "
-            "reports are separate classes."
+            "reports are separate classes. Decode-only files are never pooled "
+            "with legacy rows, scored against the legacy-fitted curves or "
+            "folded into coverage_matrix.csv."
         ),
     },
 }
@@ -952,11 +1136,14 @@ NOTES = [
     ),
     (
         "Data layers (schema 1.1): every indexed file carries layer (legacy or "
-        "decode-only) and comparability_class; layers are never pooled. All "
-        "files archived to date are legacy, because they predate the "
-        "schema-1.4-r13 decode-only window; the decode-only layer currently has "
-        "no archived session. version_correspondence maps each layer to its "
-        "protocol text, report schema, container assets and dataset DOIs."
+        "decode-only) and comparability_class; layers are never pooled. The "
+        "legacy layer holds every pre-r13 file. The decode-only layer holds "
+        "the 2026-12-18 A800 r14 replication by @bochencs (three trials, 15 "
+        "files) as its first archived session; no dataset DOI covers it yet, "
+        "and decode-only reports are never scored against the legacy-fitted "
+        "curves or folded into coverage_matrix.csv. version_correspondence "
+        "maps each layer to its protocol text, report schema, container assets "
+        "and dataset DOIs."
     ),
 ]
 
@@ -1032,6 +1219,12 @@ def index_entry(meta):
         entry["superseded_by"] = meta["superseded_by"]
     if meta.get("regenerate"):
         entry["regenerate"] = meta["regenerate"]
+    if meta.get("credit"):
+        entry["credit"] = meta["credit"]
+    if meta.get("source_link"):
+        entry["source_link"] = meta["source_link"]
+    if meta.get("code_ref"):
+        entry["code_ref"] = meta["code_ref"]
     entry.update(file_stats(full))
     return entry
 
@@ -1069,6 +1262,12 @@ def dir_entry(meta):
     if meta.get("doi"):
         entry["doi"] = meta["doi"]
         entry["doi_url"] = "https://doi.org/" + meta["doi"]
+    if meta.get("credit"):
+        entry["credit"] = meta["credit"]
+    if meta.get("source_link"):
+        entry["source_link"] = meta["source_link"]
+    if meta.get("code_ref"):
+        entry["code_ref"] = meta["code_ref"]
     entry.update(dir_stats(full))
     return entry
 

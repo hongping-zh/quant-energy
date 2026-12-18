@@ -9,7 +9,8 @@ Sources, all already published here:
   build/measured.csv                                  29 anchors, five cards
   data/rtx4090_paired_energy_quality_2026-08-19.csv   10 rows with paired perplexity
   data/rtx4090_int8_repeats_2026-08-20.summary.csv     5 rows, n=3 each
-  data/replications/*.energy.json                      external contributions
+  data/replications/*.json                             external contributions,
+                                                       legacy generation-window only
   data/rtx4090_llamacpp_window_comparison_2026-09-24.summary.csv
                                                        llama.cpp, n=5, generation window
 
@@ -18,11 +19,15 @@ container generation window (the container starts NVML sampling after load,
 quantization and warm-up - the "whole-process" label this grid once carried was
 wrong - and each of the 10 iterations re-prefills the prompt inside that
 window), and the llama.cpp row is re-cut from its archived 100 Hz power traces by
-build/make_window_comparison.py. Current main, the schema-1.4-r13
+build/make_window_comparison.py. Current main, the schema-1.4-r13/r14
 container/quickstart assets and the pinned Colab notebook instead measure
 decode-only (2048-token prompt prefilled once per arm outside the sampler;
 10 x 256 tokens decoded from the cached KV prefix), a separate
-comparability class until the reference curves are refreshed. The llama.cpp
+comparability class until the reference curves are refreshed: decode-only
+reports are never folded into this grid (legacy_generation_window() admits a
+report only when it declares legacy-generation-window or predates the v1.2
+window_class / protocol_version fields; the first archived decode-only
+replication, the 2026-12-18 A800 r14 bundle, is excluded). The llama.cpp
 block is still drawn separately because it is a different runtime and workload
 shape (one 576-token generation per run vs the container's 10 x 256 tokens) -
 same measurement window, different animal, do not read across the line
@@ -89,6 +94,28 @@ def add(cells, method, arch, params_b, delta_pct, n, gpu, dppl=None, thermal="un
         c["dppl"].append(dppl)
 
 
+LEGACY_SCHEMAS = ("ecocompute-energy/1.0", "ecocompute-energy/1.1",
+                  "ecocompute-energy/1.2", "ecocompute-energy/1.3")
+
+
+def legacy_generation_window(rep):
+    """True only for reports of the legacy generation-window class.
+
+    Decode-only-layer reports (Protocol v1.2 measurement.window_class:
+    decode-only, or any class other than legacy-generation-window) are a
+    separate comparability class and never enter this grid. Fail closed: a
+    report that states no window class is admitted only when it also predates
+    the v1.2 fields (no protocol_version and a schema version <= 1.3), which
+    is every pre-r13 container report and pre-#29 community submission.
+    """
+    wc = (rep.get("measurement") or {}).get("window_class")
+    if wc is not None:
+        return wc == "legacy-generation-window"
+    if rep.get("protocol_version") is not None:
+        return False
+    return rep.get("schema_version") in LEGACY_SCHEMAS
+
+
 def thermal_label(modes):
     """One cell can mix provenance; the label is honest about the mix."""
     if not modes:
@@ -133,16 +160,24 @@ def load(cells):
     try:
         with open(os.path.join(ROOT, "replications", "replications.json"), encoding="utf-8") as fh:
             for e in json.load(fh).get("entries", []):
+                if e.get("window_class") == "decode-only":
+                    continue
                 if e.get("report"):
                     repl_index[os.path.basename(e["report"])] = (e.get("handle"), e.get("link"))
     except OSError:
         pass
     for path in sorted(glob.glob(os.path.join(ROOT, "data", "replications", "*.json"))):
-        rep = json.load(open(path))
+        rep = json.load(open(path, encoding="utf-8"))
         res, wl = rep["results"], rep["workload"]
         if res.get("vs_fp16_energy_pct") is None:
             continue
         if rep.get("measurement_source", "direct-nvml") != "direct-nvml":
+            continue
+        if not legacy_generation_window(rep):
+            # Separate comparability class (Protocol v1.2 window_class): never pooled here.
+            print("skipping %s: window class %r is not legacy-generation-window"
+                  % (os.path.relpath(path, ROOT).replace(os.sep, "/"),
+                     (rep.get("measurement") or {}).get("window_class")), file=sys.stderr)
             continue
         handle, link = repl_index.get(os.path.basename(path), (None, None))
         prov = " ".join(p for p in (handle, f"({link})" if link else "") if p) or "community submission"
@@ -393,11 +428,16 @@ def render(cells, path):
             "(the pinned CUDA-13 stack ships no sm70 wheel) \u2014 displayed, annotated, never fitted. "
             "Same rule as the 5090 9-20 session: a deviation from the pins is shown, not hidden.",
             ha="left", va="center", color=MUTED, fontsize=8.2)
+    ax.text(-3.6, -3.0,
+            "Not on this grid: decode-only-layer reports (Protocol v1.2 window_class: decode-only) are a separate "
+            "comparability class \u2014 never pooled with these legacy generation-window rows. The first archived one, the "
+            "2026-12-18 @bochencs A800 r14 replication (three trials), is listed in the gallery and data/replications/ only.",
+            ha="left", va="center", color=MUTED, fontsize=8.2)
     ax.text(n_cols + 0.05, -1.57, "quantenergy.tech · CC BY 4.0", ha="right", va="center",
             color=MUTED, fontsize=8.5)
 
     ax.set_xlim(-3.7, n_cols + 0.1)
-    ax.set_ylim(-3.0, n_rows + 1.7)
+    ax.set_ylim(-3.35, n_rows + 1.7)
     ax.axis("off")
     fig.tight_layout(pad=0.6)
     fig.savefig(path, facecolor=BG, bbox_inches="tight")

@@ -21,25 +21,103 @@ assets and dataset DOIs it belongs to (`version_correspondence`):
 
 | Layer | Files archived today | Protocol / assets | Measurement window | Dataset DOIs |
 |---|---|---|---|---|
-| `legacy` | all files under `data/` | EcoCompute Protocol v1.1, frozen 2026-09-25 (DOI 10.5281/zenodo.22958675; archived historical reference for legacy generation-window reports, superseded for measurement-window semantics by Protocol v1.2); `schema-1.4-r12` and earlier container/quickstart assets; standalone scripts; llama.cpp studies | legacy container generation window (per-iteration prompt prefill inside the window) for anchors, container sessions and replications; each file also names its own `comparability_class` for the standalone/llama.cpp classes | v1.1.0 seed rows `10.5281/zenodo.19647290`; main dataset v1.2.0 `10.5281/zenodo.24709376`; RTX 4090 deep dive `10.5281/zenodo.22037483`; RTX 4090 llama.cpp v2 `10.5281/zenodo.22295184`; RTX 5090 session `10.5281/zenodo.22855133` |
-| `decode-only` | none yet | Protocol v1.2 (site edition, 2026-12-17; Zenodo deposit/DOI pending; the frozen Zenodo v1.1 record predates r13); `schema-1.4-r13` container/quickstart assets, current `main`, pinned Colab notebook; measured reports declare `measurement.window_class: "decode-only"` (r13 reports carry the prose note only and are unclassified until rerun) | decode-only: prompt tiled/truncated to `context_length` 2048 and prefilled once per arm outside the sampler, then 10×256 greedy tokens from the cached KV prefix | none yet |
+| `legacy` | all files under `data/` except the decode-only layer files below | EcoCompute Protocol v1.1, frozen 2026-09-25 (DOI 10.5281/zenodo.22958675; archived historical reference for legacy generation-window reports, superseded for measurement-window semantics by Protocol v1.2); `schema-1.4-r12` and earlier container/quickstart assets; standalone scripts; llama.cpp studies | legacy container generation window (per-iteration prompt prefill inside the window) for anchors, container sessions and replications; each file also names its own `comparability_class` for the standalone/llama.cpp classes | v1.1.0 seed rows `10.5281/zenodo.19647290`; main dataset v1.2.0 `10.5281/zenodo.24709376`; RTX 4090 deep dive `10.5281/zenodo.22037483`; RTX 4090 llama.cpp v2 `10.5281/zenodo.22295184`; RTX 5090 session `10.5281/zenodo.22855133` |
+| `decode-only` | first archived session: the 2026-12-18 A800 r14 replication by `@bochencs` — three trials, 15 files under `replications/2026-12-18-bochencs-a800-qwen25-3b-nf4-r14/` (see below) | Protocol v1.2 (site edition, 2026-12-17; Zenodo deposit/DOI pending; the frozen Zenodo v1.1 record predates r13); `schema-1.4-r14` container/quickstart assets (image digest `sha256:04667168…`, tag commit `6a3dcf48…`), `schema-1.4-r13` assets, current `main`, pinned Colab notebook; measured reports declare `measurement.window_class: "decode-only"` (r13 reports carry the prose note only and are unclassified until rerun) | decode-only: prompt tiled/truncated to `context_length` 2048 and prefilled once per arm outside the sampler, then 10×256 greedy tokens from the cached KV prefix | none yet (`dataset_dois: []` — no decode-only deposit/DOI yet) |
 
 Every entry in `files[]` carries both `layer` and `comparability_class`; the
 classes are defined once in `comparability_classes`, and `layers[]` lists the
 files and classes of each layer. The llama.cpp files labelled "decode-only
 (differenced E(576)-E(64))" are their own historical class
-(`llama-cpp-decode-only-differenced`), not the `schema-1.4-r13` container
-decode-only class. The version table in
+(`llama-cpp-decode-only-differenced`), not the `schema-1.4-r13`/`schema-1.4-r14`
+container decode-only class. The version table in
 [`spec/ecocompute-protocol-v1.2.md` §8](../spec/ecocompute-protocol-v1.2.md) is
 the human-readable counterpart (the archived v1.1 text remains at
 [`spec/ecocompute-protocol-v1.1.md`](../spec/ecocompute-protocol-v1.1.md));
 `data/index.json` is the machine-readable one.
 
+## `replications/2026-12-18-bochencs-a800-qwen25-3b-nf4-r14/` — first decode-only-layer replication
+
+Community replication contributed by `@bochencs` (GitHub issue
+[#52](https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412)),
+archived 2026-12-18 with the contributor's consent. It is the **first archived
+session of the `decode-only` layer**: NVIDIA A800-SXM4-80GB, `Qwen/Qwen2.5-3B`,
+NF4 against FP16, three independent trials. Each `trial_{1,2,3}/` directory
+holds the full bundle — the `ecocompute-energy/1.4` report plus its four 100 Hz
+power-trace sidecars (NF4 whole-run and measure-window, FP16 whole-run and
+measure-window) — 15 files in total, byte-identical to the files in the
+submitted ZIP (`sha256 5ca8950c…b294`).
+
+- **Protocol:** `protocol_version: "ecocompute-protocol/1.2"`,
+  `measurement.window_class: "decode-only"`, context length 2048, 10 iterations
+  × 256 greedy tokens (tokens_generated 2560); each report is
+  `protocol-conformant` (v1.1-core) and `dataset-eligible` under the
+  `schema-1.4-r14` `tools/validate.py`, 0 violations, `schema-valid`
+  (`ecocompute-energy/1.4`).
+- **Stack — native `torch2.7-cu126` tier:** Python 3.13.9, torch 2.7.1,
+  torch CUDA 12.6, transformers 4.57.6, bitsandbytes 0.46.0, accelerate 1.14.0,
+  nvidia-ml-py 13.610.43, driver 535.161.07. `matches_reference_pins: false`
+  with the single difference `bitsandbytes 0.46.0 != 0.43.3` (disclosed, not
+  hidden). The reports are a native run, so `provenance.code_commit` is
+  `unavailable`; the archive metadata cites the r14 tag commit they were
+  produced and validated with, `6a3dcf4866ef19121cc03928a24e2e12fb9f835c`
+  (`schema-1.4-r14`).
+- **Re-derived before archiving:** all 12 CSV sha256 hashes match the reports'
+  `power_trace.files[].sha256`, and each trial's two measure-window trapezoid
+  integrals reproduce its own headline — primary vs `total_energy_joules`, FP16
+  vs `fp16_energy_per_token_mj × 2560 / 1000` — to the mJ rounding floor
+  (max residual < 1 mJ). Across the 12 CSVs the mean sample rate is
+  14.481–14.864 Hz (the reports record `measurement.sample_rate_hz` 14.809 /
+  14.733 / 14.481), longest gap 0.956 s.
+
+| Trial | NF4 mJ/token | FP16 mJ/token | ΔE | reported Hz | arm order (seed) | cooldowns NF4 / FP16 |
+|---|---:|---:|---:|---:|---|---|
+| trial_1 | 2602.492 | 2977.943 | −12.6 % | 14.809 | FP16 first (784006808) | 2.0 s / 0.0 s, both converged |
+| trial_2 | 2616.762 | 3049.620 | −14.2 % | 14.733 | FP16 first (1300432872) | 2.0 s / 0.0 s, both converged |
+| trial_3 | 2619.653 | 2975.239 | −12.0 % | 14.481 | NF4 first (1126593081) | 0.0 s / 2.1 s, both converged |
+
+Mean NF4 2613.0 mJ/token vs FP16 3000.9 mJ/token; mean paired ΔE **−12.92 %**,
+sample SD 1.15 pp (CV 8.9 %); paired perplexity 5.8006 vs FP16 4.5473
+(+27.561 %, 14,123 tokens), identical in all three reports. A 0.0 s cooldown is
+a converged check on a card already at idle.
+
+### Read this before using the numbers
+
+- **Separate comparability class (`decode-only-2048`), never pooled.** This
+  bundle is decode-only; the legacy layer is the legacy container
+  generation-window class. It is never pooled with legacy rows, never scored
+  against the legacy-fitted curves on the site, and never folded into
+  `coverage_matrix.csv` or the coverage grid — the matrix builder fails closed
+  on anything that does not declare `legacy-generation-window`. It is listed in
+  `data/index.json` (`decode-only` layer) and, as one entry with `n = 3` and
+  `window_class: "decode-only"`, in the replications gallery
+  ([`replications/replications.json`](../replications/replications.json)).
+- **No DOI yet.** `dataset_dois` is empty for this layer; the files are indexed
+  here and in `data/index.json` only.
+- **CUDA-context idle-reference caveat (container).** `session_idle_reference()`
+  takes one idle reference at session start. In a fresh native process no CUDA
+  context exists yet, so it samples the pre-CUDA idle (56.7 W / 210 MHz); after
+  the first arm the context-active idle is 63.6 W / 1140 MHz — 6.9 W above,
+  past the 6 W margin — so the second cooldown cannot converge (§4.6.2). The
+  contributor's wrapper creates the CUDA context before that first reference,
+  so both idle checks see the same context-active state; all three conformant
+  sessions were produced with it. The wrapper-free attempt (GPU 4 in the
+  contributor's report) failed exactly this way; it is **not archived here** and
+  is cited only as the §4.6.2 example. A follow-up fix is tracked separately.
+- **Not a regression against the earlier A800 bundle:** the earlier December
+  bundle (`614676c`, GPU 4, legacy generation window) stays a separate
+  reference and is not archived here. Mean NF4 2896.8 → 2613.0 mJ/token
+  (−9.8 %), mean FP16 3240.9 → 3000.9 (−7.4 %), mean paired −10.6 % →
+  −12.92 %; the comparison spans different cards (GPU 4 vs GPU 3) and r14
+  changes more than the window (randomized arm order, enforced cooldown,
+  decode-loop fix), so it is descriptive and the two are not pooled.
+
 ## `coverage_matrix.csv`
 
 Not a session: a derived roll-up of every other file here plus `build/measured.csv` and
 `data/replications/*.json` (measured basis only — dataset-derived reference values never enter
-the grid), aggregated into (quantization method × GPU architecture) × model size.
+the grid; legacy generation-window reports only — decode-only-layer reports such as the
+2026-12-18 A800 r14 bundle are a separate comparability class and are never folded in),
+aggregated into (quantization method × GPU architecture) × model size.
 One row per non-empty cell, with the mean, the full min–max range, the number of measurements
 behind it, the cards involved, the thermal mode (§4.6: c/s/u), provenance (maintainer, or
 @handle + issue link for community cells), and mean Δperplexity where paired quality data
@@ -55,10 +133,14 @@ information than the mean wherever the two differ. And every cell is on the **ge
 generation window**, where each of the 10 iterations re-prefills the prompt inside the sampler
 window (the container starts NVML sampling after warm-up, and this grid once mislabelled them
 "whole-process"); the llama.cpp row is re-cut to the same window from its archived power traces
-(file below). Current `main`, the `schema-1.4-r13` container/quickstart assets and the pinned Colab
-notebook instead measure **decode-only** (prompt tiled/truncated to `context_length` 2048, prefilled
-once per arm outside the sampler, then 10×256 greedy tokens decoded from the cached KV prefix) — a
-separate comparability class until the reference curves are refreshed. The llama.cpp row is still kept below the rule in the rendered grid
+(file below). Current `main`, the `schema-1.4-r13`/`schema-1.4-r14` container/quickstart assets
+and the pinned Colab notebook instead measure **decode-only** (prompt tiled/truncated to
+`context_length` 2048, prefilled once per arm outside the sampler, then 10×256 greedy tokens
+decoded from the cached KV prefix) — a separate comparability class until the reference curves
+are refreshed. The matrix builder (`legacy_generation_window()`) admits a community report only
+when it declares `window_class: legacy-generation-window` or predates the v1.2 fields (no
+`protocol_version`, schema ≤ 1.3), so decode-only reports never enter this grid or the PNG, and
+the coverage page says so. The llama.cpp row is still kept below the rule in the rendered grid
 because it is a different runtime and workload shape (one 576-token generation per run vs the
 container's 10×256 tokens), not because of a denominator change.
 

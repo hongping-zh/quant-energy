@@ -509,8 +509,17 @@ def check_data_layers():
                 errs.append("layer %s lists foreign class %r" % (lid, cid))
     if not layers["legacy"].get("files"):
         errs.append("legacy layer is empty")
-    if layers["decode-only"].get("files"):
-        errs.append("decode-only layer has archived files without a migration decision")
+    decode_paths = set(layers["decode-only"].get("files") or [])
+    if not decode_paths:
+        errs.append("decode-only layer is empty (the 2026-12-18 A800 r14 replication is archived there)")
+    for e in entries:
+        if e.get("path") in decode_paths:
+            if e.get("comparability_class") != "decode-only-2048":
+                errs.append("%s is in the decode-only layer but class %r, want decode-only-2048"
+                            % (e["path"], e.get("comparability_class")))
+            if e.get("doi"):
+                errs.append("%s is a decode-only file but claims DOI %r before a decode-only deposit exists"
+                            % (e["path"], e.get("doi")))
     for cid in ("legacy-generation-window", "decode-only-2048"):
         if cid not in classes:
             errs.append("comparability class %r missing" % cid)

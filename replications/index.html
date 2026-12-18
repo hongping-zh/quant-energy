@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UXHSTf06dv2aU/D+gc4nMZvlcxzx5FAXMZtGiAw7ocI=' 'sha256-dQp8FpV4AkxNga5yWZE2HfX4QEYY29LmIvqtwzDG/i4='; style-src 'self' 'sha256-joEW7HapIZHxWk12HQ1XuS3FZhIx/TxKle5xHMdDN4w='; style-src-attr 'unsafe-hashes' 'sha256-35KBScVH0mcisYaS+jYHDa1tlFGmOrghafQWiYvD7Us=' 'sha256-7uP4UMn0lzlm+J1RYqmY7+9oGVF+O/z16924/Q7zptE=' 'sha256-CXrmR8Ivp3FsNY5Y7pV5kS6fG/nVl1Yt0Ba6GlryI6M=' 'sha256-De7agAeYqm6ANIVvRRW6HFWi52AJW8inhFE0gSdgXnI=' 'sha256-FPdX/Zsqob8k86v4760wdDObAoh5DWYtydr1VVunKag=' 'sha256-ODyuOHsQgWPs75Uy3b6jjI+cLLAU2n+ri3yEiBCFB9A=' 'sha256-Pkexk/hHfuAbicJBxPo9ooNuWsnrQKwWdPirSqrhGXE=' 'sha256-Q6l/5JQ8gS4/hmb/iuI7UP6nV9T9k4kqc1rFNxUTXG0=' 'sha256-URr6Kq8tG+y6bpser7G4UWJ1LIFNocyj6Riykh9Ju10=' 'sha256-WZC20lWo0pfQDnMRupUzGvWBLsNUlJWK47oDGQ+zgNM=' 'sha256-aqNNdDLnnrDOnTNdkJpYlAxKVJtLt9CtFLklmInuUAE=' 'sha256-d8PmF5ApCK8RtFo17gqscc0ytTEqfhfbRwCY5DyQoyY=' 'sha256-hfQ/BJ8AemtyTcS3OLZOq7z28F2L90LBpD+J27jOqAE=' 'sha256-lGP/R5jOMXytzwBHVEM5Nv4XbT9fuH6V2dET/0dje2s=' 'sha256-q3nqK4VzeI/SowYCYQ/tCfo056B/JMutuSpzbJbHczk='; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SRCNbHXDPJx44Iac58DM5RVR+N23Igpm94WixnIx/Mw=' 'sha256-UXHSTf06dv2aU/D+gc4nMZvlcxzx5FAXMZtGiAw7ocI='; style-src 'self' 'sha256-+RXZcdjZRHs178JrQr9BV3aDBuh1NRbbwIlU942OsTA='; style-src-attr 'unsafe-hashes' 'sha256-35KBScVH0mcisYaS+jYHDa1tlFGmOrghafQWiYvD7Us=' 'sha256-7uP4UMn0lzlm+J1RYqmY7+9oGVF+O/z16924/Q7zptE=' 'sha256-CXrmR8Ivp3FsNY5Y7pV5kS6fG/nVl1Yt0Ba6GlryI6M=' 'sha256-De7agAeYqm6ANIVvRRW6HFWi52AJW8inhFE0gSdgXnI=' 'sha256-FPdX/Zsqob8k86v4760wdDObAoh5DWYtydr1VVunKag=' 'sha256-ODyuOHsQgWPs75Uy3b6jjI+cLLAU2n+ri3yEiBCFB9A=' 'sha256-Pkexk/hHfuAbicJBxPo9ooNuWsnrQKwWdPirSqrhGXE=' 'sha256-Q6l/5JQ8gS4/hmb/iuI7UP6nV9T9k4kqc1rFNxUTXG0=' 'sha256-URr6Kq8tG+y6bpser7G4UWJ1LIFNocyj6Riykh9Ju10=' 'sha256-WZC20lWo0pfQDnMRupUzGvWBLsNUlJWK47oDGQ+zgNM=' 'sha256-aqNNdDLnnrDOnTNdkJpYlAxKVJtLt9CtFLklmInuUAE=' 'sha256-d8PmF5ApCK8RtFo17gqscc0ytTEqfhfbRwCY5DyQoyY=' 'sha256-hfQ/BJ8AemtyTcS3OLZOq7z28F2L90LBpD+J27jOqAE=' 'sha256-lGP/R5jOMXytzwBHVEM5Nv4XbT9fuH6V2dET/0dje2s=' 'sha256-q3nqK4VzeI/SowYCYQ/tCfo056B/JMutuSpzbJbHczk='; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
 <title>Public replications — reproduce EcoCompute on your own GPU · EcoCompute</title>
 <meta name="description" content="Independent replications of the EcoCompute energy measurements. Run the open MLCube container on your GPU, drop your energy.json, and publish your point on the public crossover curve — confirmations and disagreements are published alike." />
 <link rel="canonical" href="https://quantenergy.tech/replications/" />
@@ -87,12 +87,15 @@
   .flag.confirm{border-color:rgba(16,185,129,.55);color:#34d399}
   .flag.dispute{border-color:rgba(251,191,36,.6);color:#fbbf24}
   .flag.untested{border-color:rgba(148,163,184,.6);color:#cbd5e1}
+  .flag.decode{border-color:rgba(56,189,248,.6);color:#7dd3fc}
   .first{border:1px solid rgba(167,139,250,.55);background:rgba(167,139,250,.08);border-radius:14px;padding:16px 18px;margin:18px 0}
   .first h3{margin:0 0 6px;font-size:16px;color:#c4b5fd}
   .flagship{border:1px solid rgba(52,211,153,.5);background:rgba(52,211,153,.06);border-radius:14px;padding:16px 18px;margin:18px 0}
   .flagship h3{margin:0 0 6px;font-size:16px;color:#34d399}
   .volta{border:1px solid rgba(45,212,191,.5);background:rgba(45,212,191,.06);border-radius:14px;padding:16px 18px;margin:18px 0}
   .volta h3{margin:0 0 6px;font-size:16px;color:#2dd4bf}
+  .decode{border:1px solid rgba(56,189,248,.5);background:rgba(56,189,248,.06);border-radius:14px;padding:16px 18px;margin:18px 0}
+  .decode h3{margin:0 0 6px;font-size:16px;color:#7dd3fc}
   .filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
   .filters button{font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:5px 12px;cursor:pointer;font-family:inherit}
   .filters button.on{border-color:var(--accent);color:var(--accent)}
@@ -200,7 +203,7 @@
   it. Nothing leaves this page on its own.</p>
 
   <div class="callout" style="border-color:rgba(251,191,36,.4);background:linear-gradient(135deg,var(--panel),rgba(251,191,36,.04));margin:16px 0">
-    <p style="margin:0 0 6px;font-size:13px"><b style="color:#fbbf24">Comparability:</b> <code>context_length = 2048</code> decode-only runs on current <code>main</code>, the pinned Colab notebook and the <code>schema-1.4-r13</code> container/quickstart assets form the core comparability class, but are not directly comparable with the published v1.1.0 anchors or r12-and-earlier container assets — those are legacy generation-window runs with per-iteration prompt prefill (and a nominal ~20-token prompt in v1.1.0). Runs at <code>context_length ≠ 2048</code>, non-transformers engines, or legacy generation-window reports form separate exploratory classes. See <a href="/contribute/#comparability" style="color:var(--accent)">/contribute/</a> for details.</p>
+    <p style="margin:0 0 6px;font-size:13px"><b style="color:#fbbf24">Comparability:</b> <code>context_length = 2048</code> decode-only runs on current <code>main</code>, the pinned Colab notebook and the <code>schema-1.4-r13</code>/<code>schema-1.4-r14</code> container and quickstart assets form the core comparability class, but are not directly comparable with the published v1.1.0 anchors or r12-and-earlier container assets — those are legacy generation-window runs with per-iteration prompt prefill (and a nominal ~20-token prompt in v1.1.0). Runs at <code>context_length ≠ 2048</code>, non-transformers engines, or legacy generation-window reports form separate exploratory classes. In the gallery below, decode-only entries are flagged <code>decode-only</code> and are never scored against the legacy-fitted curve. See <a href="/contribute/#comparability" style="color:var(--accent)">/contribute/</a> for details.</p>
   </div>
 
   <div class="dropzone" id="dz" tabindex="0" role="button" aria-label="Choose your energy.json">
@@ -325,6 +328,30 @@
     perplexity damage on the Qwen runs (+27.6%, +22.5%) is part of the record too — savings and damage travel together.</p>
   </div>
 
+  <div class="decode" id="first-decode-only">
+    <h3>First decode-only-layer replication — thank you, <a href="https://github.com/bochencs" target="_blank" rel="noopener">@bochencs</a></h3>
+    <p style="margin:0 0 8px">On 18 December 2026 the gallery's first <b>decode-only</b> session landed: <b>Qwen2.5-3B in NF4 on an NVIDIA A800-SXM4-80GB</b>
+    (Ampere, datacenter), measured with the <code>schema-1.4-r14</code> protocol that prefills the prompt once per arm outside the sampler and
+    records its window class machine-readably. Three independent trials gave <b>−12.6%, −14.2%, −12.0%</b> paired — mean −12.9%, sample SD
+    1.15 pp — and all three reports are <code>protocol-conformant</code> (v1.1-core) and <code>dataset-eligible</code> under the r14
+    <code>tools/validate.py</code>, with 0 violations. The whole bundle — three <code>energy.json</code> reports and twelve power-trace CSVs —
+    is archived in the data repository and re-validated in place.
+    <a href="https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412" target="_blank" rel="noopener">Submission →</a></p>
+    <p class="meta" style="margin:0 0 8px"><b>Separate comparability class.</b> Decode-only entries are flagged <code>decode-only</code> in the
+    gallery below. They are not plotted on, or scored against, the legacy generation-window fitted curves, and they are not counted in the
+    coverage matrix — until decode-only reference curves are fitted, this is a measurement record, not a confirmation or refutation of the
+    legacy fit.</p>
+    <p class="meta" style="margin:0">Disclosures, taken from the reports themselves: a native run on the <code>torch2.7-cu126</code> pin tier
+    (torch 2.7.1 / CUDA 12.6 / bitsandbytes 0.46.0, driver 535.161.07) with <code>matches_reference_pins: false</code>, the one difference
+    being bitsandbytes 0.46.0 against the reference 0.43.3. The reports record <code>provenance.code_commit: unavailable</code> (native run),
+    so the archive metadata cites the <code>schema-1.4-r14</code> tag commit. Per trial: arm order randomized (seeds 784006808 / 1300432872 /
+    1126593081 → FP16-first, FP16-first, NF4-first), 14.481–14.809 Hz achieved, both cooldowns converged in every trial
+    (<code>cooldown_s: 0.0</code> means the card was already at its idle reference), sidecar SHA-256 verified and the trapezoid integrals
+    re-derived from the CSVs. The run wrapped the container in an in-process pre-init that creates the CUDA context before the idle reference
+    is taken; without it, a fresh native process cannot converge the second cooldown — the excluded GPU 4 attempt, cited only as the §4.6.2
+    example and not archived. Paired perplexity is +27.561% (5.8006 vs 4.5473, 14,123 tokens): savings and damage travel together.</p>
+  </div>
+
   <div class="flagship" id="flagship">
     <h3>The top of the verdict ladder — what a dataset-eligible report looks like</h3>
     <p style="margin:0 0 8px">Every <code>energy.json</code> gets machine-graded on three rungs —
@@ -353,6 +380,7 @@
     <button data-f="confirm" type="button">Consistent with the curve</button>
     <button data-f="dispute" type="button">Outside the band</button>
     <button data-f="untested" type="button">In untested territory</button>
+    <button data-f="decode-only" type="button">decode-only (separate class)</button>
     <button data-f="NF4" type="button">NF4</button>
     <button data-f="INT8" type="button">INT8</button>
   </div>
@@ -360,8 +388,10 @@
 
   <h2 id="coverage">Coverage matrix — what has been independently re-tested</h2>
   <p class="meta">Rows are GPU architectures, columns the two precision formats this site makes claims about. Each cell counts
-  independent replication entries in <code>replications.json</code>. <b>empty</b> is the honest state: that combination has
-  never been re-measured by anyone outside the maintainer's own cards. Pick a cell and make it non-empty —
+  independent legacy generation-window replication entries in <code>replications.json</code> that are scored against the fitted
+  curves. <b>empty</b> is the honest state: that combination has never been re-measured by anyone outside the maintainer's own
+  cards. Decode-only-layer entries are a separate comparability class: they are listed in the gallery above (flagged
+  <code>decode-only</code>) but are <b>not counted in this matrix</b>. Pick a cell and make it non-empty —
   <a href="#submit">submit an energy.json</a>.</p>
   <div class="tblwrap"><table class="cov"><thead><tr><th style="text-align:left">arch \ precision</th><th>NF4</th><th>INT8</th></tr></thead><tbody id="covBody"></tbody></table></div>
 
@@ -410,6 +440,14 @@ var CURVES = null, GALLERY = [], FILTER = "all", POINT = null, RAW = "", RAW_NAM
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function num(v){ return typeof v === "number" && isFinite(v); }
 
+/* Protocol v1.2 window class: a decode-only report is a separate comparability class.
+   It is listed in the gallery, but never scored against the legacy generation-window
+   curve, never counted in the coverage matrix, and never drawn on the legacy chart. */
+function isDecodeOnly(e){ return !!e && e.window_class === "decode-only"; }
+function galleryPoint(e){
+  return { arch:e.arch, precision:e.precision, N:e.params_b, dE:e.dE, bnb:e.bnb, window_class:e.window_class };
+}
+
 /* dE_pct(N) = A - S * (N/Nstar)/(1 + N/Nstar) — same model as the site's estimator. */
 function curveFor(arch, precision){
   if(!CURVES) return null;
@@ -435,6 +473,7 @@ function sigmaAt(c, N){
    when the run's bitsandbytes equals the curve's fit stack; anything else gets a
    direction-only statement (cheaper/costlier in run vs fit) and is never scored. */
 function classify(p){
+  if(isDecodeOnly(p)) return null;
   var f = curveFor(p.arch, p.precision);
   if(!f || !num(p.N) || !num(p.dE)) return null;
   var pred = predict(f.c, p.N);
@@ -486,7 +525,7 @@ function parseReport(txt){
   return { ok:true, point:{
     gpu: sut.gpu || "", arch: (sut.gpu_arch || "").toLowerCase(), model: wl.model_name || "",
     N: wl.params_b != null ? +wl.params_b : NaN, precision: wl.precision || "", dE: dE, basis: basis,
-    bnb: bnb, torch: torch,
+    bnb: bnb, torch: torch, window_class: ms.window_class || null,
     iterations: ms.iterations != null ? +ms.iterations : null,
     sample_rate_hz: ms.sample_rate_hz != null ? +ms.sample_rate_hz : null,
     method: ms.method || "", schema_version: o.schema_version || "",
@@ -518,6 +557,14 @@ function showParsed(p, missing){
 /* ---------- preview chart ---------- */
 function drawPreview(p){
   var box = document.getElementById("preview"), host = document.getElementById("chart");
+  if(isDecodeOnly(p)){
+    box.style.display = "";
+    host.innerHTML = '<p class="meta">Decode-only report (<code>measurement.window_class: decode-only</code>) — a separate comparability class. ' +
+      'It is not plotted on, or scored against, the legacy generation-window curve on this page; decode-only reference curves are not fitted yet.</p>';
+    document.getElementById("verdict").innerHTML = "Decode-only window: the prompt is prefilled once per arm outside the sampler, then tokens " +
+      "are decoded from the cached KV prefix. The fitted curves on this site are legacy generation-window fits, so no band applies.";
+    return;
+  }
   var cls = classify(p);
   if(!cls){ box.style.display = "none"; return; }
   var f = curveFor(p.arch, p.precision), c = f.c;
@@ -633,7 +680,10 @@ function issueText(){
   L.push("| captured at | " + (p.timestamp || "—") + " |");
   if(link) L.push("| link | " + link + " |");
   L.push("");
-  if(cls && cls.sameStack){
+  if(isDecodeOnly(p)){
+    L.push("Window class: decode-only - a separate comparability class (Protocol v1.2 4.4); not scored against the legacy generation-window curve.");
+    L.push("");
+  } else if(cls && cls.sameStack){
     L.push("Compared against the fitted " + p.precision + " curve for " + (CURVES.arch_label[cls.arch] || cls.arch) +
       " (same stack, bnb " + cls.curveStack + "): predicted " + cls.pred.toFixed(1) + "%, 95% band ±" + cls.band.toFixed(1) + " pts" +
       (cls.extrapolated ? " (extrapolated outside the fitted range " + cls.n_min + "-" + cls.n_max + "B)" : "") + " → " +
@@ -764,6 +814,10 @@ function deepValidate(j){
   if(hz == null) out.push(["fail", "Sample rate", "<b>measurement.sample_rate_hz</b> missing; Protocol v1.2 \u00a74.1.2 requires \u2265 10 Hz."]);
   else if(hz < 10) out.push(["fail", "Sample rate", hz + " Hz is below the 10 Hz floor - not comparable."]);
   else out.push(["pass", "Sample rate", hz + " Hz (\u2265 10 Hz)"]);
+
+  if(ms.window_class === "decode-only") out.push(["pass", "Window class", "<b>decode-only</b> - a separate comparability class, not scored against the legacy generation-window curve."]);
+  else if(ms.window_class === "legacy-generation-window") out.push(["pass", "Window class", "<b>legacy-generation-window</b> - legacy container window with per-iteration prompt prefill."]);
+  else out.push(["warn", "Window class", "<b>measurement.window_class</b> not stated; Protocol v1.2 \u00a74.4.4 requires decode-only or legacy-generation-window on measured reports, so this report is unclassified."]);
 
   if(!th) out.push(["warn", "Thermal state", "No <b>thermal</b> block. Pre-v1.1 sessions and non-container tools do not emit one, so this run cannot be sorted into a thermal mode."]);
   else if(th.basis === "unavailable") out.push(["warn", "Thermal state", "Reported honestly as <b>unavailable</b> - comparable within that mode only."]);
@@ -900,7 +954,7 @@ function renderCoverage(){
   var ARCHES = ["volta", "turing", "ampere", "ada", "blackwell", "hopper"], PRECS = ["NF4", "INT8"];
   cov.innerHTML = ARCHES.map(function(a){
     return "<tr><th class=\"cov-arch\">" + a + "</th>" + PRECS.map(function(p){
-      var hits = GALLERY.filter(function(e){ return (e.arch || "").toLowerCase() === a && e.precision === p; }).length;
+      var hits = GALLERY.filter(function(e){ return !isDecodeOnly(e) && (e.arch || "").toLowerCase() === a && e.precision === p; }).length;
       return hits ? '<td class="has">' + hits + "</td>" : '<td class="gap">empty</td>';
     }).join("") + "</tr>";
   }).join("");
@@ -911,8 +965,10 @@ function renderGallery(){
   var host = document.getElementById("entries");
   var rows = GALLERY.filter(function(e){
     if(FILTER === "all") return true;
+    if(FILTER === "decode-only") return isDecodeOnly(e);
+    if(isDecodeOnly(e)) return false;
     if(FILTER === "NF4" || FILTER === "INT8") return e.precision === FILTER;
-    var cls = classify({ arch:e.arch, precision:e.precision, N:e.params_b, dE:e.dE, bnb:e.bnb });
+    var cls = classify(galleryPoint(e));
     if(!cls) return false;
     if(FILTER === "untested") return !cls.sameStack || (cls.agrees && cls.extrapolated);
     if(FILTER === "confirm") return cls.sameStack && cls.agrees && !cls.extrapolated;
@@ -928,17 +984,24 @@ function renderGallery(){
   }
   document.getElementById("filters").style.display = "";
   host.innerHTML = rows.map(function(e){
-    var cls = classify({ arch:e.arch, precision:e.precision, N:e.params_b, dE:e.dE, bnb:e.bnb });
+    var cls = isDecodeOnly(e) ? null : classify(galleryPoint(e));
     var n = e.n == null ? 1 : e.n;
+    var reportLinks = (e.reports && e.reports.length > 1)
+      ? ' · energy.json: ' + e.reports.map(function(u, i){
+          return '<a href="' + esc(u) + '" target="_blank" rel="noopener">trial ' + (i + 1) + '</a>';
+        }).join(' · ')
+      : (e.report ? ' · <a href="' + esc(e.report) + '" target="_blank" rel="noopener">view energy.json</a>' : '');
     return '<div class="entry">' +
       '<div class="who">' + esc(e.handle) + (e.affiliation ? ' · <span class="meta">' + esc(e.affiliation) + '</span>' : '') + '</div>' +
       '<div class="cfg">' + esc(e.gpu) + ' · ' + esc(e.model) + ' · ' + esc(e.precision) + '</div>' +
       '<div class="num">ΔE vs FP16: <b>' + (e.dE > 0 ? "+" : "") + e.dE + '%</b> · basis: ' + esc(e.basis) +
         ' · n = ' + n + (e.cv_pct != null ? ' · CV ' + e.cv_pct + '%' : ' (single trial, no measured spread)') + '</div>' +
       '<div class="foot">' +
-        (cls ? flagFor(cls) : '<span class="flag untested">no fitted curve for this architecture yet — pure measurement</span>') +
+        (isDecodeOnly(e)
+          ? '<span class="flag decode">decode-only — separate comparability class, not scored against the legacy curve</span>'
+          : (cls ? flagFor(cls) : '<span class="flag untested">no fitted curve for this architecture yet — pure measurement</span>')) +
         esc(e.date || "") +
-        (e.report ? ' · <a href="' + esc(e.report) + '" target="_blank" rel="noopener">view energy.json</a>' : '') +
+        reportLinks +
         (e.link ? ' · <a href="' + esc(e.link) + '" target="_blank" rel="noopener">context</a>' : '') +
         (e.note ? '<br>' + esc(e.note) : '') +
       '</div></div>';
@@ -979,10 +1042,13 @@ function renderGoal(){
 }
 
 function renderStats(){
-  var archs = {}, conf = 0, disp = 0, untested = 0, unscored = 0;
+  var archs = {}, conf = 0, disp = 0, untested = 0, unscored = 0, decode = 0;
   GALLERY.forEach(function(e){
     if(e.arch) archs[e.arch] = 1;
-    var cls = classify({ arch:e.arch, precision:e.precision, N:e.params_b, dE:e.dE, bnb:e.bnb });
+    /* Decode-only-layer entries are a separate comparability class: counted on their own
+       card and never scored against the legacy generation-window curves. */
+    if(isDecodeOnly(e)){ decode++; return; }
+    var cls = classify(galleryPoint(e));
     /* A point where our curve is extrapolating is neither a confirmation nor a refutation:
        counting it as "consistent" would let a wide band buy us credit. A point from another
        stack (or without a recorded stack) is not scored at all — direction only. */
@@ -993,6 +1059,7 @@ function renderStats(){
   var n = GALLERY.length;
   var cards = [
     [n, "independent replication" + (n === 1 ? "" : "s")],
+    [decode, "decode-only, separate class"],
     [Object.keys(archs).length, "GPU architecture" + (Object.keys(archs).length === 1 ? "" : "s")],
     [conf + " / " + disp, "consistent / outside band"],
     [untested, "in untested territory"],
@@ -1005,7 +1072,7 @@ function renderStats(){
   document.getElementById("heroStats").innerHTML = html;
   renderGoal();
   document.getElementById("statsNote").innerHTML = GALLERY.length
-    ? "Counted from <code>replications.json</code>; a point is compared with the fitted curve's own 95% band (<a href=\"/method/#band\">how it is built</a>) — only when its bitsandbytes version matches the curve's fit stack. “In untested territory” means the point sits outside the model sizes that curve was fitted on, where the band is too wide for the comparison to mean anything. “Direction-only” means the stack differs or is not recorded: cheaper/costlier is compared, the distance is not scored."
+    ? "Counted from <code>replications.json</code>; a point is compared with the fitted curve's own 95% band (<a href=\"/method/#band\">how it is built</a>) — only when its bitsandbytes version matches the curve's fit stack. “In untested territory” means the point sits outside the model sizes that curve was fitted on, where the band is too wide for the comparison to mean anything. “Direction-only” means the stack differs or is not recorded: cheaper/costlier is compared, the distance is not scored. “Decode-only” entries (<code>window_class: decode-only</code>) are a separate comparability class: listed and counted separately, never scored against the legacy generation-window curve and never counted in the coverage matrix."
     : "Nothing here is a placeholder: these counters read <code>replications.json</code>, which is empty until the first real submission lands. Submit one that breaks our curve and it will be published just as prominently — disagreement is the mechanism, not the enemy.";
 }
 

@@ -1,5 +1,5 @@
 {
-  "_comment": "Public replications gallery. One entry per independently contributed energy.json. Entries are added by the maintainer after a submission arrives as a GitHub issue on hongping-zh/ecocompute-mlcube; moderation checks schema and format only, never the numbers. Keep this list empty rather than seeded: a gallery of examples would be indistinguishable from fabricated replications.",
+  "_comment": "Public replications gallery. One entry per independently contributed replication point (one configuration on one architecture): repeated trials of the same configuration are one entry with n = number of independent trials, dE = mean paired delta and cv_pct = CV of that delta. Entries are added by the maintainer after a submission arrives as a GitHub issue on hongping-zh/ecocompute-mlcube; moderation checks schema and format only, never the numbers. Entries with window_class \"decode-only\" are a separate comparability class: listed and counted separately, never scored against the legacy generation-window curve and never folded into the coverage matrix. Keep this list empty rather than seeded: a gallery of examples would be indistinguishable from fabricated replications.",
   "_entry_schema": {
     "handle": "contributor handle as they want to be credited, e.g. @someone",
     "affiliation": "free text or null",
@@ -10,12 +10,14 @@
     "precision": "FP16 | NF4 | INT8",
     "bnb": "number as a string, software.packages.bitsandbytes, or null - the stack identity; magnitude is only compared with a curve fit on the same version",
     "torch": "string, software.packages.torch, or null",
-    "dE": "number, results.vs_fp16_energy_pct (signed, negative = saves energy)",
+    "dE": "number, results.vs_fp16_energy_pct (signed, negative = saves energy); the mean over the trials when n > 1",
     "basis": "measured | interpolated | extrapolated",
     "n": "independent trials, integer >= 1 (declared by the contributor; the container's iterations are not trials)",
-    "cv_pct": "number or null",
+    "cv_pct": "number or null: CV of the paired delta, sample SD / |mean| x 100; null when n = 1",
     "date": "YYYY-MM",
-    "report": "URL to the raw energy.json, or null",
+    "window_class": "\"legacy-generation-window\" | \"decode-only\" | null - measurement.window_class of the report(s); null or absent means a pre-v1.2 report (legacy generation window). decode-only entries are shown separately and never scored against the legacy curve",
+    "report": "URL to the raw energy.json of the first trial (see reports), or null",
+    "reports": "when n > 1: list of URLs to the raw energy.json of every trial, in trial order",
     "link": "repo / blog / paper URL, or null",
     "note": "maintainer's one-line reading of the point, or null"
   },
@@ -87,6 +89,31 @@
       "report": "https://github.com/hongping-zh/quant-energy/blob/main/data/replications/2026-11-10-oliveryanghoo-v100s-qwen25-7b-nf4.energy.json",
       "link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/44",
       "note": "NF4 still saves energy at 7B on V100S. Three sizes, three savings: on this bandwidth-constrained datacenter card NF4 pays off at every measured size, while our Ada/Blackwell cards spend more energy below ~2-7B - the bandwidth-starvation hypothesis gains its first architecture-class-level support from an external contributor."
+    },
+    {
+      "handle": "@bochencs",
+      "affiliation": null,
+      "gpu": "NVIDIA A800-SXM4-80GB",
+      "arch": "ampere",
+      "model": "Qwen/Qwen2.5-3B",
+      "params_b": 3.0,
+      "precision": "NF4",
+      "bnb": "0.46.0",
+      "torch": "2.7.1",
+      "dE": -12.9,
+      "basis": "measured",
+      "n": 3,
+      "cv_pct": 8.9,
+      "date": "2026-12",
+      "window_class": "decode-only",
+      "report": "https://github.com/hongping-zh/quant-energy/blob/main/data/replications/2026-12-18-bochencs-a800-qwen25-3b-nf4-r14/trial_1/energy.json",
+      "reports": [
+        "https://github.com/hongping-zh/quant-energy/blob/main/data/replications/2026-12-18-bochencs-a800-qwen25-3b-nf4-r14/trial_1/energy.json",
+        "https://github.com/hongping-zh/quant-energy/blob/main/data/replications/2026-12-18-bochencs-a800-qwen25-3b-nf4-r14/trial_2/energy.json",
+        "https://github.com/hongping-zh/quant-energy/blob/main/data/replications/2026-12-18-bochencs-a800-qwen25-3b-nf4-r14/trial_3/energy.json"
+      ],
+      "link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412",
+      "note": "First decode-only-layer replication: three independent schema-1.4-r14 trials on an A800-SXM4-80GB (decode-only window, protocol-conformant and dataset-eligible) give -12.6 / -14.2 / -12.0% paired, mean -12.9% (SD 1.15 pp), with paired perplexity +27.6%. Native torch2.7-cu126 tier: bitsandbytes 0.46.0 where the reference pins 0.43.3 (disclosed, matches_reference_pins false). Decode-only is a separate comparability class: not scored against the legacy generation-window curve and not counted in the coverage matrix."
     }
   ]
 }
