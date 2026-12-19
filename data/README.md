@@ -22,7 +22,7 @@ assets and dataset DOIs it belongs to (`version_correspondence`):
 | Layer | Files archived today | Protocol / assets | Measurement window | Dataset DOIs |
 |---|---|---|---|---|
 | `legacy` | all files under `data/` except the decode-only layer files below | EcoCompute Protocol v1.1, frozen 2026-09-25 (DOI 10.5281/zenodo.22958675; archived historical reference for legacy generation-window reports, superseded for measurement-window semantics by Protocol v1.2); `schema-1.4-r12` and earlier container/quickstart assets; standalone scripts; llama.cpp studies | legacy container generation window (per-iteration prompt prefill inside the window) for anchors, container sessions and replications; each file also names its own `comparability_class` for the standalone/llama.cpp classes | v1.1.0 seed rows `10.5281/zenodo.19647290`; main dataset v1.2.0 `10.5281/zenodo.24709376`; RTX 4090 deep dive `10.5281/zenodo.22037483`; RTX 4090 llama.cpp v2 `10.5281/zenodo.22295184`; RTX 5090 session `10.5281/zenodo.22855133` |
-| `decode-only` | first archived session: the 2026-12-18 A800 r14 replication by `@bochencs` — three trials, 15 files under `replications/2026-12-18-bochencs-a800-qwen25-3b-nf4-r14/` (see below) | Protocol v1.2 (site edition, 2026-12-17; Zenodo deposit/DOI pending; the frozen Zenodo v1.1 record predates r13); `schema-1.4-r14` container/quickstart assets (image digest `sha256:04667168…`, tag commit `6a3dcf48…`), `schema-1.4-r13` assets, current `main`, pinned Colab notebook; measured reports declare `measurement.window_class: "decode-only"` (r13 reports carry the prose note only and are unclassified until rerun) | decode-only: prompt tiled/truncated to `context_length` 2048 and prefilled once per arm outside the sampler, then 10×256 greedy tokens from the cached KV prefix | none yet (`dataset_dois: []` — no decode-only deposit/DOI yet) |
+| `decode-only` | first archived session: the 2026-12-18 A800 r14 replication by `@bochencs` — three trials, 15 files under `replications/2026-12-18-bochencs-a800-qwen25-3b-nf4-r14/` (see below) | Protocol v1.2 (site edition, 2026-12-17; Zenodo deposit/DOI pending; the frozen Zenodo v1.1 record predates r13); `schema-1.4-r14` container/quickstart assets (image digest `sha256:04667168…`, tag commit `6a3dcf48…`), `schema-1.4-r13` assets, current `main`, pinned Colab notebook; measured reports declare `measurement.window_class: "decode-only"` (r13 reports carry the prose note only and are unclassified until rerun) | decode-only: prompt tiled/truncated to `context_length` 2048 and prefilled once per arm outside the sampler, then 10×256 greedy tokens from the cached KV prefix | v1.0.0 (first archived session) `10.5281/zenodo.25403148` (concept `10.5281/zenodo.25403147`) |
 
 Every entry in `files[]` carries both `layer` and `comparability_class`; the
 classes are defined once in `comparability_classes`, and `layers[]` lists the
@@ -45,7 +45,11 @@ NF4 against FP16, three independent trials. Each `trial_{1,2,3}/` directory
 holds the full bundle — the `ecocompute-energy/1.4` report plus its four 100 Hz
 power-trace sidecars (NF4 whole-run and measure-window, FP16 whole-run and
 measure-window) — 15 files in total, byte-identical to the files in the
-submitted ZIP (`sha256 5ca8950c…b294`).
+submitted ZIP (`sha256 5ca8950c…b294`). The session is deposited on Zenodo as
+*EcoCompute decode-only layer (v1.0.0)*, version DOI `10.5281/zenodo.25403148`
+(concept DOI `10.5281/zenodo.25403147`; CC BY 4.0; creators Hongping Zhang and
+Bo Chen), which carries the same 15 data files plus `README.md` and
+`SHA256SUMS`.
 
 - **Protocol:** `protocol_version: "ecocompute-protocol/1.2"`,
   `measurement.window_class: "decode-only"`, context length 2048, 10 iterations
@@ -91,8 +95,15 @@ a converged check on a card already at idle.
   `data/index.json` (`decode-only` layer) and, as one entry with `n = 3` and
   `window_class: "decode-only"`, in the replications gallery
   ([`replications/replications.json`](../replications/replications.json)).
-- **No DOI yet.** `dataset_dois` is empty for this layer; the files are indexed
-  here and in `data/index.json` only.
+- **Archived DOI.** The layer's first session is the Zenodo deposit
+  *EcoCompute decode-only layer (v1.0.0)* — version DOI
+  [`10.5281/zenodo.25403148`](https://doi.org/10.5281/zenodo.25403148) (concept
+  DOI [`10.5281/zenodo.25403147`](https://doi.org/10.5281/zenodo.25403147)),
+  CC BY 4.0, creators Hongping Zhang and Bo Chen. `dataset_dois` lists the
+  version DOI, every decode-only file entry in `data/index.json` carries it as
+  `doi`, and `archives[]` records the concept → version pair. Cite the version
+  DOI for this session; it is never pooled with the legacy DOIs in the table
+  above.
 - **CUDA-context idle-reference caveat (container).** `session_idle_reference()`
   takes one idle reference at session start. In a fresh native process no CUDA
   context exists yet, so it samples the pre-CUDA idle (56.7 W / 210 MHz); after

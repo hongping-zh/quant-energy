@@ -84,7 +84,9 @@ LAYER_INFO = {
             "cached KV prefix. Separate comparability class from the legacy "
             "layer: never scored against the legacy generation-window curve "
             "and never folded into coverage_matrix.csv. First archived session "
-            "under data/: the 2026-12-18 A800 r14 replication (three trials)."
+            "under data/: the 2026-12-18 A800 r14 replication (three trials), "
+            "archived as the decode-only layer v1.0.0 (DOI "
+            "10.5281/zenodo.25403148, concept 10.5281/zenodo.25403147)."
         ),
         "not_comparable_with": ["legacy"],
     },
@@ -710,6 +712,10 @@ R14_BUNDLE = "data/replications/2026-12-18-bochencs-a800-qwen25-3b-nf4-r14"
 R14_COMMENT = "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412"
 R14_COMMIT = "6a3dcf4866ef19121cc03928a24e2e12fb9f835c"
 R14_GPU = "NVIDIA A800-SXM4-80GB"
+# Zenodo deposit "EcoCompute decode-only layer (v1.0.0)", published 2026-12-19
+# (creators Hongping Zhang and Bo Chen; 15 data files + README.md + SHA256SUMS).
+R14_LAYER_DOI = "10.5281/zenodo.25403148"
+R14_LAYER_CONCEPT_DOI = "10.5281/zenodo.25403147"
 R14_WINDOW = "decode-only (prompt prefilled once per arm outside the sampler, per its own report)"
 R14_WINDOW_NOTE = (
     "Decode-only comparability class (protocol_version ecocompute-protocol/1.2, "
@@ -785,6 +791,7 @@ def _r14_entries():
             "session_date": "2026-12-18",
             "measurement_window": R14_WINDOW,
             "window_note": R14_WINDOW_NOTE,
+            "doi": R14_LAYER_DOI,
             "credit": "@bochencs (issue #52)",
             "source_link": R14_COMMENT,
             "code_ref": (
@@ -1021,6 +1028,21 @@ ARCHIVES = [
             "raw reports, both scripts and the environment snapshot"
         ),
     },
+    {
+        "name": "EcoCompute decode-only layer (v1.0.0)",
+        "concept_doi": R14_LAYER_CONCEPT_DOI,
+        "version_doi": R14_LAYER_DOI,
+        "layer": "decode-only",
+        "relation": (
+            "first archived session of the decode-only layer; never pooled with "
+            "the legacy datasets"
+        ),
+        "covers": (
+            "the 2026-12-18 A800 r14 replication by @bochencs (three trials, 15 "
+            "files: energy.json plus four power-trace sidecars per trial), with "
+            "README.md and SHA256SUMS"
+        ),
+    },
 ]
 
 VERSION_CORRESPONDENCE = {
@@ -1054,10 +1076,11 @@ VERSION_CORRESPONDENCE = {
             "10.5281/zenodo.22855133",
         ],
         "notes": (
-            "All datasets archived to date belong to this layer. The RTX 5090 "
-            "archive also carries a standalone FP8 track (generation-only-standalone) "
-            "and the llama.cpp archive uses differenced decode-only; neither is "
-            "the schema-1.4-r13 container decode-only class."
+            "All legacy-layer datasets archived to date belong to this layer. "
+            "The RTX 5090 archive also carries a standalone FP8 track "
+            "(generation-only-standalone) and the llama.cpp archive uses "
+            "differenced decode-only; neither is the schema-1.4-r13 container "
+            "decode-only class."
         ),
     },
     "decode-only": {
@@ -1089,13 +1112,16 @@ VERSION_CORRESPONDENCE = {
             "the sampler; 10 iterations x 256 greedy tokens decoded from the "
             "cached KV prefix"
         ),
-        "dataset_dois": [],
+        "dataset_dois": [R14_LAYER_DOI],
         "notes": (
             "First archived session: the 2026-12-18 A800 r14 replication by "
             "@bochencs (three trials, native torch2.7-cu126 tier with "
             "bitsandbytes 0.46.0; protocol-conformant and dataset-eligible "
-            "under r14 tools/validate.py). No dataset DOI covers this layer "
-            "yet. Measured reports declare measurement.window_class "
+            "under r14 tools/validate.py), deposited on Zenodo as the "
+            "decode-only layer v1.0.0 (version DOI 10.5281/zenodo.25403148, "
+            "concept DOI 10.5281/zenodo.25403147; creators Zhang, Hongping "
+            "and Chen, Bo; CC BY 4.0; 15 data files plus README.md and "
+            "SHA256SUMS). Measured reports declare measurement.window_class "
             "(decode-only or legacy-generation-window); runs at context_length "
             "!= 2048, non-transformers engines or legacy generation-window "
             "reports are separate classes. Decode-only files are never pooled "
@@ -1139,7 +1165,8 @@ NOTES = [
         "decode-only) and comparability_class; layers are never pooled. The "
         "legacy layer holds every pre-r13 file. The decode-only layer holds "
         "the 2026-12-18 A800 r14 replication by @bochencs (three trials, 15 "
-        "files) as its first archived session; no dataset DOI covers it yet, "
+        "files) as its first archived session, deposited as the decode-only "
+        "layer v1.0.0 (10.5281/zenodo.25403148; concept 10.5281/zenodo.25403147), "
         "and decode-only reports are never scored against the legacy-fitted "
         "curves or folded into coverage_matrix.csv. version_correspondence "
         "maps each layer to its protocol text, report schema, container assets "

@@ -56,12 +56,13 @@
     </div>
 
     <h1>Which EcoCompute artifact should I cite?</h1>
-    <p class="sub">There is one paper, one protocol specification, one main dataset, and one record per single-platform session. This page is the single authoritative list — what each one is, how they relate, and which DOI to use.</p>
+    <p class="sub">There is one paper, one protocol specification, one main (legacy-layer) dataset, and one record per single-platform session — plus the separate decode-only layer deposit. This page is the single authoritative list — what each one is, how they relate, and which DOI to use.</p>
 
     <div class="callout">
       <b>The rule of thumb.</b> Cite the <b>paper</b> for the argument, the <b>protocol specification</b> for the
       measurement method, the <b>main dataset v1.2.0</b> for
-      any number on this site, and the <b>RTX 4090 (Ada) deep dive</b> only for the RTX 4090 column. Use a
+      any legacy-layer number on this site, the <b>decode-only layer v1.0.0</b> for the 2026-12-18 A800 decode-only
+      session (never pooled with the legacy datasets), and the <b>RTX 4090 (Ada) deep dive</b> only for the RTX 4090 column. Use a
       <b>version DOI</b> in a reference list (it pins exactly what you read); use a <b>concept DOI</b> when you link
       to “the dataset” in prose and want the newest version.
     </div>
@@ -88,9 +89,15 @@
       </tr>
       <tr>
         <td><b>Main dataset v1.2.0</b> <span class="pill cite">source of truth</span></td>
-        <td>Every number on this site except the RTX 4090 column</td>
+        <td>Every legacy-layer number on this site except the RTX 4090 column</td>
         <td><a href="https://doi.org/10.5281/zenodo.19647289" target="_blank" rel="noopener">10.5281/zenodo.19647289</a></td>
         <td><a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a></td>
+      </tr>
+      <tr>
+        <td><b>Decode-only layer v1.0.0</b> <span class="pill cite">separate class</span></td>
+        <td>Decode-only-layer measurements only — the first archived decode-only session (2026-12-18 A800 r14 replication: Qwen2.5-3B NF4 vs FP16, three trials). Never pooled with the legacy datasets above</td>
+        <td><a href="https://doi.org/10.5281/zenodo.25403147" target="_blank" rel="noopener">10.5281/zenodo.25403147</a></td>
+        <td><a href="https://doi.org/10.5281/zenodo.25403148" target="_blank" rel="noopener">10.5281/zenodo.25403148</a></td>
       </tr>
       <tr>
         <td><b>RTX 4090 (Ada) deep dive</b></td>
@@ -161,9 +168,15 @@
           plus a standalone torchao FP8 track, n=3, generation-only window -- not comparable to the above
           v1.2.0 already has RTX 5090 NF4 rows: the same card crosses at ~4.8B on the v1.1.0 stack
                               and at ~1.8B (raw) on this session's newer stack
-                              -> a crossover belongs to the card-stack pair, not to either alone; do not pool</pre>
-    <p class="meta"><b>Data layers and version correspondence (2026-12-17).</b> Every dataset DOI archived so far belongs to the
-    <b>legacy</b> layer: v1.1.0 anchors, <code>schema-1.4-r12</code>-and-earlier container sessions, and standalone or
+                              -> a crossover belongs to the card-stack pair, not to either alone; do not pool
+   |
+   +-- decode-only layer v1.0.0 (25403147 -> 25403148)  ..  SEPARATE comparability class, never pooled
+          first archived decode-only session: 2026-12-18 A800 r14 replication by @bochencs
+          Qwen2.5-3B NF4 vs FP16, 3 trials, mean paired -12.92%, paired perplexity +27.561%
+          decode-only window (2048-token prompt prefilled once per arm, 10x256 greedy tokens)
+          not scored against the legacy-fitted curves; not folded into coverage_matrix.csv</pre>
+    <p class="meta"><b>Data layers and version correspondence (2026-12-17; decode-only layer DOI added 2026-12-19).</b> The legacy-layer dataset DOIs above
+    cover v1.1.0 anchors, <code>schema-1.4-r12</code>-and-earlier container sessions, and standalone or
     llama.cpp studies, whose dominant comparability class is the legacy container generation window (per-iteration prompt
     prefill inside the window). The <code>schema-1.4-r14</code> container and quickstart assets, current <code>main</code>
     and the pinned Colab notebook measure <b>decode-only</b> (a 2048-token prompt prefilled once per arm outside the
@@ -171,8 +184,11 @@
     <code>window_class</code> and <code>protocol_version</code>, while the r13 assets also measured decode-only but predate
     both fields) and form a separate layer. Its first archived files are the 2026-12-18 A800 r14 replication by
     <code>@bochencs</code> (Qwen2.5-3B NF4, three trials, protocol-conformant and dataset-eligible; indexed under
-    <code>data/replications/</code>, described in <code>data/README.md</code>); no decode-only deposit or DOI exists yet,
-    and no decode-only file may be pooled with the legacy DOIs above. The machine-readable mapping — layer → protocol text /
+    <code>data/replications/</code>, described in <code>data/README.md</code>), deposited on Zenodo as the
+    <b>decode-only layer v1.0.0</b>: version DOI
+    <a href="https://doi.org/10.5281/zenodo.25403148" target="_blank" rel="noopener">10.5281/zenodo.25403148</a>
+    (concept DOI <a href="https://doi.org/10.5281/zenodo.25403147" target="_blank" rel="noopener">10.5281/zenodo.25403147</a>;
+    creators Hongping Zhang and Bo Chen, CC BY 4.0). No decode-only file may be pooled with the legacy DOIs above. The machine-readable mapping — layer → protocol text /
     report schema / container assets / dataset DOIs — is in
     <a href="/data/index.json"><code>data/index.json</code></a> (schema <code>quantenergy/data-index/1.1</code>,
     <code>version_correspondence</code>). The frozen Zenodo Protocol v1.1 record (2026-09-25) predates the decode-only cut;
@@ -329,6 +345,29 @@
       block above is the correct one.</p>
     </div>
 
+    <div class="card">
+      <h3>7 · Decode-only layer v1.0.0 — the first archived decode-only session (separate comparability class)</h3>
+      <p class="kv"><b>Published</b> 2026-12-19 (measured 2026-12-18) · CC BY 4.0 · creators Hongping Zhang and Bo Chen</p>
+      <p class="kv"><b>Contents</b> the first archived session of the decode-only layer: three independent trials on an NVIDIA A800-SXM4-80GB, Qwen2.5-3B NF4 against a same-session FP16 baseline — decode-only window (a 2048-token prompt prefilled once per arm outside the sampler, then 10×256 greedy tokens from the cached KV prefix), <code>ecocompute-energy/1.4</code> reports with four 100 Hz power-trace sidecars each; 15 data files plus <code>README.md</code> and <code>SHA256SUMS</code>. Trial means 2613.0 (NF4) vs 3000.9 (FP16) mJ/token, paired ΔE −12.6 / −14.2 / −12.0 % (mean −12.92 %, sample SD 1.15 pp); paired perplexity 5.8006 vs 4.5473 (+27.561 %). Protocol-conformant (v1.1-core) and dataset-eligible under the r14 <code>tools/validate.py</code>, 0 violations.</p>
+      <p class="kv"><b>Cite it for</b> decode-only-layer measurements only — never pooled with legacy generation-window datasets and never scored against the legacy-fitted curves</p>
+<pre>@dataset{zhang_chen_ecocompute_decode_only_v1_0_0,
+  title     = {EcoCompute decode-only layer (v1.0.0): LLM inference energy
+               under Protocol v1.2 --- Qwen2.5-3B NF4 vs FP16 on NVIDIA
+               A800-SXM4-80GB, schema-1.4-r14},
+  author    = {Zhang, Hongping and Chen, Bo},
+  year      = {2026},
+  publisher = {Zenodo},
+  version   = {v1.0.0},
+  doi       = {10.5281/zenodo.25403148},
+  url       = {https://doi.org/10.5281/zenodo.25403148}
+}</pre>
+      <p class="meta">The concept DOI <a href="https://doi.org/10.5281/zenodo.25403147" target="_blank" rel="noopener">10.5281/zenodo.25403147</a>
+      always resolves to the latest version of this layer. The layer is documented in
+      <a href="https://github.com/hongping-zh/quant-energy/blob/main/data/README.md" target="_blank" rel="noopener">data/README.md</a>
+      and mapped in <a href="/data/index.json"><code>data/index.json</code></a> (<code>version_correspondence.decode-only</code>,
+      <code>archives[]</code>).</p>
+    </div>
+
     <h2>Software, not data</h2>
     <ul>
       <li><a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">ecocompute-mlcube</a> — the measurement container that produced the RTX 4090 run (<a href="/container/">what it does and how to run it</a>)</li>
@@ -361,6 +400,7 @@
       <tr><td>Site</td><td><a href="https://quantenergy.tech/">quantenergy.tech</a></td></tr>
       <tr><td>Measurement container</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">github.com/hongping-zh/ecocompute-mlcube</a> (Apache-2.0) · <a href="https://doi.org/10.5281/zenodo.25240683" target="_blank" rel="noopener">10.5281/zenodo.25240683</a></td></tr>
       <tr><td>Main dataset (v1.2.0)</td><td><a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a> (CC BY 4.0)</td></tr>
+      <tr><td>Decode-only layer (v1.0.0, separate class)</td><td><a href="https://doi.org/10.5281/zenodo.25403148" target="_blank" rel="noopener">10.5281/zenodo.25403148</a> (CC BY 4.0)</td></tr>
       <tr><td>RTX 4090 (Ada) deep dive</td><td><a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">10.5281/zenodo.22037483</a> (CC BY 4.0)</td></tr>
       <tr><td>llama.cpp GGUF F16 vs Q4_0 (45 runs)</td><td><a href="https://doi.org/10.5281/zenodo.22295184" target="_blank" rel="noopener">10.5281/zenodo.22295184</a> (CC BY 4.0)</td></tr>
       <tr><td>RTX 5090 (Blackwell) four-precision session</td><td><a href="https://doi.org/10.5281/zenodo.22855133" target="_blank" rel="noopener">10.5281/zenodo.22855133</a> (CC BY 4.0)</td></tr>

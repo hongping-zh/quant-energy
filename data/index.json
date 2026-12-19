@@ -1,6 +1,6 @@
 {
   "schema": "quantenergy/data-index/1.1",
-  "generated_utc": "2026-12-18T11:26:52Z",
+  "generated_utc": "2026-12-19T02:40:47Z",
   "site": "https://quantenergy.tech",
   "license": "CC BY 4.0",
   "layers": [
@@ -51,7 +51,7 @@
       "id": "decode-only",
       "label": "Decode-only layer (schema-1.4-r13 onward)",
       "status": "current",
-      "summary": "Measurements from the decode-only protocol: schema-1.4-r13/r14 container/quickstart assets, current main and the pinned Colab notebook. Prompt tiled/truncated to context_length 2048 (clamped to the model maximum) and prefilled once per arm outside the sampler, then 10 iterations x 256 greedy tokens decoded from the cached KV prefix. Separate comparability class from the legacy layer: never scored against the legacy generation-window curve and never folded into coverage_matrix.csv. First archived session under data/: the 2026-12-18 A800 r14 replication (three trials).",
+      "summary": "Measurements from the decode-only protocol: schema-1.4-r13/r14 container/quickstart assets, current main and the pinned Colab notebook. Prompt tiled/truncated to context_length 2048 (clamped to the model maximum) and prefilled once per arm outside the sampler, then 10 iterations x 256 greedy tokens decoded from the cached KV prefix. Separate comparability class from the legacy layer: never scored against the legacy generation-window curve and never folded into coverage_matrix.csv. First archived session under data/: the 2026-12-18 A800 r14 replication (three trials), archived as the decode-only layer v1.0.0 (DOI 10.5281/zenodo.25403148, concept 10.5281/zenodo.25403147).",
       "not_comparable_with": [
         "legacy"
       ],
@@ -134,7 +134,7 @@
         "10.5281/zenodo.22295184",
         "10.5281/zenodo.22855133"
       ],
-      "notes": "All datasets archived to date belong to this layer. The RTX 5090 archive also carries a standalone FP8 track (generation-only-standalone) and the llama.cpp archive uses differenced decode-only; neither is the schema-1.4-r13 container decode-only class."
+      "notes": "All legacy-layer datasets archived to date belong to this layer. The RTX 5090 archive also carries a standalone FP8 track (generation-only-standalone) and the llama.cpp archive uses differenced decode-only; neither is the schema-1.4-r13 container decode-only class."
     },
     "decode-only": {
       "status": "current",
@@ -144,8 +144,10 @@
       ],
       "container_assets": "schema-1.4-r14 (ghcr.io/hongping-zh/ecocompute-mlcube@sha256:04667168955463e3e0d6cb078c741e1e6956c8f0c258326fc9581b3b45d6529e; run-v8 one-liner; tag commit 6a3dcf4866ef19121cc03928a24e2e12fb9f835c); schema-1.4-r13 (ghcr.io/hongping-zh/ecocompute-mlcube@sha256:7a121484b95a912f5e03bcb298ebeda776dc4b531b7cbe87f448b48dcf49fb7d; run-v7 one-liner); current main; pinned Colab notebook",
       "measurement_window": "decode-only: prompt tiled/truncated to context_length 2048 (clamped to the model maximum) and prefilled once per arm outside the sampler; 10 iterations x 256 greedy tokens decoded from the cached KV prefix",
-      "dataset_dois": [],
-      "notes": "First archived session: the 2026-12-18 A800 r14 replication by @bochencs (three trials, native torch2.7-cu126 tier with bitsandbytes 0.46.0; protocol-conformant and dataset-eligible under r14 tools/validate.py). No dataset DOI covers this layer yet. Measured reports declare measurement.window_class (decode-only or legacy-generation-window); runs at context_length != 2048, non-transformers engines or legacy generation-window reports are separate classes. Decode-only files are never pooled with legacy rows, scored against the legacy-fitted curves or folded into coverage_matrix.csv."
+      "dataset_dois": [
+        "10.5281/zenodo.25403148"
+      ],
+      "notes": "First archived session: the 2026-12-18 A800 r14 replication by @bochencs (three trials, native torch2.7-cu126 tier with bitsandbytes 0.46.0; protocol-conformant and dataset-eligible under r14 tools/validate.py), deposited on Zenodo as the decode-only layer v1.0.0 (version DOI 10.5281/zenodo.25403148, concept DOI 10.5281/zenodo.25403147; creators Zhang, Hongping and Chen, Bo; CC BY 4.0; 15 data files plus README.md and SHA256SUMS). Measured reports declare measurement.window_class (decode-only or legacy-generation-window); runs at context_length != 2048, non-transformers engines or legacy generation-window reports are separate classes. Decode-only files are never pooled with legacy rows, scored against the legacy-fitted curves or folded into coverage_matrix.csv."
     }
   },
   "files": [
@@ -600,6 +602,8 @@
       "measurement_window": "decode-only (prompt prefilled once per arm outside the sampler, per its own report)",
       "license": "CC BY 4.0",
       "window_note": "Decode-only comparability class (protocol_version ecocompute-protocol/1.2, measurement.window_class decode-only): prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler; 10 iterations x 256 greedy tokens decoded from the cached KV prefix; idle not subtracted. Not comparable with legacy generation-window files and not folded into coverage_matrix.csv. Native torch2.7-cu126 pin tier (torch 2.7.1 / CUDA 12.6 / bitsandbytes 0.46.0, driver 535.161.07; matches_reference_pins false, differs in bitsandbytes 0.46.0 != 0.43.3). Both cooldowns converged; the run used an in-process pre-init wrapper that creates the CUDA context before the idle reference is taken (the excluded GPU 4 attempt is cited only as the Protocol 4.6.2 example, not archived).",
+      "doi": "10.5281/zenodo.25403148",
+      "doi_url": "https://doi.org/10.5281/zenodo.25403148",
       "credit": "@bochencs (issue #52)",
       "source_link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412",
       "code_ref": "schema-1.4-r14 @ 6a3dcf4866ef19121cc03928a24e2e12fb9f835c (reports: provenance.code_commit unavailable, native run)",
@@ -621,6 +625,8 @@
       "measurement_window": "decode-only (prompt prefilled once per arm outside the sampler, per its own report)",
       "license": "CC BY 4.0",
       "window_note": "Decode-only comparability class (protocol_version ecocompute-protocol/1.2, measurement.window_class decode-only): prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler; 10 iterations x 256 greedy tokens decoded from the cached KV prefix; idle not subtracted. Not comparable with legacy generation-window files and not folded into coverage_matrix.csv. Native torch2.7-cu126 pin tier (torch 2.7.1 / CUDA 12.6 / bitsandbytes 0.46.0, driver 535.161.07; matches_reference_pins false, differs in bitsandbytes 0.46.0 != 0.43.3). Both cooldowns converged; the run used an in-process pre-init wrapper that creates the CUDA context before the idle reference is taken (the excluded GPU 4 attempt is cited only as the Protocol 4.6.2 example, not archived).",
+      "doi": "10.5281/zenodo.25403148",
+      "doi_url": "https://doi.org/10.5281/zenodo.25403148",
       "credit": "@bochencs (issue #52)",
       "source_link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412",
       "code_ref": "schema-1.4-r14 @ 6a3dcf4866ef19121cc03928a24e2e12fb9f835c (reports: provenance.code_commit unavailable, native run)",
@@ -642,6 +648,8 @@
       "measurement_window": "decode-only (prompt prefilled once per arm outside the sampler, per its own report)",
       "license": "CC BY 4.0",
       "window_note": "Decode-only comparability class (protocol_version ecocompute-protocol/1.2, measurement.window_class decode-only): prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler; 10 iterations x 256 greedy tokens decoded from the cached KV prefix; idle not subtracted. Not comparable with legacy generation-window files and not folded into coverage_matrix.csv. Native torch2.7-cu126 pin tier (torch 2.7.1 / CUDA 12.6 / bitsandbytes 0.46.0, driver 535.161.07; matches_reference_pins false, differs in bitsandbytes 0.46.0 != 0.43.3). Both cooldowns converged; the run used an in-process pre-init wrapper that creates the CUDA context before the idle reference is taken (the excluded GPU 4 attempt is cited only as the Protocol 4.6.2 example, not archived).",
+      "doi": "10.5281/zenodo.25403148",
+      "doi_url": "https://doi.org/10.5281/zenodo.25403148",
       "credit": "@bochencs (issue #52)",
       "source_link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412",
       "code_ref": "schema-1.4-r14 @ 6a3dcf4866ef19121cc03928a24e2e12fb9f835c (reports: provenance.code_commit unavailable, native run)",
@@ -663,6 +671,8 @@
       "measurement_window": "decode-only (prompt prefilled once per arm outside the sampler, per its own report)",
       "license": "CC BY 4.0",
       "window_note": "Decode-only comparability class (protocol_version ecocompute-protocol/1.2, measurement.window_class decode-only): prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler; 10 iterations x 256 greedy tokens decoded from the cached KV prefix; idle not subtracted. Not comparable with legacy generation-window files and not folded into coverage_matrix.csv. Native torch2.7-cu126 pin tier (torch 2.7.1 / CUDA 12.6 / bitsandbytes 0.46.0, driver 535.161.07; matches_reference_pins false, differs in bitsandbytes 0.46.0 != 0.43.3). Both cooldowns converged; the run used an in-process pre-init wrapper that creates the CUDA context before the idle reference is taken (the excluded GPU 4 attempt is cited only as the Protocol 4.6.2 example, not archived).",
+      "doi": "10.5281/zenodo.25403148",
+      "doi_url": "https://doi.org/10.5281/zenodo.25403148",
       "credit": "@bochencs (issue #52)",
       "source_link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412",
       "code_ref": "schema-1.4-r14 @ 6a3dcf4866ef19121cc03928a24e2e12fb9f835c (reports: provenance.code_commit unavailable, native run)",
@@ -684,6 +694,8 @@
       "measurement_window": "decode-only (prompt prefilled once per arm outside the sampler, per its own report)",
       "license": "CC BY 4.0",
       "window_note": "Decode-only comparability class (protocol_version ecocompute-protocol/1.2, measurement.window_class decode-only): prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler; 10 iterations x 256 greedy tokens decoded from the cached KV prefix; idle not subtracted. Not comparable with legacy generation-window files and not folded into coverage_matrix.csv. Native torch2.7-cu126 pin tier (torch 2.7.1 / CUDA 12.6 / bitsandbytes 0.46.0, driver 535.161.07; matches_reference_pins false, differs in bitsandbytes 0.46.0 != 0.43.3). Both cooldowns converged; the run used an in-process pre-init wrapper that creates the CUDA context before the idle reference is taken (the excluded GPU 4 attempt is cited only as the Protocol 4.6.2 example, not archived).",
+      "doi": "10.5281/zenodo.25403148",
+      "doi_url": "https://doi.org/10.5281/zenodo.25403148",
       "credit": "@bochencs (issue #52)",
       "source_link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412",
       "code_ref": "schema-1.4-r14 @ 6a3dcf4866ef19121cc03928a24e2e12fb9f835c (reports: provenance.code_commit unavailable, native run)",
@@ -705,6 +717,8 @@
       "measurement_window": "decode-only (prompt prefilled once per arm outside the sampler, per its own report)",
       "license": "CC BY 4.0",
       "window_note": "Decode-only comparability class (protocol_version ecocompute-protocol/1.2, measurement.window_class decode-only): prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler; 10 iterations x 256 greedy tokens decoded from the cached KV prefix; idle not subtracted. Not comparable with legacy generation-window files and not folded into coverage_matrix.csv. Native torch2.7-cu126 pin tier (torch 2.7.1 / CUDA 12.6 / bitsandbytes 0.46.0, driver 535.161.07; matches_reference_pins false, differs in bitsandbytes 0.46.0 != 0.43.3). Both cooldowns converged; the run used an in-process pre-init wrapper that creates the CUDA context before the idle reference is taken (the excluded GPU 4 attempt is cited only as the Protocol 4.6.2 example, not archived).",
+      "doi": "10.5281/zenodo.25403148",
+      "doi_url": "https://doi.org/10.5281/zenodo.25403148",
       "credit": "@bochencs (issue #52)",
       "source_link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412",
       "code_ref": "schema-1.4-r14 @ 6a3dcf4866ef19121cc03928a24e2e12fb9f835c (reports: provenance.code_commit unavailable, native run)",
@@ -726,6 +740,8 @@
       "measurement_window": "decode-only (prompt prefilled once per arm outside the sampler, per its own report)",
       "license": "CC BY 4.0",
       "window_note": "Decode-only comparability class (protocol_version ecocompute-protocol/1.2, measurement.window_class decode-only): prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler; 10 iterations x 256 greedy tokens decoded from the cached KV prefix; idle not subtracted. Not comparable with legacy generation-window files and not folded into coverage_matrix.csv. Native torch2.7-cu126 pin tier (torch 2.7.1 / CUDA 12.6 / bitsandbytes 0.46.0, driver 535.161.07; matches_reference_pins false, differs in bitsandbytes 0.46.0 != 0.43.3). Both cooldowns converged; the run used an in-process pre-init wrapper that creates the CUDA context before the idle reference is taken (the excluded GPU 4 attempt is cited only as the Protocol 4.6.2 example, not archived).",
+      "doi": "10.5281/zenodo.25403148",
+      "doi_url": "https://doi.org/10.5281/zenodo.25403148",
       "credit": "@bochencs (issue #52)",
       "source_link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412",
       "code_ref": "schema-1.4-r14 @ 6a3dcf4866ef19121cc03928a24e2e12fb9f835c (reports: provenance.code_commit unavailable, native run)",
@@ -747,6 +763,8 @@
       "measurement_window": "decode-only (prompt prefilled once per arm outside the sampler, per its own report)",
       "license": "CC BY 4.0",
       "window_note": "Decode-only comparability class (protocol_version ecocompute-protocol/1.2, measurement.window_class decode-only): prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler; 10 iterations x 256 greedy tokens decoded from the cached KV prefix; idle not subtracted. Not comparable with legacy generation-window files and not folded into coverage_matrix.csv. Native torch2.7-cu126 pin tier (torch 2.7.1 / CUDA 12.6 / bitsandbytes 0.46.0, driver 535.161.07; matches_reference_pins false, differs in bitsandbytes 0.46.0 != 0.43.3). Both cooldowns converged; the run used an in-process pre-init wrapper that creates the CUDA context before the idle reference is taken (the excluded GPU 4 attempt is cited only as the Protocol 4.6.2 example, not archived).",
+      "doi": "10.5281/zenodo.25403148",
+      "doi_url": "https://doi.org/10.5281/zenodo.25403148",
       "credit": "@bochencs (issue #52)",
       "source_link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412",
       "code_ref": "schema-1.4-r14 @ 6a3dcf4866ef19121cc03928a24e2e12fb9f835c (reports: provenance.code_commit unavailable, native run)",
@@ -768,6 +786,8 @@
       "measurement_window": "decode-only (prompt prefilled once per arm outside the sampler, per its own report)",
       "license": "CC BY 4.0",
       "window_note": "Decode-only comparability class (protocol_version ecocompute-protocol/1.2, measurement.window_class decode-only): prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler; 10 iterations x 256 greedy tokens decoded from the cached KV prefix; idle not subtracted. Not comparable with legacy generation-window files and not folded into coverage_matrix.csv. Native torch2.7-cu126 pin tier (torch 2.7.1 / CUDA 12.6 / bitsandbytes 0.46.0, driver 535.161.07; matches_reference_pins false, differs in bitsandbytes 0.46.0 != 0.43.3). Both cooldowns converged; the run used an in-process pre-init wrapper that creates the CUDA context before the idle reference is taken (the excluded GPU 4 attempt is cited only as the Protocol 4.6.2 example, not archived).",
+      "doi": "10.5281/zenodo.25403148",
+      "doi_url": "https://doi.org/10.5281/zenodo.25403148",
       "credit": "@bochencs (issue #52)",
       "source_link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412",
       "code_ref": "schema-1.4-r14 @ 6a3dcf4866ef19121cc03928a24e2e12fb9f835c (reports: provenance.code_commit unavailable, native run)",
@@ -789,6 +809,8 @@
       "measurement_window": "decode-only (prompt prefilled once per arm outside the sampler, per its own report)",
       "license": "CC BY 4.0",
       "window_note": "Decode-only comparability class (protocol_version ecocompute-protocol/1.2, measurement.window_class decode-only): prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler; 10 iterations x 256 greedy tokens decoded from the cached KV prefix; idle not subtracted. Not comparable with legacy generation-window files and not folded into coverage_matrix.csv. Native torch2.7-cu126 pin tier (torch 2.7.1 / CUDA 12.6 / bitsandbytes 0.46.0, driver 535.161.07; matches_reference_pins false, differs in bitsandbytes 0.46.0 != 0.43.3). Both cooldowns converged; the run used an in-process pre-init wrapper that creates the CUDA context before the idle reference is taken (the excluded GPU 4 attempt is cited only as the Protocol 4.6.2 example, not archived).",
+      "doi": "10.5281/zenodo.25403148",
+      "doi_url": "https://doi.org/10.5281/zenodo.25403148",
       "credit": "@bochencs (issue #52)",
       "source_link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412",
       "code_ref": "schema-1.4-r14 @ 6a3dcf4866ef19121cc03928a24e2e12fb9f835c (reports: provenance.code_commit unavailable, native run)",
@@ -810,6 +832,8 @@
       "measurement_window": "decode-only (prompt prefilled once per arm outside the sampler, per its own report)",
       "license": "CC BY 4.0",
       "window_note": "Decode-only comparability class (protocol_version ecocompute-protocol/1.2, measurement.window_class decode-only): prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler; 10 iterations x 256 greedy tokens decoded from the cached KV prefix; idle not subtracted. Not comparable with legacy generation-window files and not folded into coverage_matrix.csv. Native torch2.7-cu126 pin tier (torch 2.7.1 / CUDA 12.6 / bitsandbytes 0.46.0, driver 535.161.07; matches_reference_pins false, differs in bitsandbytes 0.46.0 != 0.43.3). Both cooldowns converged; the run used an in-process pre-init wrapper that creates the CUDA context before the idle reference is taken (the excluded GPU 4 attempt is cited only as the Protocol 4.6.2 example, not archived).",
+      "doi": "10.5281/zenodo.25403148",
+      "doi_url": "https://doi.org/10.5281/zenodo.25403148",
       "credit": "@bochencs (issue #52)",
       "source_link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412",
       "code_ref": "schema-1.4-r14 @ 6a3dcf4866ef19121cc03928a24e2e12fb9f835c (reports: provenance.code_commit unavailable, native run)",
@@ -831,6 +855,8 @@
       "measurement_window": "decode-only (prompt prefilled once per arm outside the sampler, per its own report)",
       "license": "CC BY 4.0",
       "window_note": "Decode-only comparability class (protocol_version ecocompute-protocol/1.2, measurement.window_class decode-only): prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler; 10 iterations x 256 greedy tokens decoded from the cached KV prefix; idle not subtracted. Not comparable with legacy generation-window files and not folded into coverage_matrix.csv. Native torch2.7-cu126 pin tier (torch 2.7.1 / CUDA 12.6 / bitsandbytes 0.46.0, driver 535.161.07; matches_reference_pins false, differs in bitsandbytes 0.46.0 != 0.43.3). Both cooldowns converged; the run used an in-process pre-init wrapper that creates the CUDA context before the idle reference is taken (the excluded GPU 4 attempt is cited only as the Protocol 4.6.2 example, not archived).",
+      "doi": "10.5281/zenodo.25403148",
+      "doi_url": "https://doi.org/10.5281/zenodo.25403148",
       "credit": "@bochencs (issue #52)",
       "source_link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412",
       "code_ref": "schema-1.4-r14 @ 6a3dcf4866ef19121cc03928a24e2e12fb9f835c (reports: provenance.code_commit unavailable, native run)",
@@ -852,6 +878,8 @@
       "measurement_window": "decode-only (prompt prefilled once per arm outside the sampler, per its own report)",
       "license": "CC BY 4.0",
       "window_note": "Decode-only comparability class (protocol_version ecocompute-protocol/1.2, measurement.window_class decode-only): prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler; 10 iterations x 256 greedy tokens decoded from the cached KV prefix; idle not subtracted. Not comparable with legacy generation-window files and not folded into coverage_matrix.csv. Native torch2.7-cu126 pin tier (torch 2.7.1 / CUDA 12.6 / bitsandbytes 0.46.0, driver 535.161.07; matches_reference_pins false, differs in bitsandbytes 0.46.0 != 0.43.3). Both cooldowns converged; the run used an in-process pre-init wrapper that creates the CUDA context before the idle reference is taken (the excluded GPU 4 attempt is cited only as the Protocol 4.6.2 example, not archived).",
+      "doi": "10.5281/zenodo.25403148",
+      "doi_url": "https://doi.org/10.5281/zenodo.25403148",
       "credit": "@bochencs (issue #52)",
       "source_link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412",
       "code_ref": "schema-1.4-r14 @ 6a3dcf4866ef19121cc03928a24e2e12fb9f835c (reports: provenance.code_commit unavailable, native run)",
@@ -873,6 +901,8 @@
       "measurement_window": "decode-only (prompt prefilled once per arm outside the sampler, per its own report)",
       "license": "CC BY 4.0",
       "window_note": "Decode-only comparability class (protocol_version ecocompute-protocol/1.2, measurement.window_class decode-only): prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler; 10 iterations x 256 greedy tokens decoded from the cached KV prefix; idle not subtracted. Not comparable with legacy generation-window files and not folded into coverage_matrix.csv. Native torch2.7-cu126 pin tier (torch 2.7.1 / CUDA 12.6 / bitsandbytes 0.46.0, driver 535.161.07; matches_reference_pins false, differs in bitsandbytes 0.46.0 != 0.43.3). Both cooldowns converged; the run used an in-process pre-init wrapper that creates the CUDA context before the idle reference is taken (the excluded GPU 4 attempt is cited only as the Protocol 4.6.2 example, not archived).",
+      "doi": "10.5281/zenodo.25403148",
+      "doi_url": "https://doi.org/10.5281/zenodo.25403148",
       "credit": "@bochencs (issue #52)",
       "source_link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412",
       "code_ref": "schema-1.4-r14 @ 6a3dcf4866ef19121cc03928a24e2e12fb9f835c (reports: provenance.code_commit unavailable, native run)",
@@ -894,6 +924,8 @@
       "measurement_window": "decode-only (prompt prefilled once per arm outside the sampler, per its own report)",
       "license": "CC BY 4.0",
       "window_note": "Decode-only comparability class (protocol_version ecocompute-protocol/1.2, measurement.window_class decode-only): prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler; 10 iterations x 256 greedy tokens decoded from the cached KV prefix; idle not subtracted. Not comparable with legacy generation-window files and not folded into coverage_matrix.csv. Native torch2.7-cu126 pin tier (torch 2.7.1 / CUDA 12.6 / bitsandbytes 0.46.0, driver 535.161.07; matches_reference_pins false, differs in bitsandbytes 0.46.0 != 0.43.3). Both cooldowns converged; the run used an in-process pre-init wrapper that creates the CUDA context before the idle reference is taken (the excluded GPU 4 attempt is cited only as the Protocol 4.6.2 example, not archived).",
+      "doi": "10.5281/zenodo.25403148",
+      "doi_url": "https://doi.org/10.5281/zenodo.25403148",
       "credit": "@bochencs (issue #52)",
       "source_link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412",
       "code_ref": "schema-1.4-r14 @ 6a3dcf4866ef19121cc03928a24e2e12fb9f835c (reports: provenance.code_commit unavailable, native run)",
@@ -991,12 +1023,20 @@
       "layer": "legacy",
       "relation": "supplement to the main dataset; never pooled into it",
       "covers": "rtx5090_bnb_2026-09-20 and rtx5090_fp8_torchao_2026-09-20, with the raw reports, both scripts and the environment snapshot"
+    },
+    {
+      "name": "EcoCompute decode-only layer (v1.0.0)",
+      "concept_doi": "10.5281/zenodo.25403147",
+      "version_doi": "10.5281/zenodo.25403148",
+      "layer": "decode-only",
+      "relation": "first archived session of the decode-only layer; never pooled with the legacy datasets",
+      "covers": "the 2026-12-18 A800 r14 replication by @bochencs (three trials, 15 files: energy.json plus four power-trace sidecars per trial), with README.md and SHA256SUMS"
     }
   ],
   "notes": [
     "Measurement windows differ across these files and the difference is not small: re-integrating one llama.cpp session over different windows moved the 64-token delta-vs-F16 by ~11-13 points while the 576-token figures agreed within ~2. Every energy claim should name its window AND its output length.",
     "The bitsandbytes container rows are the legacy container generation window: NVML sampling starts after the model is loaded, quantized and warmed up, and each of the 10 iterations re-runs the prompt prefill inside the window (idle power not subtracted). They were earlier described on this site as whole-process at a fixed output length; the container source (ecocompute-mlcube entrypoint.py, measure_once) shows that label was wrong. Current main, the schema-1.4-r13 container/quickstart assets and the pinned Colab notebook measure decode-only - prompt tiled/truncated to context_length 2048 and prefilled once per arm outside the sampler, then 10x256 greedy tokens from the cached KV prefix - which is a separate comparability class from these legacy rows and from the v1.1.0 anchors until reference curves are refreshed. From container schema 1.3, runs can opt into a power-trace sidecar so the window can be re-cut post hoc.",
     "All figures are GPU-package joules from NVML software telemetry: no CPU, DRAM, PSU, wall AC power, PUE or CO2e. Nothing here is an MLPerf result or a certified benchmark.",
-    "Data layers (schema 1.1): every indexed file carries layer (legacy or decode-only) and comparability_class; layers are never pooled. The legacy layer holds every pre-r13 file. The decode-only layer holds the 2026-12-18 A800 r14 replication by @bochencs (three trials, 15 files) as its first archived session; no dataset DOI covers it yet, and decode-only reports are never scored against the legacy-fitted curves or folded into coverage_matrix.csv. version_correspondence maps each layer to its protocol text, report schema, container assets and dataset DOIs."
+    "Data layers (schema 1.1): every indexed file carries layer (legacy or decode-only) and comparability_class; layers are never pooled. The legacy layer holds every pre-r13 file. The decode-only layer holds the 2026-12-18 A800 r14 replication by @bochencs (three trials, 15 files) as its first archived session, deposited as the decode-only layer v1.0.0 (10.5281/zenodo.25403148; concept 10.5281/zenodo.25403147), and decode-only reports are never scored against the legacy-fitted curves or folded into coverage_matrix.csv. version_correspondence maps each layer to its protocol text, report schema, container assets and dataset DOIs."
   ]
 }

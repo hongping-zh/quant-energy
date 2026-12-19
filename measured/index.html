@@ -588,7 +588,10 @@
     the machine-readable fields, so its reports are unclassified until rerun), current <code>main</code> and the pinned Colab notebook are the
     separate <b>decode-only</b> layer; its first archived files are the 2026-12-18 A800 r14 replication by <code>@bochencs</code>
     (Qwen2.5-3B NF4, three trials, native <code>torch2.7-cu126</code> tier — see the <a href="/replications/">replications gallery</a>
-    and <a href="https://github.com/hongping-zh/quant-energy/blob/main/data/README.md" target="_blank" rel="noopener">data/README.md</a>).
+    and <a href="https://github.com/hongping-zh/quant-energy/blob/main/data/README.md" target="_blank" rel="noopener">data/README.md</a>),
+    deposited on Zenodo as the decode-only layer v1.0.0 — version DOI
+    <a href="https://doi.org/10.5281/zenodo.25403148" target="_blank" rel="noopener">10.5281/zenodo.25403148</a>
+    (concept <a href="https://doi.org/10.5281/zenodo.25403147" target="_blank" rel="noopener">10.5281/zenodo.25403147</a>).
     Decode-only files are never pooled with the legacy rows, never scored against the legacy-fitted curves, and never folded
     into <code>coverage_matrix.csv</code>, until decode-only reference curves are fitted. The same file carries the
     <code>version_correspondence</code> map from each layer to its protocol, report schema, container assets and dataset DOIs.

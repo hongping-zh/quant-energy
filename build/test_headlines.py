@@ -467,7 +467,8 @@ def check_h1_h2_copy_consistency():
 def check_data_layers():
     """Data stratification (schema 1.1): every indexed file names a layer and a
     comparability class belonging to it; the two layers are disjoint; the
-    version correspondence covers every layer and claims no decode-only DOI."""
+    version correspondence maps every layer to its archived dataset DOIs (the
+    decode-only layer v1.0.0 deposit is 10.5281/zenodo.25403148)."""
     with open(os.path.join(ROOT, "data", "index.json"), encoding="utf-8") as f:
         idx = json.load(f)
     errs = []
@@ -517,9 +518,12 @@ def check_data_layers():
             if e.get("comparability_class") != "decode-only-2048":
                 errs.append("%s is in the decode-only layer but class %r, want decode-only-2048"
                             % (e["path"], e.get("comparability_class")))
-            if e.get("doi"):
-                errs.append("%s is a decode-only file but claims DOI %r before a decode-only deposit exists"
+            if e.get("doi") != "10.5281/zenodo.25403148":
+                errs.append("%s is a decode-only file but its DOI is %r, want "
+                            "10.5281/zenodo.25403148 (decode-only layer v1.0.0)"
                             % (e["path"], e.get("doi")))
+            elif e.get("doi_url") != "https://doi.org/10.5281/zenodo.25403148":
+                errs.append("%s has doi_url %r" % (e["path"], e.get("doi_url")))
     for cid in ("legacy-generation-window", "decode-only-2048"):
         if cid not in classes:
             errs.append("comparability class %r missing" % cid)
@@ -527,13 +531,26 @@ def check_data_layers():
         errs.append("legacy-generation-window must record prefill_inside_window=true")
     if classes.get("decode-only-2048", {}).get("prefill_inside_window") is not False:
         errs.append("decode-only-2048 must record prefill_inside_window=false")
-    if vc.get("decode-only", {}).get("dataset_dois"):
-        errs.append("decode-only layer claims dataset DOIs before a decode-only deposit exists")
+    if "10.5281/zenodo.25403148" not in vc.get("decode-only", {}).get("dataset_dois", []):
+        errs.append("decode-only layer lost its archived dataset DOI 10.5281/zenodo.25403148")
     if "10.5281/zenodo.24709376" not in vc.get("legacy", {}).get("dataset_dois", []):
         errs.append("legacy layer lost the main dataset DOI")
-    for e in idx.get("archives", []):
-        if e.get("layer") != "legacy":
-            errs.append("archive %r is not tagged legacy" % e.get("name"))
+    archives = idx.get("archives", [])
+    for e in archives:
+        layer = e.get("layer")
+        if layer not in layers:
+            errs.append("archive %r has unknown layer %r" % (e.get("name"), layer))
+        elif e.get("version_doi") not in vc.get(layer, {}).get("dataset_dois", []):
+            errs.append("archive %r version DOI %s is not in %s dataset_dois"
+                        % (e.get("name"), e.get("version_doi"), layer))
+    if not any(a.get("layer") == "decode-only"
+               and a.get("version_doi") == "10.5281/zenodo.25403148"
+               and a.get("concept_doi") == "10.5281/zenodo.25403147"
+               for a in archives):
+        errs.append("archives lost the decode-only layer v1.0.0 entry "
+                    "(10.5281/zenodo.25403148, concept 10.5281/zenodo.25403147)")
+    if not any(a.get("layer") == "legacy" for a in archives):
+        errs.append("archives lost the legacy-layer entries")
     return errs
 
 
