@@ -4,13 +4,13 @@
 
 | | |
 |---|---|
-| **Status** | Normative specification — **site edition** (issued 2026-12-17); the §4 core, §5 levels and the machine-readable window class are stable; the `environment` block, the container's thermal-block emission and the level-C criteria remain draft as in v1.1 |
+| **Status** | Normative specification — **site edition** (issued 2026-12-17; archived on Zenodo 2026-12-19); the §4 core, §5 levels and the machine-readable window class are stable; the `environment` block, the container's thermal-block emission and the level-C criteria remain draft as in v1.1 |
 | **Version** | 1.2 — issued 2026-12-17 |
 | **Supersedes** | Protocol v1.1 (issued 2026-09-25; archived at DOI [10.5281/zenodo.22958675](https://doi.org/10.5281/zenodo.22958675)) for measurement-window semantics; v1.1 remains the historical reference for legacy generation-window reports |
 | **Author** | Hongping Zhang · ORCID [0009-0000-2529-4613](https://orcid.org/0009-0000-2529-4613) |
 | **License** | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | **Validation** | `ecocompute-energy/1.2` or later (live: `1.4`) |
-| **Archive** | Zenodo deposit pending; cite this site edition by URL [`quantenergy.tech/spec/ecocompute-protocol-v1.2.html`](https://quantenergy.tech/spec/ecocompute-protocol-v1.2.html) until archived. The archived v1.1 record stays at DOI [10.5281/zenodo.22958675](https://doi.org/10.5281/zenodo.22958675) |
+| **Archive** | Archived on Zenodo at DOI [10.5281/zenodo.25410365](https://doi.org/10.5281/zenodo.25410365) (concept [10.5281/zenodo.25410364](https://doi.org/10.5281/zenodo.25410364); published 2026-12-19); the same text is rendered at [`quantenergy.tech/spec/ecocompute-protocol-v1.2.html`](https://quantenergy.tech/spec/ecocompute-protocol-v1.2.html). The archived snapshot is the 2026-12-17 site edition as deposited (single zip), so its internal note that the Zenodo deposit was pending predates the DOI. The archived v1.1 record stays at DOI [10.5281/zenodo.22958675](https://doi.org/10.5281/zenodo.22958675) |
 | **Machine contract** | [`ecocompute-mlcube/schema/energy.schema.json`](https://github.com/hongping-zh/ecocompute-mlcube/blob/main/schema/energy.schema.json) and [`tools/validate.py`](https://github.com/hongping-zh/ecocompute-mlcube/blob/main/tools/validate.py) in the `schema-1.4-r14` release and on current `main` — SHA-256 `026f2ca8…18c57408` and `db0763af…3fc9c07f` over the LF blobs (full pins and the released r13 historical hashes in §5.1) |
 
 ---
@@ -46,9 +46,11 @@ Protocol v1.1 was issued on 2026-09-25 and archived at
 generation window with per-iteration prompt prefill (now named the **legacy generation-window**
 class). The live v1.1 page was later amended in place to describe the decode-only cut, but the
 archived v1.1 record predates that cut; this v1.2 edition is the standalone successor that makes
-decode-only the default and makes the window class machine-readable. Until a v1.2 Zenodo deposit
-exists, cite this site edition by URL; for legacy generation-window reports the archived v1.1 DOI
-remains the historical citation. Dataset DOIs and protocol citations are separate and correspond
+decode-only the default and makes the window class machine-readable. This edition is archived on
+Zenodo at [DOI 10.5281/zenodo.25410365](https://doi.org/10.5281/zenodo.25410365) (concept
+[10.5281/zenodo.25410364](https://doi.org/10.5281/zenodo.25410364), published 2026-12-19); for legacy
+generation-window reports the archived v1.1 DOI remains the historical citation. Dataset DOIs and
+protocol citations are separate and correspond
 through the version table (§8).
 
 The latest archived **software** record on Zenodo is the archival release `v1.0.0`
@@ -56,7 +58,7 @@ The latest archived **software** record on Zenodo is the archival release `v1.0.
 runtime is identical to `schema-1.4-r14`; the `schema-1.4-r14` version record is
 [10.5281/zenodo.25322789](https://doi.org/10.5281/zenodo.25322789), and the concept DOI
 [10.5281/zenodo.23974825](https://doi.org/10.5281/zenodo.23974825) always resolves to the latest
-archived version. This v1.2 protocol edition itself has no Zenodo deposit or DOI yet.
+archived version. This v1.2 protocol edition is archived on Zenodo at [DOI 10.5281/zenodo.25410365](https://doi.org/10.5281/zenodo.25410365) (concept [10.5281/zenodo.25410364](https://doi.org/10.5281/zenodo.25410364)).
 
 ## 1. Introduction
 
@@ -462,7 +464,7 @@ For a reader who just needs to know what to run and cite *today*, the current sn
 
 | Layer | Current version | DOI / release | Role |
 |---|---|---|---|
-| Protocol | v1.2 (site edition, 2026-12-17) | no Zenodo DOI yet; archived v1.1 at [10.5281/zenodo.22958675](https://doi.org/10.5281/zenodo.22958675) | Normative requirements (decode-only default; machine-readable `window_class`; top-level `protocol_version`) |
+| Protocol | v1.2 (site edition, 2026-12-17) | archived 2026-12-19 at [10.5281/zenodo.25410365](https://doi.org/10.5281/zenodo.25410365) (concept [10.5281/zenodo.25410364](https://doi.org/10.5281/zenodo.25410364)); archived v1.1 at [10.5281/zenodo.22958675](https://doi.org/10.5281/zenodo.22958675) | Normative requirements (decode-only default; machine-readable `window_class`; top-level `protocol_version`) |
 | Report schema | `ecocompute-energy/1.4` | [schema-1.4-r14](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r14) SHA-256 `026f2ca8…18c57408` (also current `main`); historical [schema-1.4-r13](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13) | Machine validation (r14 enforces `window_class` and the `protocol_version` floor; r13 predates `window_class` and `protocol_version`) |
 | Container | schema-1.4-r14 | [GitHub release schema-1.4-r14](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r14) · software v1.0.0 [10.5281/zenodo.25402564](https://doi.org/10.5281/zenodo.25402564) · `ghcr.io/hongping-zh/ecocompute-mlcube@sha256:04667168955463e3e0d6cb078c741e1e6956c8f0c258326fc9581b3b45d6529e` | Executable measurement (decode-only; writes `measurement.window_class: "decode-only"` and `protocol_version: "ecocompute-protocol/1.2"`; the r13 container predates both fields) |
 | Main dataset | v1.2.0 | [10.5281/zenodo.24709376](https://doi.org/10.5281/zenodo.24709376) | Published measurements (360+ configurations; legacy layer) |
@@ -492,7 +494,7 @@ The layers above version independently; the detailed correspondence across proto
 |---|---|---|---|---|
 | v1.0 (implicit, 2026-07 seed sessions) | `ecocompute-energy/1.2` | absent (thermal state unknown) | absent | seed dataset v1.1.0 (archived) [10.5281/zenodo.19647290](https://doi.org/10.5281/zenodo.19647290) |
 | v1.1 (archived 2026-09-25; [DOI 22958675](https://doi.org/10.5281/zenodo.22958675)) | `1.2`/`1.3` accepted, `1.4` live | **required** (§4.6) | draft, optional (§4.8) | main dataset v1.2.0 [24709376](https://doi.org/10.5281/zenodo.24709376) · RTX 4090 deep dive [22037483](https://doi.org/10.5281/zenodo.22037483) (concept [22019741](https://doi.org/10.5281/zenodo.22019741)) · RTX 5090 re-test [22855133](https://doi.org/10.5281/zenodo.22855133) |
-| **v1.2 (this document, site edition)** | `1.4` with `measurement.window_class` and top-level `protocol_version` in the `schema-1.4-r14` release and on current `main`; released r13 `1.4` predates the fields | **required** (§4.6) | draft, optional (§4.8) | legacy-layer archives above · plus the decode-only layer v1.0.0 [10.5281/zenodo.25403148](https://doi.org/10.5281/zenodo.25403148) (concept [10.5281/zenodo.25403147](https://doi.org/10.5281/zenodo.25403147)) — the first archived decode-only files (2026-12-18 A800 r14 replication), a separate comparability class never pooled with the legacy layer |
+| **v1.2 (this document, site edition; archived 2026-12-19, DOI 10.5281/zenodo.25410365)** | `1.4` with `measurement.window_class` and top-level `protocol_version` in the `schema-1.4-r14` release and on current `main`; released r13 `1.4` predates the fields | **required** (§4.6) | draft, optional (§4.8) | legacy-layer archives above · plus the decode-only layer v1.0.0 [10.5281/zenodo.25403148](https://doi.org/10.5281/zenodo.25403148) (concept [10.5281/zenodo.25403147](https://doi.org/10.5281/zenodo.25403147)) — the first archived decode-only files (2026-12-18 A800 r14 replication), a separate comparability class never pooled with the legacy layer |
 
 Dataset DOIs and the protocol citation are separate. Each dataset release states, in its metadata,
 the protocol version its sessions were measured under; the table above is the normative

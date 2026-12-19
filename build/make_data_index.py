@@ -1052,7 +1052,8 @@ VERSION_CORRESPONDENCE = {
             "EcoCompute Protocol v1.1 (issued 2026-09-25; DOI "
             "10.5281/zenodo.22958675, concept 10.5281/zenodo.22958674; archived "
             "historical reference for legacy generation-window reports, "
-            "superseded for measurement-window semantics by Protocol v1.2); "
+            "superseded for measurement-window semantics by Protocol v1.2, "
+            "DOI 10.5281/zenodo.25410365); "
             "the v1.1.0 seed rows follow the implicit v1.0 protocol"
         ),
         "report_schema": [
@@ -1086,9 +1087,11 @@ VERSION_CORRESPONDENCE = {
     "decode-only": {
         "status": "current",
         "protocol": (
-            "EcoCompute Protocol v1.2 (site edition, 2026-12-17; "
-            "https://quantenergy.tech/spec/ecocompute-protocol-v1.2.html; "
-            "Zenodo deposit and DOI pending); the frozen Zenodo v1.1 record "
+            "EcoCompute Protocol v1.2 (site edition, 2026-12-17; archived "
+            "2026-12-19, DOI 10.5281/zenodo.25410365, concept "
+            "10.5281/zenodo.25410364; "
+            "https://quantenergy.tech/spec/ecocompute-protocol-v1.2.html); "
+            "the frozen Zenodo v1.1 record "
             "predates r13; measurement.window_class: decode-only is required "
             "for measured reports from the schema-1.4-r14 container, "
             "quickstart assets and current main, while schema-1.4-r13 "

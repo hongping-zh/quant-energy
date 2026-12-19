@@ -44,13 +44,13 @@
   <h1>EcoCompute Protocol v1.2</h1>
   <p class="subtitle">A Micro-Benchmark Specification for Quantization Energy in LLM Inference — decode-only default and machine-readable measurement-window class</p>
   <table class="docinfo">
-    <tr><td>Status</td><td>Normative specification — <b>site edition</b> (issued 2026-12-17): the §4 core, §5 levels and the machine-readable window class are stable; the <code>environment</code> block, the container's thermal-block emission and the level-C criteria remain draft as in v1.1</td></tr>
+    <tr><td>Status</td><td>Normative specification — <b>site edition</b> (issued 2026-12-17; archived on Zenodo 2026-12-19): the §4 core, §5 levels and the machine-readable window class are stable; the <code>environment</code> block, the container's thermal-block emission and the level-C criteria remain draft as in v1.1</td></tr>
     <tr><td>Version</td><td>1.2 — issued 2026-12-17</td></tr>
     <tr><td>Supersedes</td><td>Protocol v1.1 (issued 2026-09-25; archived at <a href="https://doi.org/10.5281/zenodo.22958675">DOI 10.5281/zenodo.22958675</a>) for measurement-window semantics; v1.1 remains the historical reference for legacy generation-window reports</td></tr>
     <tr><td>Author</td><td>Hongping Zhang · ORCID <a href="https://orcid.org/0009-0000-2529-4613">0009-0000-2529-4613</a></td></tr>
     <tr><td>License</td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td></tr>
     <tr><td>Validation</td><td><code>ecocompute-energy/1.2</code> or later (live: <code>1.4</code>)</td></tr>
-    <tr><td>Archive</td><td>Zenodo deposit pending; cite this site edition by URL <a href="https://quantenergy.tech/spec/ecocompute-protocol-v1.2.html">quantenergy.tech/spec/ecocompute-protocol-v1.2.html</a> until archived. The archived v1.1 record stays at <a href="https://doi.org/10.5281/zenodo.22958675">DOI 10.5281/zenodo.22958675</a></td></tr>
+    <tr><td>Archive</td><td>Archived on Zenodo at <a href="https://doi.org/10.5281/zenodo.25410365">DOI 10.5281/zenodo.25410365</a> (concept <a href="https://doi.org/10.5281/zenodo.25410364">10.5281/zenodo.25410364</a>; published 2026-12-19); the same text is rendered at <a href="https://quantenergy.tech/spec/ecocompute-protocol-v1.2.html">quantenergy.tech/spec/ecocompute-protocol-v1.2.html</a>. The archived snapshot is the 2026-12-17 site edition as deposited (single zip), so its internal note that the Zenodo deposit was pending predates the DOI. The archived v1.1 record stays at <a href="https://doi.org/10.5281/zenodo.22958675">DOI 10.5281/zenodo.22958675</a></td></tr>
     <tr><td>Machine contract</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/schema/energy.schema.json"><code>ecocompute-mlcube/schema/energy.schema.json</code></a> and <a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/tools/validate.py"><code>tools/validate.py</code></a> in the <code>schema-1.4-r14</code> release and on current <code>main</code> — SHA-256 <code>026f2ca8…18c57408</code> and <code>db0763af…3fc9c07f</code> over the LF blobs (full pins and the released r13 historical hashes in §5.1)</td></tr>
   </table>
 </header>
@@ -82,16 +82,18 @@ this document disagree, this document governs.</p>
 generation window with per-iteration prompt prefill (now named the <strong>legacy generation-window</strong>
 class). The live v1.1 page was later amended in place to describe the decode-only cut, but the
 archived v1.1 record predates that cut; this v1.2 edition is the standalone successor that makes
-decode-only the default and makes the window class machine-readable. Until a v1.2 Zenodo deposit
-exists, cite this site edition by URL; for legacy generation-window reports the archived v1.1 DOI
-remains the historical citation. Dataset DOIs and protocol citations are separate and correspond
+decode-only the default and makes the window class machine-readable. This edition is archived on
+Zenodo at <a href="https://doi.org/10.5281/zenodo.25410365">DOI 10.5281/zenodo.25410365</a> (concept
+<a href="https://doi.org/10.5281/zenodo.25410364">10.5281/zenodo.25410364</a>, published 2026-12-19); for legacy
+generation-window reports the archived v1.1 DOI remains the historical citation. Dataset DOIs and
+protocol citations are separate and correspond
 through the version table (§8).</p>
 <p>The latest archived <strong>software</strong> record on Zenodo is the archival release <code>v1.0.0</code>
 (<a href="https://doi.org/10.5281/zenodo.25402564">10.5281/zenodo.25402564</a>, published 2026-12-19), whose
 runtime is identical to <code>schema-1.4-r14</code>; the <code>schema-1.4-r14</code> version record is
 <a href="https://doi.org/10.5281/zenodo.25322789">10.5281/zenodo.25322789</a>, and the concept DOI
 <a href="https://doi.org/10.5281/zenodo.23974825">10.5281/zenodo.23974825</a> always resolves to the latest
-archived version. This v1.2 protocol edition itself has no Zenodo deposit or DOI yet.</p>
+archived version. This v1.2 protocol edition is archived on Zenodo at <a href="https://doi.org/10.5281/zenodo.25410365">DOI 10.5281/zenodo.25410365</a> (concept <a href="https://doi.org/10.5281/zenodo.25410364">10.5281/zenodo.25410364</a>).</p>
 <h2>1. Introduction</h2>
 <h3>1.1 Scope</h3>
 <p>Every quantization tool documents <em>how</em> to quantize; none measures <em>whether</em> it saves energy on a
@@ -537,7 +539,7 @@ replications page whether they agree or not.</p>
 <tr>
 <td>Protocol</td>
 <td>v1.2 (site edition, 2026-12-17)</td>
-<td>no Zenodo DOI yet; archived v1.1 at <a href="https://doi.org/10.5281/zenodo.22958675">10.5281/zenodo.22958675</a></td>
+<td>archived 2026-12-19 at <a href="https://doi.org/10.5281/zenodo.25410365">10.5281/zenodo.25410365</a> (concept <a href="https://doi.org/10.5281/zenodo.25410364">10.5281/zenodo.25410364</a>); archived v1.1 at <a href="https://doi.org/10.5281/zenodo.22958675">10.5281/zenodo.22958675</a></td>
 <td>Normative requirements (decode-only default; machine-readable <code>window_class</code>; top-level <code>protocol_version</code>)</td>
 </tr>
 <tr>

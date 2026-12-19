@@ -77,9 +77,10 @@
         <td><a href="https://doi.org/10.5281/zenodo.21066654" target="_blank" rel="noopener">10.5281/zenodo.21066654</a></td>
       </tr>
       <tr>
-        <td><b>Protocol v1.2</b> <span class="pill cite">normative</span><br><span class="meta">site edition</span></td>
+        <td><b>Protocol v1.2</b> <span class="pill cite">normative</span><br><span class="meta">site edition · archived 2026-12-19</span></td>
         <td>The measurement specification itself — decode-only default, machine-readable <code>measurement.window_class</code> and top-level <code>protocol_version</code>, MUST/SHOULD/MAY requirements, workload, baseline, report fields</td>
-        <td colspan="2">No Zenodo DOI yet (deposit pending) — cite the URL: <a href="/spec/ecocompute-protocol-v1.2.html">quantenergy.tech/spec/ecocompute-protocol-v1.2.html</a></td>
+        <td><a href="https://doi.org/10.5281/zenodo.25410364" target="_blank" rel="noopener">10.5281/zenodo.25410364</a></td>
+        <td><a href="https://doi.org/10.5281/zenodo.25410365" target="_blank" rel="noopener">10.5281/zenodo.25410365</a></td>
       </tr>
       <tr>
         <td><b>Protocol v1.1</b> <span class="pill old">archived</span></td>
@@ -143,7 +144,7 @@
 <pre>preprint (SSRN #6854700, Zenodo 21066652)
    |  states the claim and the NVML measurement protocol
    |
-   +-- protocol v1.2 (site edition, Zenodo DOI pending) .  THE NORMATIVE SPECIFICATION
+   +-- protocol v1.2 (site edition, 10.5281/zenodo.25410365 -> concept 10.5281/zenodo.25410364) .  THE NORMATIVE SPECIFICATION
    |      decode-only default; machine-readable measurement.window_class (decode-only | legacy-generation-window)
    |      RFC-2119 style MUST/SHOULD/MAY; bound to ecocompute-energy/1.4 schema validation
    |      the web /method/ page is its reader's guide
@@ -193,8 +194,8 @@
     <a href="/data/index.json"><code>data/index.json</code></a> (schema <code>quantenergy/data-index/1.1</code>,
     <code>version_correspondence</code>). The frozen Zenodo Protocol v1.1 record (2026-09-25) predates the decode-only cut;
     <a href="/spec/ecocompute-protocol-v1.2.html">Protocol v1.2 (site edition, 2026-12-17)</a> is now the normative text
-    for the decode-only default and the machine-readable <code>measurement.window_class</code> and <code>protocol_version</code> requirements, with a Zenodo
-    deposit and DOI pending. Reports from the released <code>schema-1.4-r14</code> image declare
+    for the decode-only default and the machine-readable <code>measurement.window_class</code> and <code>protocol_version</code> requirements, archived on Zenodo
+    at <a href="https://doi.org/10.5281/zenodo.25410365" target="_blank" rel="noopener">10.5281/zenodo.25410365</a> (concept <a href="https://doi.org/10.5281/zenodo.25410364" target="_blank" rel="noopener">10.5281/zenodo.25410364</a>, published 2026-12-19). Reports from the released <code>schema-1.4-r14</code> image declare
     <code>measurement.window_class: "decode-only"</code> and <code>protocol_version: "ecocompute-protocol/1.2"</code>;
     reports from the earlier <code>schema-1.4-r13</code> image state decode-only in <code>window_note</code> only (no
     <code>window_class</code> or <code>protocol_version</code>) and are unclassified under v1.2 until rerun with
@@ -224,19 +225,20 @@
     </div>
 
     <div class="card">
-      <h3>2 · Protocol v1.2 — the normative specification (site edition)</h3>
-      <p class="kv"><b>Published</b> 2026-12-17 · CC BY 4.0 · Zenodo deposit pending (no DOI yet)</p>
+      <h3>2 · Protocol v1.2 — the normative specification (site edition, archived on Zenodo)</h3>
+      <p class="kv"><b>Issued</b> 2026-12-17 · archived on Zenodo 2026-12-19 · CC BY 4.0 · DOI <a href="https://doi.org/10.5281/zenodo.25410365" target="_blank" rel="noopener">10.5281/zenodo.25410365</a> (concept <a href="https://doi.org/10.5281/zenodo.25410364" target="_blank" rel="noopener">10.5281/zenodo.25410364</a>)</p>
       <p class="kv"><b>Contents</b> the measurement specification itself, in W3C-Note/IETF-RFC style: decode-only measurement as the default window (the prompt is prefilled once per arm outside the sampler, then 10×256 greedy tokens decode from the cached KV prefix), the machine-readable <code>measurement.window_class</code> requirement (<code>decode-only</code> or <code>legacy-generation-window</code>; a measured report without it fails closed), the top-level <code>protocol_version</code> requirement for measured decode-only reports (<code>ecocompute-protocol/1.2</code> or later), workload (single-stream decode, batch 1, 256 generated tokens), baseline (same-session same-card FP16), measurement source (NVML GPU-package power at ≥10&nbsp;Hz), report fields, compliance levels A/B/C, and the protocol ↔ schema ↔ dataset version table. A conforming submission MUST pass <code>ecocompute-energy/1.2+</code> validation.</p>
-      <p class="kv"><b>Cite it for</b> the measurement method in any paper that follows it — cite this instead of the website's <a href="/method/">/method/</a> page, which is the reader's guide. Until the Zenodo deposit exists, cite the rendered URL.</p>
+      <p class="kv"><b>Cite it for</b> the measurement method in any paper that follows it — cite this instead of the website's <a href="/method/">/method/</a> page, which is the reader's guide. Cite the DOI (or the rendered URL at quantenergy.tech/spec/ecocompute-protocol-v1.2.html).</p>
 <pre>@techreport{zhang_ecocompute_protocol_v1_2,
   title       = {{EcoCompute Protocol v1.2: A Micro-Benchmark
                   Specification for Quantization Energy in LLM Inference}},
   author      = {Zhang, Hongping},
   year        = {2026},
   month       = {12},
+  publisher   = {Zenodo},
   version     = {1.2},
-  note        = {Site edition; Zenodo deposit pending},
-  url         = {https://quantenergy.tech/spec/ecocompute-protocol-v1.2.html}
+  doi         = {10.5281/zenodo.25410365},
+  url         = {https://doi.org/10.5281/zenodo.25410365}
 }</pre>
       <p class="meta">Rendered at <a href="/spec/ecocompute-protocol-v1.2.html">quantenergy.tech/spec/ecocompute-protocol-v1.2.html</a>.
       Dataset DOIs and the protocol citation are separate and correspond through the version table inside the document.
