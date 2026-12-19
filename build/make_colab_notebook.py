@@ -418,7 +418,14 @@ def cooldown(handle, idle_watts, idle_temp_c, max_wait_s=240, poll_s=2.0,
 
 
 def measure_idle_reference(handle, seconds=15):
-    """Idle power/temperature of this runtime, measured before anything is loaded."""
+    """Idle power/temperature with the CUDA context already active, before any model loads.
+
+    Importing torch does not create a CUDA context, but loading the model does, and the
+    context alone lifts the card's idle floor (T4: ~27 W / 5000 MHz memory clock against
+    ~10 W / 405 MHz before the context exists — issue #50). The Step 4 cell creates the
+    context and lets it settle first, so the reference is the state every post-arm cooldown
+    is compared with.
+    """
     watts, temps = [], []
     for _ in range(int(seconds / 0.5)):
         w, t = read_power_temp(handle)
@@ -748,6 +755,13 @@ are the two things that quietly bias a back-to-back comparison; we published a
 getting them wrong the first time; a notebook that repeated that mistake would not be worth
 publishing.
 
+The idle reference is taken with the CUDA context already active: a one-element tensor is
+allocated and the context settles for 30 s before the 15 s reference sample. The context
+alone lifts the card's idle floor (on a T4 about 27 W / 5000 MHz memory clock, against
+~10 W / 405 MHz before the context exists — issue #50), so a reference sampled before the
+context exists would sit below every post-arm state and the second cooldown could never
+converge. The same context-active reference is what the A800 replication wrapper used.
+
 Each arm prefills the 2048-token prompt once outside the sampler window and measures 10
 iterations × 256 decode tokens from the cached KV prefix. ~20–35 min on a ≤3B model; most of
 it is cooldown and the model download.
@@ -770,6 +784,16 @@ _gpu_arch = detect_arch(_gpu_name)
 
 print(f"GPU: {_gpu_name} (arch: {_gpu_arch or 'unknown'})")
 print(f"Model: {MODEL_NAME} ({PARAMS_B}B) + {PRECISION}, context_length={CONTEXT_LENGTH} (decode-only)")
+# Take the idle reference with the CUDA context already active: importing torch does not
+# create a context, but loading the model does, and the context alone lifts the card's idle
+# floor (T4: ~27 W / 5000 MHz memory clock against ~10 W / 405 MHz before the context
+# exists — issue #50). Create the context, let it settle, then sample the reference.
+import torch
+
+_ctx = torch.zeros(1, device="cuda")
+torch.cuda.synchronize()
+print("CUDA context created; letting the context-active idle settle (30 s)...")
+time.sleep(30)
 print("Measuring idle reference (15 s, do not run anything else)...")
 IDLE_WATTS, IDLE_TEMP_C = measure_idle_reference(_handle)
 pynvml.nvmlShutdown()

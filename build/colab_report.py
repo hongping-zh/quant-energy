@@ -16,7 +16,7 @@ import urllib.request
 SCHEMA_VERSION = "ecocompute-energy/1.4"
 PROTOCOL_VERSION = "ecocompute-protocol/1.2"
 PINNED_MLCUBE_REF = "schema-1.4-r14"
-NOTEBOOK_PIN = "site-2026-12-19"
+NOTEBOOK_PIN = "site-2026-12-19b"
 PINNED_SCHEMA_SHA256 = "026f2ca8e4d1c837c43be13f028298531583a8bd2a0f85eefeae94e618c57408"
 PINNED_VALIDATOR_SHA256 = "db0763afe1998f5ba9ae9cde423c62c347845ffffc44039aa8b112863fc9c07f"
 PINNED_SCHEMA_URL = (
@@ -247,6 +247,7 @@ def build_report(primary, baseline, gpu_name, gpu_arch, host, model_name,
     thermal["note"] = (
         "Arm order: randomized (seed %s) produced sequence: %s. "
         "An enforced cooldown to idle ran before every arm. "
+        "The idle reference was sampled with the CUDA context active, before any model weights were loaded. "
         % (arm_order_seed, " then ".join(arm_order))
         + (base_note + " " if base_note else "")
         + "Do not compare across thermal modes."

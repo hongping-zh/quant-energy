@@ -71,7 +71,7 @@ jobs:
       - name: Colab notebook report validates against pinned r14 schema
         run: python3 build/test_colab_notebook.py
 
-      # N1: the Colab notebook is pinned by tag site-2026-12-19.
+      # N1: the Colab notebook is pinned by tag site-2026-12-19b.
       # Current-facing links, the variable-matrix template and the
       # notebook embed must agree with colab_report.NOTEBOOK_PIN, and
       # when the tag is present locally (fetch-depth: 0) its notebook

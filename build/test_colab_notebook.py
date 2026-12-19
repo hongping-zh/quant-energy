@@ -175,6 +175,7 @@ def test_offline_pinned_cache_and_nf4_report_validate(tmpdir):
     assert thermal["steady_state_reached"] is False
     assert thermal["arm_order"] == "randomized"
     assert "123456" in thermal["note"] and "then" in thermal["note"]
+    assert "CUDA context active" in thermal["note"]
     assert "Do not compare across thermal modes" in thermal["note"]
     for old_key in ("warmup_iterations", "gpu_temp_at_start_c", "gpu_temp_at_end_c",
                     "temperature_start_c_raw"):
@@ -569,6 +570,19 @@ def test_notebook_discloses_protocol_and_gates_write_on_validation():
     assert step5.index("load_pinned_validator(OUT_DIR)") < gate_idx
 
 
+def test_idle_reference_is_taken_with_cuda_context_active():
+    _text, nb = _load_notebook()
+    cells = _code_cells(nb)
+    step4 = next(c for c in cells if "IDLE_WATTS, IDLE_TEMP_C = measure_idle_reference(_handle)" in c)
+    ctx_idx = step4.index('torch.zeros(1, device="cuda")')
+    ref_idx = step4.index("measure_idle_reference(_handle)")
+    assert ctx_idx < ref_idx
+    assert "torch.cuda.synchronize()" in step4[ctx_idx:ref_idx]
+    assert "time.sleep(" in step4[ctx_idx:ref_idx]
+    engine_src = next(c for c in cells if "def measure_idle_reference" in c)
+    assert "context already active" in engine_src
+
+
 def test_colab_links_are_pinned_and_current_copy_has_no_immutable_claim():
     skip_dirs = {".git", "node_modules", "vendor", "__pycache__"}
     links = []
@@ -620,6 +634,7 @@ def main():
         test_notebook_code_compiles_and_helpers_work,
         test_notebook_discloses_protocol_and_gates_write_on_validation,
         test_colab_links_are_pinned_and_current_copy_has_no_immutable_claim,
+        test_idle_reference_is_taken_with_cuda_context_active,
     ]
     failures = []
     for check in checks:
