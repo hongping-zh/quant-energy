@@ -51,9 +51,12 @@ exists, cite this site edition by URL; for legacy generation-window reports the 
 remains the historical citation. Dataset DOIs and protocol citations are separate and correspond
 through the version table (§8).
 
-The latest archived **software** record on Zenodo remains release r11
-([10.5281/zenodo.25240683](https://doi.org/10.5281/zenodo.25240683)); r12, r13, r14 and this v1.2 site
-edition have no Zenodo deposit yet.
+The latest archived **software** record on Zenodo is the archival release `v1.0.0`
+([10.5281/zenodo.25402564](https://doi.org/10.5281/zenodo.25402564), published 2026-12-19), whose
+runtime is identical to `schema-1.4-r14`; the `schema-1.4-r14` version record is
+[10.5281/zenodo.25322789](https://doi.org/10.5281/zenodo.25322789), and the concept DOI
+[10.5281/zenodo.23974825](https://doi.org/10.5281/zenodo.23974825) always resolves to the latest
+archived version. This v1.2 protocol edition itself has no Zenodo deposit or DOI yet.
 
 ## 1. Introduction
 
@@ -461,7 +464,7 @@ For a reader who just needs to know what to run and cite *today*, the current sn
 |---|---|---|---|
 | Protocol | v1.2 (site edition, 2026-12-17) | no Zenodo DOI yet; archived v1.1 at [10.5281/zenodo.22958675](https://doi.org/10.5281/zenodo.22958675) | Normative requirements (decode-only default; machine-readable `window_class`; top-level `protocol_version`) |
 | Report schema | `ecocompute-energy/1.4` | [schema-1.4-r14](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r14) SHA-256 `026f2ca8…18c57408` (also current `main`); historical [schema-1.4-r13](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r13) | Machine validation (r14 enforces `window_class` and the `protocol_version` floor; r13 predates `window_class` and `protocol_version`) |
-| Container | schema-1.4-r14 | [GitHub release schema-1.4-r14](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r14) · `ghcr.io/hongping-zh/ecocompute-mlcube@sha256:04667168955463e3e0d6cb078c741e1e6956c8f0c258326fc9581b3b45d6529e` | Executable measurement (decode-only; writes `measurement.window_class: "decode-only"` and `protocol_version: "ecocompute-protocol/1.2"`; the r13 container predates both fields) |
+| Container | schema-1.4-r14 | [GitHub release schema-1.4-r14](https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r14) · software v1.0.0 [10.5281/zenodo.25402564](https://doi.org/10.5281/zenodo.25402564) · `ghcr.io/hongping-zh/ecocompute-mlcube@sha256:04667168955463e3e0d6cb078c741e1e6956c8f0c258326fc9581b3b45d6529e` | Executable measurement (decode-only; writes `measurement.window_class: "decode-only"` and `protocol_version: "ecocompute-protocol/1.2"`; the r13 container predates both fields) |
 | Main dataset | v1.2.0 | [10.5281/zenodo.24709376](https://doi.org/10.5281/zenodo.24709376) | Published measurements (360+ configurations; legacy layer) |
 | Decode-only layer | v1.0.0 | [10.5281/zenodo.25403148](https://doi.org/10.5281/zenodo.25403148) (concept [10.5281/zenodo.25403147](https://doi.org/10.5281/zenodo.25403147)) | First archived decode-only-layer session (2026-12-18 A800 r14 replication by [@bochencs](https://github.com/bochencs); separate comparability class, never pooled with legacy rows) |
 | Supplement | RTX 4090 deep dive v3 | [10.5281/zenodo.22037483](https://doi.org/10.5281/zenodo.22037483) | Deep re-test (Ada): repeatability, paired perplexity |
