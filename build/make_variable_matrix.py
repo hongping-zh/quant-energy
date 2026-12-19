@@ -272,7 +272,7 @@ TEMPLATE = """<!doctype html>
   dataset and the large-batch datacentre leaderboards it cannot currently be compared with.</p>
 
   <div class="cta">
-    <a class="btn" href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/site-2026-12-17b/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">No GPU? Run it on a free Colab T4 \u2192</a>
+    <a class="btn" href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/site-2026-12-19/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">No GPU? Run it on a free Colab T4 \u2192</a>
     <a class="ghost" href="/container/">Run the container \u2192</a>
   </div>
 

@@ -89,30 +89,31 @@ comparison as directional and class-aware (see
 md(r"""
 ## Step 1 · Install dependencies
 
-Run once, ~2–4 minutes. Colab will likely ask you to restart the runtime after torch is
-replaced — **restart, then run this cell again** and continue from Step 2.
+Run once, ~1–2 minutes. Colab's image already ships a CUDA-enabled torch; this cell keeps
+it instead of force-reinstalling an older cu121 wheel (that pin has no wheels on current
+Python 3.13 images). `transformers` is pinned to the reference version (`4.57.6`): newer
+majors changed `DynamicCache.crop()`, which breaks the decode loop in warm-up.
 
-This installs a Colab-friendly torch build (CUDA 12.1 wheel) plus the measurement packages.
 The notebook is an independent Colab implementation, not the container image: the stack it
 actually gets is recorded in `software.packages` and compared with the published pins, so a
 different torch/bitsandbytes/transformers version shows up as
-`matches_reference_pins: false` instead of being hidden. If the torch pin fails on your
-runtime, the notebook still runs — it records whichever stack it actually got.
+`matches_reference_pins: false` instead of being hidden. If a different torch is
+preinstalled on your runtime it is kept, and the report records whichever stack it got.
 """)
 
 code(r"""
-# Install torch from the cu121 index, then the rest.
-!pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu121 --force-reinstall --quiet
-!pip install bitsandbytes transformers accelerate pynvml sentencepiece --quiet
+# Keep Colab's preinstalled CUDA-enabled torch: the old cu121 pin has no wheels for
+# Python 3.13 images. transformers is pinned because 5.x changed DynamicCache.crop().
+!pip install torch torchvision --quiet
+!pip install transformers==4.57.6 bitsandbytes accelerate pynvml sentencepiece --quiet
 
 import torch
 
 print(f"torch {torch.__version__}  CUDA {torch.version.cuda}  cuda available: {torch.cuda.is_available()}")
-if torch.version.cuda != "12.1":
+if not torch.cuda.is_available():
     print(
-        f"\nNote: torch CUDA is {torch.version.cuda}, not the Colab-friendly 12.1 wheel.\n"
-        "  If Colab asked you to restart the runtime, restart and re-run this cell.\n"
-        "  Otherwise you can continue: the actual stack is recorded in the report."
+        "\nNo CUDA GPU is visible. In Colab choose Runtime -> Change runtime type -> T4 GPU,\n"
+        "  restart the runtime, then re-run this cell before continuing to Step 2."
     )
 
 import pynvml
