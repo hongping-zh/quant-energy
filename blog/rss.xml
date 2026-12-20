@@ -6,7 +6,14 @@
     <atom:link href="https://quantenergy.tech/blog/rss.xml" rel="self" type="application/rss+xml" />
     <description>Evidence-based notes on the energy cost of LLM inference, from direct NVML GPU power measurements.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 09 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>The cooldown line that wouldn&#8217;t pass: 27 watts on an empty T4</title>
+      <link>https://quantenergy.tech/blog/cooldown-line-27-watts.html</link>
+      <guid isPermaLink="true">https://quantenergy.tech/blog/cooldown-line-27-watts.html</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>An end-to-end verification of the free Colab T4 notebook path: three runs, six sidecar power traces, every report schema-valid, and every one stopped at section 4.6.2’s cooldown line. The bug was the idle reference: after import torch a T4 sits at ~9.5 W, and one torch.zeros(1).cuda() lifts it to ~27 W with the memory clock pinned at 5000 MHz, so a reference sampled before any CUDA context exists sits below every post-arm state. Fixed in tag site-2026-12-19b (context created and settled before the reference sample); the gate is unchanged, and free-T4 second arms still record cooldown_converged: false. The three runs’ within-run deltas of -15.4%, -5.3% and +0.7% put the apparent NF4-vs-FP16 difference anywhere between about -15% and +1% — directional evidence only.</description>
+    </item>
     <item>
       <title>AGENTS.md, or not: nine blind-scored agents, three context tiers, and a rule locked before the run</title>
       <link>https://quantenergy.tech/blog/agents-md-or-not.html</link>

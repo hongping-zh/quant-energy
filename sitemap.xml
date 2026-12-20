@@ -128,7 +128,7 @@
   </url>
   <url>
     <loc>https://quantenergy.tech/blog/</loc>
-    <lastmod>2026-10-29</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -195,6 +195,12 @@
   <url>
     <loc>https://quantenergy.tech/blog/agents-md-or-not.html</loc>
     <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://quantenergy.tech/blog/cooldown-line-27-watts.html</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

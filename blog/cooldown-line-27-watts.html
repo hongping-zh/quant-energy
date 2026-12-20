@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SWP2USym/0jmWfCwpeSLuMaLqYarvgloZyMQ9tkPVYQ='; style-src 'self' 'sha256-An09Z+Eb3sQEYytxW+/uzy5Q/2gLdiO3TO5TZCA+nIc='; style-src-attr 'none'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<title>The cooldown line that wouldn't pass: 27 watts on an empty T4 — EcoCompute</title>
+<meta name="description" content="An end-to-end verification of the free Colab T4 notebook path: three runs, six sidecar power traces, every hash and trapezoid re-integration passing, every report schema-valid — and every run stopped at §4.6.2's cooldown line. The bug was not the cooling: after import torch a T4 idles at ~9.5 W; one torch.zeros(1).cuda() lifts it to ~27 W with the memory clock pinned at 5000 MHz, so the notebook's ~10.7–12.1 W idle reference sat below every post-arm state and the gate could never close. Reference fixed in tag site-2026-12-19b; the gate stays as it is." />
+<link rel="canonical" href="https://quantenergy.tech/blog/cooldown-line-27-watts.html" />
+<link rel="alternate" type="application/rss+xml" title="EcoCompute blog RSS" href="https://quantenergy.tech/blog/rss.xml" />
+<meta property="og:title" content="The cooldown line that wouldn't pass: 27 watts on an empty T4" />
+<meta property="og:description" content="Three free-T4 runs failed §4.6.2 at the same line. The reference was the bug: ~10 W before a CUDA context exists, ~27 W after it. And what three runs at −15.4%, −5.3% and +0.7% really say." />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://quantenergy.tech/blog/cooldown-line-27-watts.html" />
+<meta property="og:image" content="https://quantenergy.tech/preview.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://quantenergy.tech/preview.png" />
+<meta name="author" content="Hongping Zhang" />
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BlogPosting",
+  "headline":"The cooldown line that wouldn't pass: 27 watts on an empty T4",
+  "datePublished":"2026-12-20",
+  "dateModified":"2026-12-20",
+  "author":{"@type":"Person","name":"Hongping Zhang","identifier":"https://orcid.org/0009-0000-2529-4613"},
+  "mainEntityOfPage":"https://quantenergy.tech/blog/cooldown-line-27-watts.html",
+  "image":"https://quantenergy.tech/preview.png",
+  "publisher":{"@type":"Person","name":"Hongping Zhang"},
+  "citation":"https://doi.org/10.5281/zenodo.25410365"
+}
+</script>
+<style>
+  :root{--bg:#0b1020;--panel:#111834;--txt:#e6ecff;--muted:#93a0c4;--accent:#38bdf8;--line:#22305a;--good:#10b981;--bad:#f43f5e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.7}
+  .wrap{max-width:760px;margin:0 auto;padding:32px 20px 72px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+  .brand{font-weight:800;font-size:18px}
+  .brand span{color:var(--accent)}
+  h1{font-size:28px;line-height:1.25;margin:0 0 8px}
+  .date{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:24px}
+  h2{font-size:20px;margin:30px 0 6px}
+  p{margin:12px 0;color:#d3dcf6}
+  ul,ol{color:#d3dcf6}
+  code{background:rgba(56,189,248,.12);padding:2px 6px;border-radius:4px;font-size:13px}
+  pre{background:#0a0f22;border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow:auto;font-size:13px;color:#cfe0ff}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .callout{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:16px 18px;margin:20px 0}
+  .meta{font-size:13px;color:var(--muted)}
+  footer{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">Eco<span>Compute</span> · Notes</div>
+      <nav><a href="/blog/">← All notes</a> &nbsp; <a href="/">Tool</a></nav>
+    </div>
+
+    <h1>The cooldown line that wouldn't pass: 27 watts on an empty T4</h1>
+    <div class="date">2026-12-20 · Hongping Zhang · verification runs contributed by <a href="https://github.com/amarjithkumar2007-wq" target="_blank" rel="noopener">@amarjithkumar2007-wq</a></div>
+
+    <div class="callout">
+      <b>The short version.</b> Issue <a href="https://github.com/hongping-zh/ecocompute-mlcube/issues/50" target="_blank" rel="noopener">#50</a>
+      brought an end-to-end verification of the free Colab T4 notebook path: three runs, six sidecar power
+      traces, every SHA-256 and trapezoid re-integration passing, every report schema-valid — and every run
+      stopped at §4.6.2's cooldown line. Run 2's second arm waited 901.8&nbsp;s; the card went from 76 to
+      77&nbsp;°C and would not come down. The answer is not cooling, it is the definition of "idle": after
+      <code>import torch</code> alone a T4 sits at ~9.5&nbsp;W / 300–405&nbsp;MHz; one
+      <code>torch.zeros(1).cuda()</code> lifts it to ~27&nbsp;W with the memory clock pinned at 5000&nbsp;MHz.
+      The notebook had sampled its idle reference (~10.7–12.1&nbsp;W) before any CUDA context existed — below
+      every post-arm state, so the cooldown line could never be passed. With the reference fixed (new tag
+      <code>site-2026-12-19b</code>: create the context, wait 30&nbsp;s, then sample 15&nbsp;s), the free T4's
+      second arm still sits at ~35.6&nbsp;W / 77&nbsp;°C against a ~33&nbsp;W / ~48–50&nbsp;°C target:
+      <b>the gate is not relaxed and the rule is unchanged</b> — the report records
+      <code>cooldown_converged: false</code>. The three runs' within-run deltas — −15.4%, −5.3%, +0.7% — say
+      something else again: the second-arm thermal bias (+5–7%) is stable, and the cold arm itself drifts
+      ~5% in throughput between sessions. T4 numbers are directional evidence only.
+    </div>
+
+    <h2>1 · The delivery: a notebook that runs the protocol without a GPU</h2>
+    <p>EcoCompute (repository
+    <a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">hongping-zh/ecocompute-mlcube</a>,
+    site <a href="https://quantenergy.tech">quantenergy.tech</a>) builds energy micro-benchmarks for LLM
+    inference. Protocol v1.2 (archived on Zenodo, version DOI
+    <a href="https://doi.org/10.5281/zenodo.25410365" target="_blank" rel="noopener">10.5281/zenodo.25410365</a>)
+    writes the decode-only measurement window as machine-readable fields: <code>window_class: "decode-only"</code>,
+    <code>protocol_version: "ecocompute-protocol/1.2"</code>; schema-1.4-r14 and a validator pinned by sha256 at
+    the same version decide life or death before a report reaches disk. For readers without a GPU it leaves a
+    path: a
+    <a href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/site-2026-12-19b/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">Colab notebook</a>
+    that re-implements the same Protocol v1.2 decode-only NVML measurement on a free T4 and produces an
+    <code>ecocompute-energy/1.4</code> report — TinyLlama-1.1B, NF4 against its own FP16 baseline, 2048
+    context, 10 × 256 greedy tokens (2560 tokens), randomized arm order, an enforced cooldown before every arm,
+    cold mode; <code>energy.json</code> goes through the pinned schema and validator before it is written.</p>
+
+    <p>On 19 December, issue #50 received an end-to-end verification from
+    <a href="https://github.com/amarjithkumar2007-wq" target="_blank" rel="noopener">@amarjithkumar2007-wq</a> —
+    a community contributor with several merged pull requests in the repository, among them a mock-tested ROCm
+    power/temperature telemetry sampler. This time he ran the notebook from top to bottom on a free Colab
+    T4.</p>
+
+    <p>The first run reported two install frictions, neither about the measurement itself:</p>
+    <ul>
+      <li>the <code>torchvision==0.20.1</code> (cu121) pin has no wheel on the current Python 3.13 Colab image;</li>
+      <li><code>transformers</code> was unpinned and resolved to 5.24.1, where <code>DynamicCache.crop()</code>
+      fails with "Calling crop with a positive value (2048) is not supported" — warm-up died on the spot.</li>
+    </ul>
+
+    <p>The fix landed as tag <code>site-2026-12-19</code> (commit <code>a13f4de</code>): the install cell keeps
+    Colab's preinstalled CUDA torch and pins <code>transformers</code> to the reference version
+    <code>4.57.6</code>. A re-run confirmed: install cell clean, "cuda available: True",
+    <code>software.packages</code> records <code>transformers 4.57.6</code>.</p>
+
+    <p>The software block deserves a compliment of its own. The notebook does not pretend to be the container:
+    it writes the stack it actually got into the report — Python 3.13.18, torch 2.14.1+cu130 (CUDA 13.0),
+    transformers 4.57.6 (= reference pin), bitsandbytes 0.51.0, accelerate 1.16.0, nvidia-ml-py 13.620.70,
+    sentencepiece 0.2.3, driver 580.82.07 — with <code>matches_reference_pins: false</code>,
+    <code>differs_from_reference_pins</code> listing the four diverging packages one by one, and a
+    <code>comparability_note</code> saying plainly that it cannot be compared directly with reports produced by
+    the image. <strong>A different stack is not hidden; it is printed on the cover.</strong></p>
+
+    <h2>2 · The §4.6.2 line nobody dodged</h2>
+    <p>Then the validator spoke — three runs, each emitting exactly one §4.6.2 violation:</p>
+<pre>[§4.6.2] thermal.cooldown_converged is false: the enforced cooldown timed out</pre>
+    <p>With the arm order reversed it lands on another field:
+    <code>[§4.6.2] results.fp16_cooldown_converged is false: the baseline arm's enforced cooldown timed out</code>
+    — the same thing: the second arm's enforced cooldown timed out.</p>
+
+    <p>§4.6.2 is short: arms must be separated by an enforced cooldown, and the arm order must be randomized or
+    counterbalanced. The report records honestly whether the cooldown converged; <code>false</code> does not
+    make the report schema-invalid — it is a schema-valid, non-protocol-conformant honest failure state: the
+    numbers can be read, but they do not enter the decode-only dataset layer, nor the replication gallery.</p>
+
+    <p>First two runs on the free T4 (both on the <code>site-2026-12-17b</code> notebook):</p>
+    <ul>
+      <li><b>Run 1</b> (seed 589854741, NF4 → FP16, idle reference 10.7&nbsp;W / 51&nbsp;°C): NF4 first arm
+      1770.7&nbsp;mJ/token (38.6&nbsp;W, 21.8&nbsp;tok/s); FP16 second arm 2093.2&nbsp;mJ/token (64.8&nbsp;W,
+      31.0&nbsp;tok/s); <code>vs_fp16</code> −15.4%. The second-arm cooldown (the FP16 baseline arm) ran the
+      default 240.6&nbsp;s: 33.1 → 34.3&nbsp;W, 68 → 73&nbsp;°C, target 16.7&nbsp;W / 56&nbsp;°C, not
+      converged.</li>
+      <li><b>Run 2</b> (seed 4294081997, FP16 → NF4, idle reference 11.0&nbsp;W / 56&nbsp;°C): FP16 first arm
+      1988.1&nbsp;mJ/token (64.8&nbsp;W, 32.6&nbsp;tok/s); NF4 second arm 1883.7&nbsp;mJ/token (42.9&nbsp;W,
+      22.8&nbsp;tok/s); <code>vs_fp16</code> −5.3%. The cooldown cap was raised by hand to ~900&nbsp;s:
+      <b>901.8&nbsp;s passed, 45.8 → 35.6&nbsp;W, temperature 76 → 77&nbsp;°C</b>, target 17.0&nbsp;W /
+      61&nbsp;°C, still not converged.</li>
+    </ul>
+
+    <p>902 seconds — a quarter of an hour — and the temperature did not fall; it rose one degree. At first
+    glance the conclusion writes itself: a free T4 cannot shed its heat, the card cannot return to idle.
+    Wrong.</p>
+
+    <h2>3 · The empty-card experiment: where 27 watts comes from</h2>
+    <p>The contributor did the simplest and most important thing: open a fresh free T4 VM, load no model at
+    all, and measure the empty card.</p>
+    <table>
+      <tr><th>Moment</th><th class="num">Power</th><th class="num">Temperature</th><th>Clocks (SM / memory)</th></tr>
+      <tr><td>kernel just started</td><td class="num">9.56&nbsp;W</td><td class="num">37&nbsp;°C</td><td>300 / 405&nbsp;MHz</td></tr>
+      <tr><td>only <code>import torch</code></td><td class="num">9.46&nbsp;W</td><td class="num">37&nbsp;°C</td><td>300 / 405&nbsp;MHz</td></tr>
+      <tr><td>after <code>torch.zeros(1).cuda()</code> + synchronize</td><td class="num">26.95&nbsp;W</td><td class="num">39&nbsp;°C</td><td>945 / 5000&nbsp;MHz</td></tr>
+      <tr><td>30&nbsp;s later</td><td class="num">26.95&nbsp;W</td><td class="num">43&nbsp;°C</td><td>585 / 5000&nbsp;MHz</td></tr>
+      <tr><td>60&nbsp;s later</td><td class="num">27.14&nbsp;W</td><td class="num">45&nbsp;°C</td><td>585 / 5000&nbsp;MHz</td></tr>
+    </table>
+
+    <p>The table turns the whole thing over:</p>
+    <ul>
+      <li><code>import torch</code> does not create a CUDA context; the card stays at ~9.5&nbsp;W /
+      300–405&nbsp;MHz;</li>
+      <li>a one-element tensor, a single <code>torch.zeros(1).cuda()</code>, lifts it to ~27&nbsp;W;
+      <strong>an active CUDA context alone is enough to pin the memory clock at 5000&nbsp;MHz</strong> and to
+      lay the card flat at 27&nbsp;W;</li>
+      <li>the temperature curve is still creeping (39 → 43 → 45&nbsp;°C) while the power has already settled.</li>
+    </ul>
+
+    <p>In other words, "idle" is not one state but at least two: ~10&nbsp;W without a context, and ~27&nbsp;W
+    with one. About 16&nbsp;W apart — nearly three times the 6&nbsp;W margin.</p>
+
+    <h2>4 · The reference was measured wrong: not a card failing to idle, a wrong "idle"</h2>
+    <p>The notebook's idle reference was sampled over the first 15&nbsp;s of Step 4 — by then
+    <code>import torch</code> had run, but <b>no CUDA context existed yet and no model had been loaded</b>. So
+    the reference came out at 10.7–12.1&nbsp;W and the target (reference + 6&nbsp;W / + 5&nbsp;°C) at
+    16.7–18.1&nbsp;W.</p>
+
+    <p>After the arms have run, the context is still there (the model is sitting in VRAM). A T4 with a context
+    has an idle floor of ~27&nbsp;W. <strong>Asking a card with a 27&nbsp;W floor to cool down against a
+    10–12&nbsp;W reference is a line that cannot converge by construction.</strong> Not a broken card, not bad
+    cooling: the reference state was measured wrong.</p>
+
+    <p>The container path hit this trap long ago and documented it in the data notes: in a fresh native process
+    <code>session_idle_reference()</code> samples the pre-CUDA idle (56.7&nbsp;W / 210&nbsp;MHz), while the
+    context-active idle after the first arm is 63.6&nbsp;W / 1140&nbsp;MHz — 6.9&nbsp;W higher, past the
+    6&nbsp;W margin, so the second arm's cooldown cannot converge either.
+    <a href="https://github.com/bochencs" target="_blank" rel="noopener">@bochencs</a>'s A800 replication had
+    all three sessions protocol-conformant because his wrapper creates the CUDA context before taking the first
+    reference, so both idle checks see the same context-active state. That caveat is spelled out in
+    <a href="https://github.com/hongping-zh/quant-energy/blob/main/data/README.md" target="_blank" rel="noopener"><code>data/README.md</code></a>,
+    ending in "A follow-up fix is tracked separately" — this time it was the notebook path's turn.</p>
+
+    <p>The fix follows the precedent directly, landing in tag <code>site-2026-12-19b</code> (commit
+    <code>ecae4e6</code>):</p>
+<pre>import torch
+
+_ctx = torch.zeros(1, device="cuda")
+torch.cuda.synchronize()
+print("CUDA context created; letting the context-active idle settle (30 s)...")
+time.sleep(30)
+print("Measuring idle reference (15 s, do not run anything else)...")
+IDLE_WATTS, IDLE_TEMP_C = measure_idle_reference(_handle)</pre>
+    <p>Step 4 creates the context, calls <code>synchronize()</code>, waits 30&nbsp;s for the context-active
+    idle to settle (in the table above, the temperature is still climbing at 60&nbsp;s), and only then samples
+    the 15&nbsp;s reference. The docstring, the Step 4 markdown and the report's <code>thermal.note</code>
+    ("The idle reference was sampled with the CUDA context active, before any model weights were loaded.")
+    were updated together, plus a test that pins the order — context created and settled first, then the
+    reference sample. Every current-facing link on the site and the notebook's <code>NOTEBOOK_PIN</code> now
+    point at <code>site-2026-12-19b</code>; <code>site-2026-12-19</code> becomes a historical tag.</p>
+
+    <p>Expected effect: under the new reference the first arm's cooldown converges immediately (the card is
+    already in the reference state), while the second arm on a free T4 is still flagged <code>false</code> —
+    see the next section. At the time of writing the re-run on <code>site-2026-12-19b</code> has not happened
+    yet; the expectation is waiting for measurement.</p>
+
+    <h2>5 · Close but not passing: why the gate was not relaxed</h2>
+    <p>One piece of arithmetic remains on the T4: context-active idle ~27&nbsp;W plus the 6&nbsp;W margin
+    gives a target of ~33&nbsp;W, and Run 2's second-arm cooldown ended at 35.6&nbsp;W — ~2.5&nbsp;W short. The
+    contributor therefore asked: is the gate "almost passing", and should the cooldown run longer, or the
+    temperature target be made temperature-aware?</p>
+
+    <p>The answer is no relaxation. The gate has two legs, power AND temperature:</p>
+    <ul>
+      <li><b>Power leg</b>: target ~33&nbsp;W against 35.6&nbsp;W — ~2.5&nbsp;W short, close indeed;</li>
+      <li><b>Temperature leg</b>: context-active idle at 60&nbsp;s is 43–45&nbsp;°C, so the target is
+      ~48–50&nbsp;°C; Run 2's second-arm cooldown ended at 77&nbsp;°C — ~27–30&nbsp;°C off, and in
+      902&nbsp;s it did not fall a single degree (76 → 77&nbsp;°C).</li>
+    </ul>
+
+    <p>So "wait longer" would not have helped: 15 minutes had already been spent and the temperature did not
+    budge. And relaxing the temperature leg — or making it temperature-aware — would let a second arm
+    ~20&nbsp;°C hotter than the first pass as "idle", which is exactly what §4.6.2 exists to block. The bias
+    is not hypothetical; it was measured:</p>
+    <ul>
+      <li>FP16: cold first arm 1988.1 → hot second arm 2093.2&nbsp;mJ/token, <b>+5.3%</b> (mean power identical
+      at 64.8&nbsp;W; the whole difference is throughput, 32.6 → 31.0&nbsp;tok/s);</li>
+      <li>NF4: cold first arm 1770.7 → hot second arm 1883.7&nbsp;mJ/token, <b>+6.4%</b> (38.6 → 42.9&nbsp;W,
+      +11%; 21.8 → 22.8&nbsp;tok/s, +4.6%).</li>
+    </ul>
+
+    <p>Bottom line: <strong>§4.6.2 stays as it is, and free-T4 reports stay schema-valid and not
+    protocol-conformant</strong>, recorded in the docs and changelog as an honest limitation of this
+    environment. The rule-level question — an idle reference sampled with the CUDA context active as a
+    cold-start rule — is left for a follow-up design issue; this round changes only the reference state, not
+    the gate.</p>
+
+    <h2>6 · Three T4 runs: how to read −15.4%, −5.3%, +0.7%</h2>
+    <p>All three on a free T4, same model, same protocol, same notebook implementation of it:</p>
+    <table>
+      <tr><th>#</th><th>seed</th><th>order</th><th>cold first arm (mJ/tok · W · tok/s)</th><th>second arm (mJ/tok · W · tok/s)</th><th class="num">vs_fp16</th></tr>
+      <tr><td>1</td><td>589854741</td><td>NF4 → FP16</td><td>NF4 1770.7 · 38.6 · 21.8</td><td>FP16 2093.2 · 64.8 · 31.0</td><td class="num">−15.4%</td></tr>
+      <tr><td>2</td><td>4294081997</td><td>FP16 → NF4</td><td>FP16 1988.1 · 64.8 · 32.6</td><td>NF4 1883.7 · 42.9 · 22.8</td><td class="num">−5.3%</td></tr>
+      <tr><td>3</td><td>3921854624</td><td>FP16 → NF4</td><td>FP16 1881.1 · 64.5 · 34.3</td><td>NF4 1895.1 · 43.9 · 23.2</td><td class="num">+0.7%</td></tr>
+    </table>
+
+    <p>The within-run <code>vs_fp16</code> across the three runs is −15.4%, −5.3%, <b>+0.7%</b> — a spread of
+    ~16 percentage points, sign included. Is the third run's +0.7% "NF4 lost"? No — it stacks two different
+    things on top of each other:</p>
+    <ul>
+      <li><b>The second-arm thermal bias is stable</b>: NF4 second arm against cold NF4 is +6.4% (run 2) and
+      +7.0% (run 3, 1895.1 vs 1770.7); FP16 second arm against cold FP16 is +5.3% (run 1). Order +5–7%.</li>
+      <li><b>The cold arm drifts as well</b>: the FP16 cold first arm was 1881.1 (34.3&nbsp;tok/s) this time
+      against 1988.1 (32.6&nbsp;tok/s) before — 5.4% lower at almost the same power (64.5 vs 64.8&nbsp;W), the
+      whole difference in throughput. Even a well-converged cold first arm on a free T4 varies ~5% in
+      throughput between sessions.</li>
+    </ul>
+
+    <p>Like for like: cold against cold, NF4 1770.7 vs FP16 1988.1 = <b>−10.9%</b>; second arm against second
+    arm, NF4 1883.7 vs FP16 2093.2 = <b>−10.0%</b>; the within-run −5.3% and −15.4% sit around them. Run 3
+    widens the interval further: one fast cold FP16 first arm paired with a hot NF4 second arm is enough to
+    land the within-run difference at +0.7%.</p>
+
+    <p>So the honest statement about this free-T4 path is: <strong>the apparent NF4-vs-FP16 difference can
+    land anywhere between about −15% and +1%; it proves that the gap and the thermal bias exist, and it is
+    neither a point estimate nor a record.</strong> The three runs' artifacts stay in issue #50 as evidence;
+    they do not enter the decode-only data layer and are not mixed with numbers produced by the image — better
+    to compare less than to mix.</p>
+
+    <h2>7 · Recomputable honesty: sidecars, validator, software block</h2>
+    <p>Worth spelling out what "verified" means here, because every layer of this submission recomputes:</p>
+    <ul>
+      <li><b>Sidecars</b>: one CSV power trace per arm (<code>t_s, power_w</code>); the report declares
+      sha256, byte count, sample count, sample window and trapezoid integral in <code>power_trace.files</code>.
+      All six recomputed one by one: sha256 and byte counts all match; the trapezoid integral differs from the
+      declared value by ≤&nbsp;5e-7&nbsp;J (rounding at 1e-6&nbsp;J); sample rates 99.45–99.82&nbsp;Hz, zero
+      dropped samples; the declared <code>sample_rate_hz</code> is the lower arm's value (99.455 / 99.689 /
+      99.602&nbsp;Hz); the headline arithmetic (integral ÷ 2560 tokens, <code>vs_fp16_energy_pct</code>)
+      recomputes to the digit.</li>
+      <li><b>Validator</b>: three reports, two profiles (<code>v1.1-core</code> / <code>dataset-eligible</code>),
+      verdict <code>schema-valid</code> for all, each with exactly one §4.6.2 violation — neither missed nor
+      invented.</li>
+      <li><b>Software block</b>: <code>transformers 4.57.6</code> matches the reference pin;
+      <code>differs_from_reference_pins</code> lists the other four packages honestly; provenance records the
+      notebook tag (first two runs <code>site-2026-12-17b</code>, third run <code>site-2026-12-19</code>) and
+      the pinned schema-1.4-r14 hashes.</li>
+      <li><b>Traceability</b>: the earlier two runs bundled in the third zip are byte-identical to the previous
+      submission; the thermal note records the arm-order seed, so anyone can reproduce the arm order.</li>
+    </ul>
+    <p>There is no "trust me" field: every joule figure can be recomputed from the raw power series in the
+    attachment, and every violation can be traced to a rule in the validator.</p>
+
+    <h2>8 · Wrapping up</h2>
+    <p>The most valuable measurement in this round is not any arm's 1895 or 1881&nbsp;mJ/token — it is that
+    one minute on an empty card: <b>9.46&nbsp;W and 27.14&nbsp;W</b>. It is a plainer fact than any validator
+    bug: <strong>a cooldown gate means something only relative to its reference state</strong>; get the
+    reference wrong and the gate either never opens or stands for nothing.</p>
+
+    <p>In this round the validator did not catch the reference-state error — it does not check the reference
+    value; it only enforces that <code>cooldown_converged</code> is recorded honestly. What caught it was an
+    external contributor willing to wait 902 seconds, post a number that would not pass, and then open
+    another empty VM to measure a card with nothing loaded on it. <strong>Fixing a measurement tool often
+    comes not from stricter rules but from an honest failing number being taken seriously.</strong></p>
+
+    <p>The rule did not change, the gate did not move, and the reference state is fixed. What remains is a
+    directional interval (about −15% to +1%), a context-active idle reference, and one honest sentence for
+    free-T4 users: <strong>on this path you get a schema-valid measurement that records its own failure — it
+    is not a quantization number you can put in a paper.</strong></p>
+
+    <p>Thank you, <a href="https://github.com/amarjithkumar2007-wq" target="_blank" rel="noopener">@amarjithkumar2007-wq</a>.</p>
+
+    <footer>
+      Issue and raw artifacts: <a href="https://github.com/hongping-zh/ecocompute-mlcube/issues/50" target="_blank" rel="noopener">ecocompute-mlcube#50</a> ·
+      notebook: <a href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/site-2026-12-19b/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">Colab notebook</a>
+      (<a href="https://github.com/hongping-zh/quant-energy/blob/site-2026-12-19b/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">source</a>, pinned to tag <code>site-2026-12-19b</code>) ·
+      protocol: <a href="/spec/ecocompute-protocol-v1.2.html">Protocol v1.2</a>
+      (<a href="https://doi.org/10.5281/zenodo.25410365" target="_blank" rel="noopener">10.5281/zenodo.25410365</a>)
+      <br>EcoCompute is independent research by <a href="https://hongping-zh.github.io/" target="_blank" rel="noopener">Hongping Zhang</a>
+      (ORCID <a href="https://orcid.org/0009-0000-2529-4613" target="_blank" rel="noopener">0009-0000-2529-4613</a>). Not a certified benchmark result.
+    <br>MLCommons, MLPerf and MLCube are trademarks of MLCommons Association, used nominatively.
+    </footer>
+  </div>
+</body>
+</html>
