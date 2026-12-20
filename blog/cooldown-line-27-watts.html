@@ -330,6 +330,21 @@ IDLE_WATTS, IDLE_TEMP_C = measure_idle_reference(_handle)</pre>
 
     <p>Thank you, <a href="https://github.com/amarjithkumar2007-wq" target="_blank" rel="noopener">@amarjithkumar2007-wq</a>.</p>
 
+    <div class="callout">
+      <b>Update, 20 December 2026.</b> Follow-ups after this note went up:
+      <ul>
+        <li><b>Design issue open.</b> The rule-level question — whether the idle reference must always be sampled with the CUDA context active, and how the cooldown gate should treat cards with a context-lifted idle floor — is tracked in
+        <a href="https://github.com/hongping-zh/ecocompute-mlcube/issues/57" target="_blank" rel="noopener">ecocompute-mlcube#57</a>
+        (<i>Design: CUDA-context idle reference and the cooldown floor on shared GPUs</i>). No change to the
+        <code>schema-1.4-r14</code> / v1.0.0 validator.</li>
+        <li><b>Artifact file map.</b> Reports, traces and doctor outputs of all three runs are tied to seeds and full SHA-256 digests in
+        <a href="https://github.com/hongping-zh/ecocompute-mlcube/issues/50#issuecomment-7882840955" target="_blank" rel="noopener">this #50 comment</a>.
+        Match by seed and digest, not by filename: every report calls its traces <code>energy-trace-primary.csv</code> / <code>energy-trace-fp16_baseline.csv</code>, and the two zips bundle the runs under different prefixes.</li>
+        <li><b>Docs updated.</b> The repository <a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/README.md" target="_blank" rel="noopener">README</a> and <a href="https://github.com/hongping-zh/ecocompute-mlcube/blob/main/QUICKSTART.md" target="_blank" rel="noopener">QUICKSTART</a> now state the free-T4 caveat up front: the report is written and <code>schema-valid</code> with <code>cooldown_converged: false</code>, not protocol-conformant; free-T4 numbers are directional only.</li>
+        <li><b>Still open.</b> The confirming re-run on tag <code>site-2026-12-19b</code> — expected reference ~27&nbsp;W (target ~33&nbsp;W), first arm converging, second arm still flagged — had not been posted when this update was written.</li>
+      </ul>
+    </div>
+
     <footer>
       Issue and raw artifacts: <a href="https://github.com/hongping-zh/ecocompute-mlcube/issues/50" target="_blank" rel="noopener">ecocompute-mlcube#50</a> ·
       notebook: <a href="https://colab.research.google.com/github/hongping-zh/quant-energy/blob/site-2026-12-19b/notebooks/ecocompute-measure.ipynb" target="_blank" rel="noopener">Colab notebook</a>
