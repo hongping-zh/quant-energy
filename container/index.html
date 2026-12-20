@@ -95,8 +95,10 @@
       <span class="pill">Not a certified benchmark</span>
     </div>
 
+    <p class="meta" id="current-release"><b>Current release: <code>schema-1.4-r14</code></b> (2026-12-17) · container image <code>ghcr.io/hongping-zh/ecocompute-mlcube@sha256:04667168955463e3e0d6cb078c741e1e6956c8f0c258326fc9581b3b45d6529e</code> · archived as software v1.0.0, <a href="https://doi.org/10.5281/zenodo.25402564" target="_blank" rel="noopener">10.5281/zenodo.25402564</a>. It is the first release that writes and enforces Protocol v1.2 (<code>measurement.window_class</code>, <code>protocol_version</code>); the r13 note below concerns older reports only.</p>
+
     <div class="callout" id="r13-conformance" style="border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.04)">
-      <b>Release r13 and Protocol v1.2 — read this before citing an r13 report.</b>
+      <b>Citing an older r13 report? Read this first — r13 predates Protocol v1.2&#8217;s machine-readable fields.</b>
       <code>schema-1.4-r13</code> predates the machine-readable <code>measurement.window_class</code> field
       and top-level <code>protocol_version</code>. Its reports are <b>schema-valid</b> <code>ecocompute-energy/1.4</code>
       but state decode-only in <code>window_note</code> only, so under Protocol v1.2 they are

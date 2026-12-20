@@ -119,7 +119,7 @@
         <p>用 Colab 或容器在你自己的卡上跑出 energy.json，再叠到公开曲线上。</p>
         <ul>
           <li><a href="/bench/">先看一眼方法示意图</a>（交互）：跑之前，一张图看懂差分测量在测什么</li>
-          <li>免费 Colab T4 即可（20–35 分钟）</li>
+          <li>免费 Colab T4 即可（20–35 分钟）；但 T4 上第二臂的强制冷却目前过不了 §4.6.2：报告 schema-valid、非 protocol-conformant（<a href="/blog/cooldown-line-27-watts.html" hreflang="en" lang="en">空卡 27 瓦的验证记录</a>）</li>
           <li><a href="#run">三行命令：下载 → 校验 → 运行</a></li>
           <li><a href="/blog/zh-container-guide.html">容器中文手册</a></li>
         </ul>
@@ -185,7 +185,7 @@ sha256sum -c SHA256SUMS &amp;&amp; bash quickstart.sh</div>
       </details>
       <details>
         <summary>我没有 GPU，能用吗？</summary>
-        <p>能。在线估算器纯前端、零硬件；要拿到自己的实测数字，一个免费的 Colab T4 就够（20–35 分钟）。notebook 是同一套 Protocol v1.2 decode-only 测量的独立实现（2048-token prompt 每个 arm 只在采样窗口外 prefill 一次，再从缓存 KV 前缀 decode 10×256 个 greedy token），写盘前会对照固定的 <code>schema-1.4-r14</code> schema 与校验器验证，产出 <code>ecocompute-energy/1.4</code> 报告（声明 <code>measurement.window_class: "decode-only"</code> 与顶层 <code>protocol_version: "ecocompute-protocol/1.2"</code>，两者都是 r14 校验器要求的字段）；它记录 Colab 实际软件栈，不等同于容器镜像及其固定依赖集。当前 <code>main</code>、固定 Colab notebook 与 <code>schema-1.4-r14</code> 容器/quickstart 资产都测 decode-only（r14 资产同时写入两个字段；r13 资产也测 decode-only，但早于这两个字段，属于未分类），而 v1.1.0 anchor 与 r12 及更早的容器/quickstart 资产仍是旧 generation-window（每次迭代都重新 prefill），两者不直接可比，见<a href="/contribute/#comparability">可比性说明</a>。</p>
+        <p>能。在线估算器纯前端、零硬件；要拿到自己的实测数字，一个免费的 Colab T4 就够（20–35 分钟）。notebook 是同一套 Protocol v1.2 decode-only 测量的独立实现（2048-token prompt 每个 arm 只在采样窗口外 prefill 一次，再从缓存 KV 前缀 decode 10×256 个 greedy token），写盘前会对照固定的 <code>schema-1.4-r14</code> schema 与校验器验证，产出 <code>ecocompute-energy/1.4</code> 报告（声明 <code>measurement.window_class: "decode-only"</code> 与顶层 <code>protocol_version: "ecocompute-protocol/1.2"</code>，两者都是 r14 校验器要求的字段）；它记录 Colab 实际软件栈，不等同于容器镜像及其固定依赖集。当前 <code>main</code>、固定 Colab notebook 与 <code>schema-1.4-r14</code> 容器/quickstart 资产都测 decode-only（r14 资产同时写入两个字段；r13 资产也测 decode-only，但早于这两个字段，属于未分类），而 v1.1.0 anchor 与 r12 及更早的容器/quickstart 资产仍是旧 generation-window（每次迭代都重新 prefill），两者不直接可比，见<a href="/contribute/#comparability">可比性说明</a>。注意：免费 T4 上两臂之间的强制冷却目前达不到协议规定的空闲目标（T4 在 CUDA context 激活后空闲地板约 27 W），报告仍会写出且 schema-valid，但会如实记录 <code>cooldown_converged: false</code>，属于<b>非 protocol-conformant</b>——见<a href="/blog/cooldown-line-27-watts.html" hreflang="en" lang="en">空卡 27 瓦的验证记录</a>。</p>
       </details>
       <details>
         <summary>结果能指导生产环境吗？</summary>
