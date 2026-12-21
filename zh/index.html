@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pJc1yxhCP96if11a0V+Q4PiBeCzewkohEE8Yk1vCgMY='; style-src 'self' 'sha256-Z8tAYFDOXATKEIvW8YHV9kjJO5kpFQPL192hz/6f/Ec='; style-src-attr 'unsafe-hashes' 'sha256-6a3+9+WDBSDrV7EBTeFT1YpX/OBTEnMLHRAc71pfvYI=' 'sha256-IM9vFZAL+NBlon5T4W05K6/ZjNc/shL80MDR+Ks78vo='; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hfieAhru4pdCWeoRApEY7m6fn5z2VigihxYAIqyUSGs='; style-src 'self' 'sha256-8Ina0QauSOD6iNK7OrAVe4KkixHuoxTChoh6u58qLMc='; style-src-attr 'unsafe-hashes' 'sha256-6a3+9+WDBSDrV7EBTeFT1YpX/OBTEnMLHRAc71pfvYI=' 'sha256-IM9vFZAL+NBlon5T4W05K6/ZjNc/shL80MDR+Ks78vo='; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
 <title>实测 LLM 量化的真实推理能耗 | EcoCompute 中文页</title>
 <meta name="description" content="开放微基准：在你的 NVIDIA GPU 上直接采样 NVML 功率，实测 NF4/INT8 量化推理是否真的节能。测量协议、可运行容器、可引用数据集。独立开放研究项目。" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -35,6 +35,9 @@
   .topnav a{color:var(--muted);text-decoration:none}
   .topnav a:hover{color:var(--txt)}
   .topnav .en{margin-left:auto;color:var(--accent)}
+  .topnav a.ghstar{color:var(--accent);font-weight:600}
+  .starprompt{margin:0 0 4px;padding:9px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;background:var(--card);font-size:13.5px;color:var(--txt)}
+  .starprompt a{font-weight:700}
   h1{font-size:30px;line-height:1.25;margin:26px 0 8px}
   h1 .dot{color:var(--accent)}
   .eyebrow{color:var(--muted);font-size:14px;margin:0 0 14px}
@@ -79,6 +82,8 @@
     <a href="/blog/zh-container-guide.html">容器中文手册</a>
     <a href="/container/">Container</a>
     <a href="/replications/">复现</a>
+    <a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener" data-gh="nav-zh">GitHub</a>
+    <a class="ghstar" href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener" data-gh="nav-zh-star">★ Star</a>
     <a class="en" href="/" hreflang="en" lang="en">English →</a>
   </nav>
 
@@ -88,7 +93,7 @@
     <h2 class="hero-title">在你的 GPU 上实测：LLM 量化到底省不省电？</h2>
     <p class="hero-sub">不用 TDP 估算——功率直接从 GPU（NVML）采样。输入 GPU 和模型大小先看方向；运行容器得到你自己的实测数字。</p>
     <div class="hero-actions">
-      <a class="hero-btn primary" href="/" hreflang="en">打开在线估算器（英文页）</a>
+      <a class="hero-btn primary" href="/" hreflang="en" data-est="zh-hero">打开在线估算器（英文页）</a>
       <a class="hero-btn" href="#run">运行一次真实测量</a>
       <a class="hero-btn ghost" href="#evidence">查看完整证据</a>
     </div>
@@ -98,6 +103,7 @@
       <span class="chip">29 / 64 格已实测</span>
       <a href="/method/#limits" style="font-size:12.5px;align-self:center">完整范围与限制 →</a>
     </div>
+    <p class="starprompt">基于 360+ 组实测配置、4 代 NVIDIA GPU：如果这个项目对你有帮助，欢迎 <a href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener" data-gh="zh-hero">★ 在 GitHub 点个 Star</a>，让更多人看到。</p>
   </header>
 
   <main id="maincontent">
@@ -109,7 +115,7 @@
         <h3>我只想知道结论</h3>
         <p>输入 GPU 和模型大小，得到方向性判断：你的配置下量化是省电还是更费电。</p>
         <ul>
-          <li>在线估算器（<a href="/" hreflang="en">英文页</a>，纯前端）</li>
+          <li>在线估算器（<a href="/" hreflang="en" data-est="zh-path1">英文页</a>，纯前端）</li>
           <li>结论边界与证据范围一并给出</li>
         </ul>
       </div>
@@ -217,15 +223,58 @@ sha256sum -c SHA256SUMS &amp;&amp; bash quickstart.sh</div>
     </footer>
 </div>
 <script>
-/* copy button for the command block */
+/* First-party funnel beacon: our own Cloudflare Worker, no cookies, no PII.
+   Same free-plan budget guard as the other pages (see api/README.md): key
+   steps (estimator open, GitHub star, Colab, install copy) are always sent;
+   the page view is de-duplicated per tab session and sampled; the queue
+   leaves on pagehide as one batched beacon. Ignored offline/blocked. */
 (function(){
+  var TRACK_URL="https://ecocompute-estimator.zhanghongping1982.workers.dev/v1/track";
+  var HIGH_SAMPLE=0.25, SESSION_BUDGET=12;
+  var KEY={open_estimator:1,click_github:1,click_colab:1,copy_run_cmd:1};
+  var DEDUPE={zh_page_view:1};
+  var ss=(function(){ try{ var s=window.sessionStorage; s.getItem("ecoT"); return s; }catch(e){ return null; } })();
+  var mem={}, q=[];
+  function get(k){ try{ return ss?ss.getItem(k):mem[k]; }catch(e){ return mem[k]; } }
+  function set(k,v){ try{ if(ss) ss.setItem(k,v); else mem[k]=v; }catch(e){ mem[k]=v; } }
+  function flush(){ if(!q.length) return;
+    var rows=q.splice(0,32);
+    try{ var body=JSON.stringify({events:rows});
+      if(navigator.sendBeacon) navigator.sendBeacon(TRACK_URL,body);
+      else if(window.fetch) fetch(TRACK_URL,{method:"POST",body:body,headers:{"content-type":"text/plain"},keepalive:true}).catch(function(){});
+    }catch(e){} }
+  try{ window.addEventListener("pagehide",flush); }catch(e){}
+  try{ document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="hidden") flush(); }); }catch(e){}
+  function track(event, props){ try{
+    var key=!!KEY[event];
+    if(DEDUPE[event]){ if(get("ecoT:"+event)) return; set("ecoT:"+event,"1"); }
+    var p=Object.assign({},props||{});
+    if(!key){
+      var n=+(get("ecoSent")||0); if(n>=SESSION_BUDGET) return;
+      if(HIGH_SAMPLE>0&&HIGH_SAMPLE<1){ if(Math.random()>=HIGH_SAMPLE) return; p.s=HIGH_SAMPLE; }
+      set("ecoSent",String(n+1));
+    }
+    q.push({event:event,props:p,path:location.pathname});
+    if(key||q.length>=16) flush();
+  }catch(e){} }
+  document.addEventListener("click",function(e){
+    var a=e.target&&e.target.closest?e.target.closest("a[href]"):null; if(!a) return;
+    var href=a.getAttribute("href")||"";
+    if(href.indexOf("colab.research.google.com")!==-1) track("click_colab",{where:"zh"});
+    if(a.dataset&&a.dataset.gh) track("click_github",{where:a.dataset.gh});
+    if(a.dataset&&a.dataset.est) track("open_estimator",{where:a.dataset.est});
+  },true);
+  /* copy button for the command block */
   var b = document.getElementById("copyCmd");
   var blk = document.querySelector(".codeblock");
-  if(!b || !blk) return;
-  b.addEventListener("click", function(){
-    var txt = blk.textContent.replace(/^复制\s*/,"").trim();
-    if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(function(){ b.textContent="已复制"; setTimeout(function(){ b.textContent="复制"; },1500); }); }
-  });
+  if(b && blk){
+    b.addEventListener("click", function(){
+      var txt = blk.textContent.replace(/^复制\s*/,"").trim();
+      track("copy_run_cmd",{where:"zh"});
+      if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(function(){ b.textContent="已复制"; setTimeout(function(){ b.textContent="复制"; },1500); }); }
+    });
+  }
+  track("zh_page_view");
 })();
 </script>
 </body>
