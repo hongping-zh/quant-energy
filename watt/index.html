@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LvtSy+ekOzvdXNgn3SQLaeO0YL8ks4IAARori5ZdEnE='; style-src 'self' 'sha256-QashVPh3sZ0v29RoV9CljiFtx7i7Ve+U05TkRhmxj2g='; style-src-attr 'unsafe-hashes' 'sha256-JZOPkz2v+7VKbsqQgyWHBoKtnxd7DcdzCPwatkV9ZkI=' 'sha256-drFGhfNL+KJ9pRMCUKIPEKHQ4F9/U5O8PZWGvnhOAW0=' 'sha256-h0CoDfePqDrpfRckZtdhot/7NFaJoP9o+UMQF9Bpp/E=' 'sha256-q3nqK4VzeI/SowYCYQ/tCfo056B/JMutuSpzbJbHczk='; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pgylXi/Fz28kcR2PBTffaxontH/+yyOs9hRXjZH0ARA='; style-src 'self' 'sha256-QashVPh3sZ0v29RoV9CljiFtx7i7Ve+U05TkRhmxj2g='; style-src-attr 'unsafe-hashes' 'sha256-JZOPkz2v+7VKbsqQgyWHBoKtnxd7DcdzCPwatkV9ZkI=' 'sha256-drFGhfNL+KJ9pRMCUKIPEKHQ4F9/U5O8PZWGvnhOAW0=' 'sha256-h0CoDfePqDrpfRckZtdhot/7NFaJoP9o+UMQF9Bpp/E=' 'sha256-q3nqK4VzeI/SowYCYQ/tCfo056B/JMutuSpzbJbHczk='; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
 <title>Ask Watt — quantization energy decisions in WorkBuddy</title>
 <meta name="description" content="Watt is a WorkBuddy expert built on the same measured dataset this site publishes. Give it a GPU, a model size and an accuracy target; it answers whether weight-only NF4 or INT8 will raise or lower your LLM inference energy — with a provenance label, a confidence rating and the boundary conditions. Search &quot;Watt&quot; or &quot;大模型能耗&quot; in the WorkBuddy expert center." />
 <link rel="canonical" href="https://quantenergy.tech/watt/" />
@@ -108,18 +108,58 @@ footer { margin-top:44px;font-size:13px;color:var(--muted);border-top:1px solid 
       Watt is an expert on the <b>WorkBuddy</b> marketplace, built on the EcoCompute dataset by
       <a href="/about/">Hongping Zhang</a> (ORCID 0009-0000-2529-4613).
       Dataset and DOIs: <a href="/cite/">cite page</a> ·
-      container: <a href="https://github.com/hongping-zh/ecocompute-mlcube">ecocompute-mlcube</a> ·
+      container: <a href="https://github.com/hongping-zh/ecocompute-mlcube" data-gh="watt-footer">ecocompute-mlcube</a> ·
       independent, self-funded research; not affiliated with any energy-consulting company.
     <br>MLCommons, MLPerf and MLCube are trademarks of MLCommons Association, used nominatively.
     </footer>
   </div>
 
 <script>
-/* Same analytics hook used across the site: fires only if Plausible or GA4 is present. */
+/* Same analytics hook used across the site: Plausible/GA4 if present, plus
+   the first-party funnel beacon (our Cloudflare Worker, no cookies, no PII).
+   Budget guard as on the other pages (see api/README.md): de-duplicated per
+   tab session, sampled at HIGH_SAMPLE, batched on pagehide; the copy action
+   and GitHub/Colab clicks flush immediately. Ignored offline/blocked. */
+var __ecoQ=(function(){
+  var TRACK_URL="https://ecocompute-estimator.zhanghongping1982.workers.dev/v1/track";
+  var q=[], mem={};
+  var ss=(function(){ try{ var s=window.sessionStorage; s.getItem("ecoT"); return s; }catch(e){ return null; } })();
+  function get(k){ try{ return ss?ss.getItem(k):mem[k]; }catch(e){ return mem[k]; } }
+  function set(k,v){ try{ if(ss) ss.setItem(k,v); else mem[k]=v; }catch(e){ mem[k]=v; } }
+  function flush(){ if(!q.length) return;
+    var rows=q.splice(0,32);
+    try{ var body=JSON.stringify({events:rows});
+      if(navigator.sendBeacon) navigator.sendBeacon(TRACK_URL,body);
+      else if(window.fetch) fetch(TRACK_URL,{method:"POST",body:body,headers:{"content-type":"text/plain"},keepalive:true}).catch(function(){});
+    }catch(e){} }
+  try{ window.addEventListener("pagehide",flush); }catch(e){}
+  try{ document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="hidden") flush(); }); }catch(e){}
+  return {high:0.25,budget:12,q:q,get:get,set:set,flush:flush,
+    key:{click_github:1,click_colab:1,watt_copy_term:1},
+    dedupe:{watt_page_view:1,watt_copy_term:1}};
+})();
+
 function track(event, props){ try{
-  if(window.plausible) window.plausible(event,{props:props||{}});
-  if(window.gtag) window.gtag("event",event,props||{});
+  var p=Object.assign({},props||{});
+  if(window.plausible) window.plausible(event,{props:p});
+  if(window.gtag) window.gtag("event",event,p);
+  var key=!!__ecoQ.key[event];
+  if(__ecoQ.dedupe[event]){ if(__ecoQ.get("ecoT:"+event)) return; __ecoQ.set("ecoT:"+event,"1"); }
+  if(!key){
+    var n=+(__ecoQ.get("ecoSent")||0); if(n>=__ecoQ.budget) return;
+    if(__ecoQ.high>0&&__ecoQ.high<1){ if(Math.random()>=__ecoQ.high) return; p.s=__ecoQ.high; }
+    __ecoQ.set("ecoSent",String(n+1));
+  }
+  __ecoQ.q.push({event:event,props:p,path:location.pathname});
+  if(key||__ecoQ.q.length>=16) __ecoQ.flush();
 }catch(e){} }
+
+document.addEventListener("click",function(e){
+  var a=e.target&&e.target.closest?e.target.closest("a[href]"):null; if(!a) return;
+  var href=a.getAttribute("href")||"";
+  if(href.indexOf("colab.research.google.com")!==-1) track("click_colab",{where:"watt"});
+  if(a.dataset&&a.dataset.gh) track("click_github",{where:a.dataset.gh});
+},true);
 
 (function(){
   var q=new URLSearchParams(location.search), u={};

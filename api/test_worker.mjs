@@ -72,6 +72,47 @@ console.log("track bad name:", bad.status, bad.j.error);
 const get = await hit("GET", "/v1/track");
 console.log("track GET:", get.status, get.j.error);
 
+// Funnel hardening: batched pagehide beacons, kill switch, and the promise
+// that /v1/track never answers 429 (beacons have no retry).
+const tFail = [];
+const tpts = [];
+const tae = { writeDataPoint: (p) => { tpts.push(p); } };
+const batch = await hit("POST", "/v1/track", JSON.stringify({ events: [
+  { event: "open_estimator", path: "/" },
+  { event: "copy_install", path: "/", props: { which: "docker" } },
+  { event: "click_github", path: "/" },
+] }), { FUNNEL: tae });
+if (batch.status !== 202 || tpts.length !== 3 || batch.headers.get("x-funnel") !== "ok:3")
+  tFail.push(`batch: status=${batch.status} pts=${tpts.length} x-funnel=${batch.headers.get("x-funnel")}`);
+if (tpts[1] && (tpts[1].indexes[0] !== "copy_install" || JSON.parse(tpts[1].blobs[1]).which !== "docker"))
+  tFail.push("batch: row order or props");
+// invalid rows inside a batch are dropped silently, valid rows still written
+tpts.length = 0;
+const mixed = await hit("POST", "/v1/track", JSON.stringify({ events: [{ event: "ok_event", path: "/" }, { event: "bad name!" }, "junk", null] }), { FUNNEL: tae });
+if (mixed.status !== 202 || tpts.length !== 1 || mixed.headers.get("x-funnel") !== "ok:1")
+  tFail.push(`mixed batch: status=${mixed.status} pts=${tpts.length} x-funnel=${mixed.headers.get("x-funnel")}`);
+// batch bounds: empty and >32 refused
+const tooMany = await hit("POST", "/v1/track", JSON.stringify({ events: Array.from({ length: 33 }, () => ({ event: "x" })) }), { FUNNEL: tae });
+if (tooMany.status !== 400) tFail.push(`batch >32: status=${tooMany.status}`);
+const emptyBatch = await hit("POST", "/v1/track", JSON.stringify({ events: [] }), { FUNNEL: tae });
+if (emptyBatch.status !== 400) tFail.push(`empty batch: status=${emptyBatch.status}`);
+// kill switch: 202, nothing written, body not even needed
+tpts.length = 0;
+const off = await hit("POST", "/v1/track", JSON.stringify({ event: "estimate" }), { FUNNEL: tae, TRACK_OFF: "1" });
+if (off.status !== 202 || tpts.length !== 0 || off.headers.get("x-funnel") !== "off")
+  tFail.push(`TRACK_OFF: status=${off.status} pts=${tpts.length} x-funnel=${off.headers.get("x-funnel")}`);
+// over the per-IP limit: track drops with 202 instead of 429 ...
+tpts.length = 0;
+const refusing = { API_RATE_LIMIT: { limit: async () => ({ success: false }) } };
+const tlimited = await hit("POST", "/v1/track", JSON.stringify({ event: "estimate" }), { FUNNEL: tae, ...refusing });
+if (tlimited.status !== 202 || tpts.length !== 0 || tlimited.headers.get("x-funnel") !== "throttled")
+  tFail.push(`track throttled: status=${tlimited.status} pts=${tpts.length} x-funnel=${tlimited.headers.get("x-funnel")}`);
+// ... while the estimator endpoints on the same env still answer 429
+const stillLimited = await hit("GET", "/v1/estimate?params_b=7&arch=ada", undefined, refusing);
+if (stillLimited.status !== 429) tFail.push(`estimate 429 regression: status=${stillLimited.status}`);
+if (tFail.length) { console.error("FAIL track: " + tFail.join("; ")); process.exit(1); }
+console.log("funnel hardening: batch/mixed/bounds/TRACK_OFF/never-429 ok");
+
 // Rate limiting is optional: absent binding behaves as before, a refusing one 429s.
 const noEnv = await hit("GET", "/v1/architectures", undefined, {});
 console.log("no limiter bound:", noEnv.status);

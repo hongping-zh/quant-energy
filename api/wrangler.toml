@@ -4,9 +4,11 @@ name = "ecocompute-estimator"
 main = "worker.js"
 compatibility_date = "2024-09-23"
 
-# Per-IP throttle for the public endpoint (Workers Rate Limiting API; needs
-# wrangler >= 4.36.0). The Worker no-ops if the binding is missing, so an older
-# wrangler can still deploy after deleting this block.
+# Per-IP throttle for the public estimator endpoints (Workers Rate Limiting
+# API; needs wrangler >= 4.36.0). POST /v1/track is exempt: it checks the same
+# limiter itself and drops the event with 202 instead of answering 429 (the
+# beacon never retries). The Worker no-ops if the binding is missing, so an
+# older wrangler can still deploy after deleting this block.
 [[ratelimits]]
 name = "API_RATE_LIMIT"
 namespace_id = "1001"
@@ -14,6 +16,12 @@ namespace_id = "1001"
 [ratelimits.simple]
 limit = 120
 period = 60
+
+# Funnel kill switch: "0" = record /v1/track events, "1" = drop them (still
+# 202). Flip it in the Cloudflare dashboard (Settings -> Variables) when the
+# free-tier budget is threatened; no code change or redeploy needed there.
+[vars]
+TRACK_OFF = "0"
 
 # Analytics Engine dataset for funnel analytics events (POST /v1/track + /mcp).
 # High-frequency event counting does not fit Workers KV (1,000 writes/day on

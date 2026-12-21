@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5NGveWOW7bs3h6JTrvcBoqvqX7zl9wWk8v5d0VQm1k8=' 'sha256-ke0QR33zP55ub3wDheoRcaxnBzTmAyXOYhbXUvHuSr4='; style-src 'self' 'sha256-sV1VGExpv99twoVGLrWltWyLqKwt5K7gD87wm9P1AMk='; style-src-attr 'unsafe-hashes' 'sha256-5/WrpQ9sfjuc/O0DUypSs6ovW/GIGfIEyecPKM0owlw=' 'sha256-Et/NoSaDEfuMMSKaVZJUVxDfVbCnetcsAws+XlRVGYc='; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KkVB2kNF4yi+HFNc57K0MORIgDeiD3gGYPwkhnKOhyc=' 'sha256-ke0QR33zP55ub3wDheoRcaxnBzTmAyXOYhbXUvHuSr4='; style-src 'self' 'sha256-sV1VGExpv99twoVGLrWltWyLqKwt5K7gD87wm9P1AMk='; style-src-attr 'unsafe-hashes' 'sha256-5/WrpQ9sfjuc/O0DUypSs6ovW/GIGfIEyecPKM0owlw=' 'sha256-Et/NoSaDEfuMMSKaVZJUVxDfVbCnetcsAws+XlRVGYc='; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://ecocompute-estimator.zhanghongping1982.workers.dev; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'" />
 <title>EcoCompute energy MLCube — the container behind every number on this site</title>
 <meta name="description" content="An open, MLCube-compatible container that measures LLM inference energy with direct NVML GPU power sampling and writes a validator-checked energy.json. The published schema-1.4-r14 image and quickstart assets measure decode-only, like current main and the pinned Colab notebook, and declare measurement.window_class and protocol_version; r13 assets also measured decode-only but predate both fields, and r12-and-earlier assets are legacy generation-window runs. Run it on your own GPU in about a minute." />
 <link rel="canonical" href="https://quantenergy.tech/container/" />
@@ -128,7 +128,7 @@
     </div>
 
     <div class="cta">
-      <a class="btn" href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener">Container source on GitHub →</a>
+      <a class="btn" href="https://github.com/hongping-zh/ecocompute-mlcube" target="_blank" rel="noopener" data-gh="container-cta">Container source on GitHub →</a>
       <a class="ghost" href="/?tab=run">Overlay your energy.json on the curve →</a>
       <a class="ghost" href="/bench/">The differential method as an interactive diagram →</a>
     </div>
@@ -474,13 +474,47 @@ cat workspace/outputs/energy.json</pre>
     </footer>
   </div>
 <script>
-/* First-party funnel beacon (no cookies, no PII; fire-and-forget). */
+/* First-party funnel beacon: our own Cloudflare Worker, no cookies, no PII.
+   Same free-plan budget guard as the home page (see api/README.md): events are
+   de-duplicated per tab session, sampled at HIGH_SAMPLE and capped by
+   SESSION_BUDGET; the queue leaves on pagehide as one batched beacon, key
+   outbound links (GitHub / Colab) flush immediately. Ignored offline/blocked. */
 (function(){
+  var TRACK_URL="https://ecocompute-estimator.zhanghongping1982.workers.dev/v1/track";
+  var HIGH_SAMPLE=0.25, SESSION_BUDGET=12;
+  var KEY={click_github:1,click_colab:1};
+  var DEDUPE={container_page_view:1,open_estimator:1};
+  var ss=(function(){ try{ var s=window.sessionStorage; s.getItem("ecoT"); return s; }catch(e){ return null; } })();
+  var mem={}, q=[];
+  function get(k){ try{ return ss?ss.getItem(k):mem[k]; }catch(e){ return mem[k]; } }
+  function set(k,v){ try{ if(ss) ss.setItem(k,v); else mem[k]=v; }catch(e){ mem[k]=v; } }
+  function flush(){ if(!q.length) return;
+    var rows=q.splice(0,32);
+    try{ var body=JSON.stringify({events:rows});
+      if(navigator.sendBeacon) navigator.sendBeacon(TRACK_URL,body);
+      else if(window.fetch) fetch(TRACK_URL,{method:"POST",body:body,headers:{"content-type":"text/plain"},keepalive:true}).catch(function(){});
+    }catch(e){} }
+  try{ window.addEventListener("pagehide",flush); }catch(e){}
+  try{ document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="hidden") flush(); }); }catch(e){}
   function track(event, props){ try{
-    if(navigator.sendBeacon){ navigator.sendBeacon("https://ecocompute-estimator.zhanghongping1982.workers.dev/v1/track",
-      JSON.stringify({event: event, props: props || {}, path: location.pathname})); }
+    var key=!!KEY[event];
+    if(DEDUPE[event]){ if(get("ecoT:"+event)) return; set("ecoT:"+event,"1"); }
+    var p=Object.assign({},props||{});
+    if(!key){
+      var n=+(get("ecoSent")||0); if(n>=SESSION_BUDGET) return;
+      if(HIGH_SAMPLE>0&&HIGH_SAMPLE<1){ if(Math.random()>=HIGH_SAMPLE) return; p.s=HIGH_SAMPLE; }
+      set("ecoSent",String(n+1));
+    }
+    q.push({event:event,props:p,path:location.pathname});
+    if(key||q.length>=16) flush();
   }catch(e){} }
   window.__ecoTrack = track;
+  document.addEventListener("click",function(e){
+    var a=e.target&&e.target.closest?e.target.closest("a[href]"):null; if(!a) return;
+    var href=a.getAttribute("href")||"";
+    if(href.indexOf("colab.research.google.com")!==-1) track("click_colab",{where:"container"});
+    if(a.dataset&&a.dataset.gh) track("click_github",{where:a.dataset.gh});
+  },true);
   track("container_page_view");
 })();
 </script>

@@ -180,17 +180,56 @@ Example response:
 
 ### Funnel beacon: `POST /v1/track`
 
-The site's `track()` helper (index.html, container, replications) `sendBeacon()`s first-party
-funnel events here — no cookies, no PII, just `{ event, props, path }` with scalar props only
-(`sanitizeProps` strips everything else). Funnel stages recorded:
-`cta_hero_click` (first screen), `estimate` (estimator use), `container_page_view` (arrival),
-`upload_energy_json` / `overlay_link_open` (JSON overlay), `deep_validate` and `replication_submit`.
+The site's `track()` helper (index.html, zh, container, replications) `sendBeacon()`s first-party
+funnel events here — no cookies, no PII, scalar props only (`sanitizeProps` strips everything
+else). Two accepted shapes, same 8 KiB body cap:
+
+```json
+{ "event": "click_github", "props": { "where": "nav" }, "path": "/" }
+{ "events": [ { "event": "open_estimator", "path": "/" }, { "event": "click_github", "props": { "where": "nav" }, "path": "/" } ] }
+```
+
+The single form is the legacy shape (still used for key events, flushed immediately); the
+`events` batch (1–32 rows) is sent once per page on `pagehide` so a visit costs at most a
+couple of Worker requests. Rows with an invalid event name are dropped silently inside a
+batch (a bad single event still gets `400`).
+
+The client already thins traffic before it reaches the Worker: events are de-duplicated per
+session, high-frequency ones (`pageview_demo`, `explore`, `estimate`, `optimize`, …) are
+sampled at `HIGH_SAMPLE = 0.25` (and carry `"s":0.25` in props; set the constant to `0` to
+send all), and only key funnel steps are always sent: `open_estimator`, `click_colab`,
+`click_github`, and the install-command copies `copy_run_cmd` / `copy_run_cmd_oneliner`
+(the `copy_install` step of the funnel). Funnel stages recorded: `cta_hero_click` (first
+screen), `open_estimator` (estimator view opened), `estimate` (estimator use), `click_github`
+(nav / star CTA, prop `where`), `click_colab`, `copy_install`, `container_page_view`
+(arrival), `zh_page_view`, `upload_energy_json` / `overlay_link_open` (JSON overlay),
+`deep_validate` and `replication_submit`.
 
 The `/mcp` endpoint feeds the same dataset from the server side (no client cooperation
 needed): `mcp_initialize` (props: `client`) and `mcp_tool_call` (props: `tool`, `ok`,
 plus whitelisted scalars `params_b`/`arch`/`precision`/`batch`/`ctx` when present —
 free-text arguments like `q`/`query` are deliberately never stored). Registry-driven
 distribution is thereby measured in the same funnel as the site.
+
+**Never-429 and the kill switch.** `/v1/track` is routed before the per-IP estimator throttle.
+It checks the same limiter itself and, when over the limit, answers `202` with
+`x-funnel: throttled` and writes nothing (a beacon cannot retry, and an error in the console
+is worse than a lost sample). Setting the `TRACK_OFF` variable (see `wrangler.toml [vars]`)
+to `"1"` in the Cloudflare dashboard drops every event with `x-funnel: off`, also `202` —
+no deploy, no code change, effective for new requests immediately.
+
+**Free-tier budget.** Both free allowances are 100,000/day: Worker requests and Analytics
+Engine data points. With session de-dupe + 25 % sampling a full visit costs roughly 1–3
+Worker requests and 2–6 data points. Budget targets and playbook:
+
+| Daily peak (Workers requests / AE points) | Action |
+|---|---|
+| ≤ 30k / ≤ 45k (≤ 30 % / 45 % of free) | normal — no action |
+| > 60k / > 60k (> 60 %) | lower `HIGH_SAMPLE` to `0.1` (site deploy), watch for a day |
+| > 90k or AE throttling errors in `x-funnel` | set `TRACK_OFF = "1"` in the dashboard; estimator/API stay up (they are separate from funnel writes) |
+
+The `x-funnel` response header (`ok`, `ok:<n>`, `unbound`, `off`, `throttled`, `error:…`)
+is the first thing to check when the dashboard is quiet.
 
 Storage is optional: bind a Workers Analytics Engine dataset as `FUNNEL` and each event
 becomes one data point (index1 = event, blob1 = path, blob2 = props JSON, timestamp
@@ -215,6 +254,10 @@ FROM ecocompute_funnel
 WHERE _timestamp > NOW() - INTERVAL '7' DAY
 GROUP BY event ORDER BY n DESC
 ```
+
+Key funnel events (`open_estimator`, `click_colab`, `click_github`, `copy_run_cmd`, …) are
+never sampled, so their count is the real number. Noisy events carry `"s":0.25` in `blob2`
+(prop `s`) — multiply their count by 4 for a rough total.
 
 Retention is 90 days (the old KV namespace kept 364-day TTL; its dated keys simply
 expire in place — list them with
@@ -242,7 +285,8 @@ at worst. Responses also carry `x-content-type-options: nosniff` and
 
 `wrangler.toml` declares a `[[ratelimits]]` binding (`API_RATE_LIMIT`, 120 requests per
 minute per IP per Cloudflare location) and the Worker answers `429` with `retry-after: 60`
-above it. Two deliberate properties: the Worker **no-ops if the binding is missing** (an
+above it. `POST /v1/track` is exempt and drops instead of `429` (see the funnel section).
+Two deliberate properties: the Worker **no-ops if the binding is missing** (an
 older wrangler can deploy after deleting the block) and it **fails open** if the limiter
 itself errors — throttling a free estimator is worth less than serving it. `POST` bodies
 above 8 KiB are refused with `413` before being parsed.

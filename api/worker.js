@@ -81,21 +81,88 @@ async function readBody(req) {
 }
 
 // Per-IP throttle, only if the ratelimits binding exists (see wrangler.toml).
-// Without it the Worker behaves exactly as before rather than failing shut.
-async function throttled(req, env) {
+// Without it the Worker behaves exactly as before rather than failing shut,
+// and a limiter error also fails open: throttling a free estimator is worth
+// less than serving it.
+async function overLimit(req, env) {
   const limiter = env && env.API_RATE_LIMIT;
-  if (!limiter || typeof limiter.limit !== "function") return null;
+  if (!limiter || typeof limiter.limit !== "function") return false;
   const key = req.headers.get("cf-connecting-ip") || "anonymous";
   try {
     const { success } = await limiter.limit({ key });
-    if (success) return null;
+    return !success;
   } catch {
-    return null;
+    return false;
   }
+}
+
+async function throttled(req, env) {
+  if (!(await overLimit(req, env))) return null;
   return new Response(
     JSON.stringify({ error: "rate limit exceeded", hint: "the estimator is also a plain JS module: https://github.com/hongping-zh/quant-energy/blob/main/estimate.js" }, null, 2),
     { status: 429, headers: { "content-type": "application/json; charset=utf-8", "retry-after": "60", "cache-control": CACHE_NO, ...SAFE, ...CORS } }
   );
+}
+
+// Funnel kill switch (wrangler.toml [vars] TRACK_OFF). Set it to "1" in the
+// Cloudflare dashboard and redeploy to drop every /v1/track write during a
+// traffic spike; the endpoint still answers 202 so beacons stay silent.
+function trackOff(env) {
+  const v = env && env.TRACK_OFF;
+  return v === true || v === 1 || /^(1|true|yes|on)$/i.test(String(v || "").trim());
+}
+
+const TRACK_BATCH_MAX = 32;
+const EVENT_NAME_RE = /^[a-z0-9_:.-]+$/i;
+const trackAccepted = (funnelStatus) => json({ ok: true }, 202, CACHE_NO, { "x-funnel": funnelStatus });
+
+/* First-party funnel beacon: the site track() helper sendBeacon()s here.
+ * No cookies, no PII — { event, props, path } or a pagehide batch
+ * { events: [{ event, props, path }, ...] } (1–32 rows, same 8 KiB cap).
+ * Stored one Analytics Engine data point per row when the FUNNEL binding
+ * exists (see api/README.md). sendBeacon may send text/plain or no
+ * content-type at all, so readBody does not require application/json.
+ * Deliberately cheap and silent under pressure: the beacon has no retry, so
+ * this route never answers 429 — over the per-IP limit, or with TRACK_OFF
+ * set, events are dropped with 202. */
+async function handleTrack(req, env) {
+  if (req.method !== "POST") return json({ error: "use POST" }, 405);
+  if (trackOff(env)) return trackAccepted("off");
+  if (await overLimit(req, env)) return trackAccepted("throttled");
+  const { body, error } = await readBody(req);
+  if (error) return error;
+  const batch = Array.isArray(body.events);
+  let rows;
+  if (batch) {
+    if (body.events.length === 0 || body.events.length > TRACK_BATCH_MAX)
+      return json({ error: `events must contain 1–${TRACK_BATCH_MAX} items` }, 400);
+    rows = [];
+    for (const e of body.events) {
+      if (!e || typeof e !== "object" || Array.isArray(e)) continue;
+      const event = String(e.event || "").slice(0, 64);
+      if (!EVENT_NAME_RE.test(event)) continue;
+      rows.push({ event, path: String(e.path || "").slice(0, 128), props: sanitizeProps(e.props) });
+    }
+  } else {
+    const event = String(body.event || "unknown").slice(0, 64);
+    if (!EVENT_NAME_RE.test(event)) return json({ error: "bad event name" }, 400);
+    rows = [{ event, path: String(body.path || "").slice(0, 128), props: sanitizeProps(body.props) }];
+  }
+  let funnelStatus = "unbound";
+  if (env && env.FUNNEL) {
+    try {
+      // Fire-and-forget data points: index1 = event, blob1 = path, blob2 =
+      // props JSON, timestamp implicit. Analytics Engine gives 100,000 data
+      // points/day on the free plan (the KV-backed version reached 50% of
+      // its 1,000-writes/day cap on 2026-12-10 and was retired).
+      for (const row of rows)
+        env.FUNNEL.writeDataPoint({ indexes: [row.event], blobs: [row.path, JSON.stringify(row.props)] });
+      funnelStatus = batch ? "ok:" + rows.length : "ok";
+    } catch (e) {
+      funnelStatus = "error:" + String((e && e.message) || e).slice(0, 100);
+    }
+  }
+  return trackAccepted(funnelStatus);
 }
 
 function architectures() {
@@ -496,6 +563,10 @@ export default {
     const u = new URL(req.url);
     const path = u.pathname.replace(/\/+$/, "") || "/";
 
+    // /v1/track enforces its own throttle (drops instead of 429) so the
+    // beacon route stays independent of the estimator's rate limit.
+    if (path === "/v1/track") return handleTrack(req, env);
+
     const limited = await throttled(req, env);
     if (limited) return limited;
 
@@ -503,42 +574,6 @@ export default {
     if (path === "/openapi.json") return json({ ...OPENAPI, servers: [{ url: u.origin }] }, 200, CACHE_OK);
     if (path === "/mcp") return handleMcp(req, env);
     if (path === "/v1/architectures") return json(architectures(), 200, CACHE_OK);
-
-    /* First-party funnel beacon: the site track() helper sendBeacon()s here.
-     * No cookies, no PII — just { event, props, path }. Stored as one
-     * Analytics Engine data point when the FUNNEL binding exists (see
-     * api/README.md); always accepted (202) so the beacon never blocks or
-     * retries. sendBeacon may send text/plain or no content-type at all, so
-     * we do not require application/json here. */
-    if (path === "/v1/track") {
-      if (req.method !== "POST") return json({ error: "use POST" }, 405);
-      const { body, error } = await readBody(req);
-      if (error) return error;
-      const event = String(body.event || "unknown").slice(0, 64);
-      if (!/^[a-z0-9_:.-]+$/i.test(event)) return json({ error: "bad event name" }, 400);
-      const row = {
-        event,
-        path: String(body.path || "").slice(0, 128),
-        props: sanitizeProps(body.props),
-      };
-      let funnelStatus = "unbound";
-      if (env && env.FUNNEL) {
-        try {
-          // One fire-and-forget data point: index1 = event, blob1 = path,
-          // blob2 = props JSON, timestamp implicit. No daily write cap that a
-          // traffic spike can hit (the KV-backed version reached 50% of the
-          // free 1,000-writes/day cap on 2026-12-10 and was retired).
-          env.FUNNEL.writeDataPoint({
-            indexes: [event],
-            blobs: [row.path, JSON.stringify(row.props)],
-          });
-          funnelStatus = "ok";
-        } catch (e) {
-          funnelStatus = "error:" + String((e && e.message) || e).slice(0, 100);
-        }
-      }
-      return json({ ok: true }, 202, CACHE_NO, { "x-funnel": funnelStatus });
-    }
 
     if (path === "/v1/optimize") {
       if (req.method === "GET") return handleOptimize(Object.fromEntries(u.searchParams), CACHE_OK);
