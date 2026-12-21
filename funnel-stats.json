@@ -1,7 +1,7 @@
 {
   "schema": "ecocompute-funnel-stats/1",
   "dataset": "ecocompute_funnel",
-  "updated_at": null,
+  "updated_at": "2026-12-21T21:34:43Z",
   "window_days": {
     "7d": 7,
     "30d": 30
@@ -26,5 +26,5 @@
       "copy_run_cmd": 0
     }
   },
-  "notes": "Placeholder: no counts have been collected yet (updated_at is null). Once the repository secrets CF_ACCOUNT_ID and CF_ANALYTICS_TOKEN are set, .github/workflows/funnel-stats.yml refreshes this file daily with counts of first-party /v1/track funnel beacons per key event over the trailing 7 and 30 days. Aggregated counts only - no IP addresses, no user agents, no per-visitor rows."
+  "notes": "Counts of first-party /v1/track funnel beacons per key event (key events are never sampled, so each count is the real number of beacons) over the trailing 7 and 30 days. Aggregated counts only - no IP addresses, no user agents, no per-visitor rows. Refreshed daily by .github/workflows/funnel-stats.yml; Analytics Engine retention is 90 days."
 }
