@@ -46,7 +46,7 @@ NOTES = ("Counts of first-party /v1/track funnel beacons per key event (key even
 def sql_for(dataset, days):
     events = ", ".join("'%s'" % e for e in KEY_EVENTS)
     return ("SELECT index1 AS event, SUM(_sample_interval) AS n FROM %s "
-            "WHERE _timestamp > NOW() - INTERVAL '%d' DAY AND index1 IN (%s) "
+            "WHERE timestamp > NOW() - INTERVAL '%d' DAY AND index1 IN (%s) "
             "GROUP BY event" % (dataset, days, events))
 
 
