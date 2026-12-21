@@ -259,6 +259,16 @@ Key funnel events (`open_estimator`, `click_colab`, `click_github`, `copy_run_cm
 never sampled, so their count is the real number. Noisy events carry `"s":0.25` in `blob2`
 (prop `s`) — multiply their count by 4 for a rough total.
 
+**Public summary (aggregates only).** `.github/workflows/funnel-stats.yml` runs daily (and on
+`workflow_dispatch`): `build/funnel_stats.py` queries the four key events for the trailing 7 and 30
+days through the same SQL API and commits `funnel-stats.json` at the repository root, served at
+<https://quantenergy.tech/funnel-stats.json>. It publishes counts for `open_estimator`,
+`click_colab`, `click_github` and `copy_run_cmd` only — no IP address, no user agent, no
+per-visitor rows — and makes no commit when a count did not change. It reads the repository
+secrets `CF_ACCOUNT_ID` and `CF_ANALYTICS_TOKEN` (a read-only *Account Analytics Read* API
+token); while they are unset the job skips without failing and the committed file stays a
+placeholder with `"updated_at": null`.
+
 Retention is 90 days (the old KV namespace kept 364-day TTL; its dated keys simply
 expire in place — list them with
 `npx wrangler kv key list --namespace-id 39df24ac9f2b4ffeb1a2c051db2bccea`

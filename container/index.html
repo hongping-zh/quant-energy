@@ -172,6 +172,7 @@
     <tr><td>Protocol</td><td>v1.2 (site edition, archived 2026-12-19)</td><td><a href="https://doi.org/10.5281/zenodo.25410365" target="_blank" rel="noopener">version 10.5281/zenodo.25410365</a> · <a href="https://doi.org/10.5281/zenodo.25410364" target="_blank" rel="noopener">concept 10.5281/zenodo.25410364</a> · archived v1.1: <a href="https://doi.org/10.5281/zenodo.22958675" target="_blank" rel="noopener">10.5281/zenodo.22958675</a></td><td>Normative requirements (decode-only default; <code>measurement.window_class</code>; <code>protocol_version</code>)</td></tr>
     <tr><td>Report schema</td><td><code>ecocompute-energy/1.4</code></td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r14" target="_blank" rel="noopener">GitHub release schema-1.4-r14</a></td><td>Machine validation (r14 adds <code>window_class</code> and <code>protocol_version</code>; r13 predates both fields)</td></tr>
     <tr><td>Container</td><td>schema-1.4-r14</td><td><a href="https://github.com/hongping-zh/ecocompute-mlcube/releases/tag/schema-1.4-r14" target="_blank" rel="noopener">GitHub release · image digest in the release notes</a> · software v1.0.0 <a href="https://doi.org/10.5281/zenodo.25402564" target="_blank" rel="noopener">10.5281/zenodo.25402564</a></td><td>Executable measurement (r14 writes <code>window_class</code> and <code>protocol_version</code>)</td></tr>
+    <tr><td>PyPI package</td><td><code>ecocompute-mlcube</code> 1.0.0</td><td><a href="https://pypi.org/project/ecocompute-mlcube/" target="_blank" rel="noopener">pypi.org/project/ecocompute-mlcube</a></td><td>CPU-only CLI from the same repository: <code>pipx run ecocompute-mlcube demo</code>, <code>validate</code>, <code>doctor</code> — no GPU, no Docker</td></tr>
     <tr><td>Main dataset</td><td>v1.2.0</td><td><a href="https://doi.org/10.5281/zenodo.24709376" target="_blank" rel="noopener">10.5281/zenodo.24709376</a></td><td>Published measurements (360+ configurations)</td></tr>
     <tr><td>Decode-only layer dataset</td><td>v1.0.0</td><td><a href="https://doi.org/10.5281/zenodo.25403148" target="_blank" rel="noopener">10.5281/zenodo.25403148</a></td><td>First decode-only-layer session (2026-12-18 A800 r14 replication; separate comparability class, never pooled with legacy rows)</td></tr>
     <tr><td>Supplement</td><td>RTX 4090 deep dive v3</td><td><a href="https://doi.org/10.5281/zenodo.22037483" target="_blank" rel="noopener">10.5281/zenodo.22037483</a></td><td>Deep re-test (Ada): repeatability, paired perplexity</td></tr>
@@ -194,6 +195,14 @@
     protocol the container enforces since r9. Its idle reference is sampled with the CUDA context already active (a one-element tensor creates the context and it settles for 30&nbsp;s before the sample), because the context alone lifts the card&#8217;s idle floor (~27&nbsp;W on a T4, against ~10&nbsp;W before the context exists); if a free-T4 post-arm state still sits above the cooldown margin, the report records <code>cooldown_converged: false</code> and stays schema-valid, not protocol-conformant. The prompt is tiled or truncated to the requested context length (2048 by
     default), clamped to the model's maximum positions, prefilled once per arm outside the sampler, and each of the 10
     iterations decodes 256 greedy tokens from the cached KV prefix. On a 16&nbsp;GB T4 both arms fit up to about 3B parameters.</p>
+    <p><b>No-GPU 30-second check (CPU, no Docker):</b> <code>pipx run ecocompute-mlcube demo</code> — the
+    <a href="https://pypi.org/project/ecocompute-mlcube/" target="_blank" rel="noopener">PyPI package <code>ecocompute-mlcube</code></a> (1.0.0)
+    is a CPU-only CLI from the same repository (zero runtime dependencies, Python 3.10+, nothing to clone). In about
+    30 seconds it runs the validator over one intact and one tampered example report and shows the §4.7.5 digest clause
+    and §4.7.6 re-integration clause firing on exactly the tampered one. The same package ships
+    <code>ecocompute validate energy.json</code> (grade any report on the schema-valid → protocol-conformant →
+    dataset-eligible ladder) and <code>ecocompute doctor</code> (check a machine&#8217;s prerequisites before a real run).
+    A real measurement still needs the container below or the Colab notebook above.</p>
 <pre>curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.4-r14/quickstart.sh
 curl -fsSLO https://github.com/hongping-zh/ecocompute-mlcube/releases/download/schema-1.4-r14/SHA256SUMS
 sha256sum -c SHA256SUMS
