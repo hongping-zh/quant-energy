@@ -1,14 +1,31 @@
 # quant-energy — EcoCompute official site
 
-Source for **[quantenergy.tech](https://quantenergy.tech)**: the should-I-quantize estimator,
-measured GPU energy curves, citation pages, blog, and the MCP endpoint
+Source for **[quantenergy.tech](https://quantenergy.tech)**: the should-I-quantize
+[estimator](https://quantenergy.tech/#modetabs), measured GPU energy curves, citation pages, blog,
+and the MCP endpoint
 (`/mcp` — [EcoCompute estimator](https://registry.modelcontextprotocol.io/v0.1/servers?search=ecocompute-estimator)).
 
 Every number on the site states its basis: measured (NVML, GPU-package power) or
-interpolated — never dressed up. Data: [Zenodo 10.5281/zenodo.24709376](https://doi.org/10.5281/zenodo.24709376) (main dataset v1.2.0, CC BY 4.0; the no-GPU reference values are v1.1.0 seed rows, 10.5281/zenodo.19647290).
+interpolated — never dressed up. Data: [Zenodo 10.5281/zenodo.24709376](https://doi.org/10.5281/zenodo.24709376) (main dataset v1.2.0, CC BY 4.0; the no-GPU reference values are v1.1.0 seed rows, 10.5281/zenodo.19647290). Also on Hugging Face as a dataset card and viewer:
+[hongpingzhang/ecocompute-energy-efficiency](https://huggingface.co/datasets/hongpingzhang/ecocompute-energy-efficiency)
+(the card is at v1.1.0; the latest release v1.2.0 is on Zenodo).
+
+Try it without installing anything: the [browser estimator](https://quantenergy.tech/#modetabs) (no install,
+no API call), or the CPU-only CLI from the measurement repository — `pipx run ecocompute-mlcube demo`
+([PyPI](https://pypi.org/project/ecocompute-mlcube/), about 30 seconds: validator, demo and doctor;
+no GPU, no Docker, no model download).
 
 - Site architecture & decisions: [`ARCHITECTURE.md`](ARCHITECTURE.md)
 - Deployment & local dev: [`USAGE_GUIDE.md`](USAGE_GUIDE.md)
+
+## Public traffic stats
+
+[`funnel-stats.json`](funnel-stats.json) (served at <https://quantenergy.tech/funnel-stats.json>) carries
+7-day and 30-day counts for the four key funnel events (`open_estimator`, `click_colab`, `click_github`,
+`copy_run_cmd`) from the first-party `/v1/track` beacon. Aggregates only — no IP addresses, no user
+agents, no per-visitor rows. Refreshed daily by `.github/workflows/funnel-stats.yml`
+(`build/funnel_stats.py`), which reads the repository secrets `CF_ACCOUNT_ID` and
+`CF_ANALYTICS_TOKEN` and skips without failing while they are unset.
 
 ## License
 
@@ -21,7 +38,8 @@ interpolated — never dressed up. Data: [Zenodo 10.5281/zenodo.24709376](https:
 
 ## Part of the EcoCompute ecosystem
 
-- **[ecocompute-mlcube](https://github.com/hongping-zh/ecocompute-mlcube)** — Measure energy on YOUR GPU
+- **[ecocompute-mlcube](https://github.com/hongping-zh/ecocompute-mlcube)** — Measure energy on YOUR GPU; CPU-only CLI on [PyPI](https://pypi.org/project/ecocompute-mlcube/): `pipx run ecocompute-mlcube demo`
+- **[Main dataset on Hugging Face](https://huggingface.co/datasets/hongpingzhang/ecocompute-energy-efficiency)** — dataset card and viewer (card at v1.1.0; latest release v1.2.0 on Zenodo)
 - **[quant-energy](https://github.com/hongping-zh/quant-energy)** — Interactive curves + API (deploys [quantenergy.tech](https://quantenergy.tech)) *(this repo)*
 - **[ecocompute-ai](https://github.com/hongping-zh/ecocompute-ai)** — RTX 5090 benchmark suite
 - **[ecocompute-action](https://github.com/hongping-zh/hongping-zh-ecocompute-action)** — CI audit for LLM energy waste
