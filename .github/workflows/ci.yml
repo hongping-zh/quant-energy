@@ -93,6 +93,15 @@ jobs:
       - name: data index matches the published bytes
         run: python3 build/make_data_index.py --check
 
+      # hf/ is the source tree for the Hugging Face dataset + static demo Space
+      # that .github/workflows/hf-sync.yml pushes after merge. Fail when the
+      # derived copies (measured.csv, curves.json, replications.csv, card
+      # figure) drift from their sources, when the card's relative links break,
+      # when metadata is missing or is a git-lfs pointer stub, or when the
+      # Space page's embedded DATA disagrees with data/measured.csv.
+      - name: Hugging Face mirror (hf/) matches its sources
+        run: python3 build/make_hf_dataset.py --check
+
       - name: optimizer parity (Python vs JS)
         run: python3 build/test_optimize.py
 

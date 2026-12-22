@@ -13,7 +13,10 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import csp_lib  # noqa: E402
 
-SKIP_DIRS = {".git", "node_modules", "vendor", ".wrangler", "__pycache__"}
+# hf/ is the Hugging Face mirror source tree (dataset card + static demo Space),
+# served by Hugging Face, not GitHub Pages: its pages must stay byte-identical
+# to what hf-sync pushes and are not stamped with a site CSP.
+SKIP_DIRS = {".git", "node_modules", "vendor", ".wrangler", "__pycache__", "hf"}
 
 
 def iter_pages(root=ROOT):

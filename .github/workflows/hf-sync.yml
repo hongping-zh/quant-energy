@@ -1,0 +1,90 @@
+name: hf-sync
+
+# GitHub is the single source of truth for the EcoCompute dataset; this
+# workflow mirrors the hf/ tree to Hugging Face after a push to main:
+#   hf/dataset/ -> dataset hongpingzhang/ecocompute-energy-efficiency
+#                  (card, measured.csv, curves.json, replications.csv,
+#                   assets/, metadata/)
+#   hf/space/   -> static Space hongpingzhang/ecocompute-energy-demo
+#                  (README.md + index.html; the Space template's style.css is
+#                   removed with delete_patterns)
+# Hugging Face files that are not produced from hf/ (the dataset repo's root
+# LICENSE, .gitattributes and 2026-08-23-gkgoing-...energy.json) are left alone.
+#
+# Repository secret (Settings -> Secrets and variables -> Actions):
+#   HF_TOKEN  fine-grained Hugging Face token with write access to those two repos
+# While the secret is unset the job exits 0 without touching Hugging Face.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "hf/**"
+      - "assets/rtx5090-crossover-moved.png"
+      - "build/make_hf_dataset.py"
+      - "curves.json"
+      - "data/measured.csv"
+      - "replications/replications.json"
+      - ".github/workflows/hf-sync.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hf-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      # Never push a mirror that disagrees with its sources (same check as CI).
+      - name: hf/ mirror matches its sources
+        run: python3 build/make_hf_dataset.py --check
+
+      - name: Install huggingface_hub
+        run: python3 -m pip install --quiet "huggingface_hub>=0.34"
+
+      - name: Push hf/dataset and hf/space to Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          python3 - <<'EOF'
+          import os
+          import sys
+
+          token = os.environ.get("HF_TOKEN", "").strip()
+          if not token:
+              print("HF_TOKEN secret is not set; skipping the Hugging Face sync.")
+              sys.exit(0)
+
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=token)
+          sha = os.environ.get("SOURCE_SHA", "")[:12] or "local"
+          msg = "Sync from hongping-zh/quant-energy@%s" % sha
+
+          api.upload_folder(
+              folder_path="hf/dataset",
+              repo_id="hongpingzhang/ecocompute-energy-efficiency",
+              repo_type="dataset",
+              commit_message=msg,
+          )
+          print("synced https://huggingface.co/datasets/hongpingzhang/ecocompute-energy-efficiency")
+
+          api.upload_folder(
+              folder_path="hf/space",
+              repo_id="hongpingzhang/ecocompute-energy-demo",
+              repo_type="space",
+              commit_message=msg,
+              delete_patterns=["style.css"],
+          )
+          print("synced https://huggingface.co/spaces/hongpingzhang/ecocompute-energy-demo")
+          EOF
