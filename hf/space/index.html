@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoCompute — Does quantizing an LLM save GPU energy?</title>
+<meta name="description" content="Measured NVML energy of NF4 and INT8 vs FP16 LLM inference on 5 GPUs — the 29-row summary of the EcoCompute dataset.">
+<style>
+  :root{
+    --bg:#f5f7f3; --panel:#ffffff; --ink:#15231c; --muted:#5b6b62; --line:#dde5de;
+    --green:#177245; --green-ink:#ffffff; --red:#b23a2e; --chip:#eef2ee;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0e1512; --panel:#15201b; --ink:#e6efe9; --muted:#9db0a4; --line:#2a3a31;
+           --green:#2f9e68; --green-ink:#ffffff; --red:#e0705f; --chip:#1d2b24; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 20px 40px}
+  header .kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--green);font-weight:700}
+  h1{font-size:clamp(26px,4.2vw,38px);line-height:1.15;margin:8px 0 10px;letter-spacing:-.01em}
+  .lede{color:var(--muted);max-width:64ch;margin:0 0 18px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 18px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .stat b{display:block;font-size:22px;letter-spacing:-.01em}
+  .stat b.neg{color:var(--green)} .stat b.pos{color:var(--red)}
+  .stat span{color:var(--muted);font-size:13px}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;margin:0 0 18px}
+  h2{font-size:17px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+  .tabs button{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+  .tabs button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+  .chart{display:flex;flex-direction:column;gap:6px}
+  .row{display:grid;grid-template-columns:minmax(150px,230px) 1fr 72px;gap:10px;align-items:center;font-size:13.5px}
+  .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tag{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;font-size:11px;background:var(--chip);color:var(--muted);border:1px solid var(--line);vertical-align:1px}
+  .track{position:relative;height:20px;border-radius:4px;background:var(--chip)}
+  .track::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted);opacity:.55}
+  .bar{position:absolute;top:2px;bottom:2px;border-radius:3px;min-width:2px}
+  .bar.pos{background:var(--red)} .bar.neg{background:var(--green)}
+  .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+  .val.pos{color:var(--red)} .val.neg{color:var(--green)}
+  .axisnote{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+  .hint{color:var(--muted);font-size:13.5px;margin:8px 0 0}
+  ul.findings{margin:6px 0 0;padding-left:20px} ul.findings li{margin:7px 0}
+  .ctas{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 10px}
+  .btn{display:inline-block;text-decoration:none;font-weight:650;font-size:14.5px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);color:var(--ink);background:var(--chip)}
+  .btn.primary{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+  .btn:hover{filter:brightness(1.06)}
+  footer{color:var(--muted);font-size:12.5px;margin-top:16px}
+  footer a{color:inherit}
+  @media (max-width:520px){ .row{grid-template-columns:1fr 72px} .lbl{grid-column:1 / -1;margin-bottom:-4px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">EcoCompute · dataset demo</div>
+  <h1>When does quantizing an LLM actually save GPU energy?</h1>
+  <p class="lede">Direct NVML GPU-package power measurements: 29 summary configurations, <b>NF4 / INT8 vs FP16</b>, 0.5B–14B parameters, 5 GPUs across 4 NVIDIA architecture classes. The answer is not “always” — it depends on model size, card and software stack.</p>
+</header>
+
+<div class="stats">
+  <div class="stat"><b class="pos">+36%</b><span>NF4 at 0.5B on an RTX 4090 — below break-even, quantization costs energy</span></div>
+  <div class="stat"><b class="neg">−28%</b><span>NF4 at 7B on an RTX 4090 — above break-even it saves energy</span></div>
+  <div class="stat"><b class="pos">+50–242%</b><span>default INT8 (<code>load_in_8bit=True</code>) on RTX 4090 — speed, not accuracy, is the problem</span></div>
+</div>
+
+<section aria-labelledby="chart-title">
+  <h2 id="chart-title">Quantized energy vs FP16 — pick a GPU</h2>
+  <p class="sub">Bar = energy of the quantized model relative to FP16 for the same model (J per 1,000 generated tokens, batch 1).</p>
+  <div class="tabs" id="tabs" role="tablist" aria-label="GPU"></div>
+  <div class="chart" id="chart"></div>
+  <p class="axisnote" id="axisnote"></p>
+  <p class="hint">Hover a bar for the absolute J / 1k tokens values. <span class="tag">est.</span> marks the one back-derived baseline row; the other 28 rows are measured (n = 1 or 2 trials).</p>
+</section>
+
+<section aria-labelledby="read-title">
+  <h2 id="read-title">What the data shows</h2>
+  <ul class="findings">
+    <li><b>Small-model quantization paradox.</b> Below the break-even size, NF4 costs more energy than FP16 — conversion overhead dominates. On Ada/Blackwell consumer cards the sign flips only at larger sizes.</li>
+    <li><b>The crossover is card-plus-stack dependent — not an architecture constant.</b> On one physical RTX 5090 the fitted NF4 crossing is ≈4.8B on the bitsandbytes 0.45 stack vs a raw break-even of ≈1.8B on the re-tested bitsandbytes 0.50.2 stack.</li>
+    <li><b>INT8 is not automatically cheaper.</b> bitsandbytes <code>load_in_8bit=True</code> costs +50–242% energy on RTX 4090 with negligible perplexity damage; <code>llm_int8_threshold=0.0</code> recovers most of it.</li>
+    <li><b>Window matters.</b> These rows are legacy generation-window runs; the current container (Protocol v1.2) measures a <i>decode-only</i> window — a separate comparability class.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="go-title">
+  <h2 id="go-title">Go further</h2>
+  <p class="sub">The full dataset has 360+ per-configuration records (FP16 / NF4 / INT8 / FP8, raw 100 Hz power traces, decode-only layer); this Space shows the 29-row summary table only.</p>
+  <div class="ctas">
+    <a class="btn primary" href="https://quantenergy.tech/?utm_source=huggingface&amp;utm_medium=space">Full interactive estimator →</a>
+    <a class="btn" href="https://quantenergy.tech/replications/?utm_source=huggingface&amp;utm_medium=space">Replication gallery</a>
+    <a class="btn" href="https://huggingface.co/datasets/hongpingzhang/ecocompute-energy-efficiency">Dataset card &amp; viewer</a>
+    <a class="btn" href="https://github.com/hongping-zh/ecocompute-mlcube">Measure on your GPU</a>
+  </div>
+</section>
+
+<footer>
+  Data: <code>measured.csv</code> from <a href="https://huggingface.co/datasets/hongpingzhang/ecocompute-energy-efficiency">hongpingzhang/ecocompute-energy-efficiency</a> (CC BY 4.0); canonical archive <a href="https://doi.org/10.5281/zenodo.24709376">Zenodo 10.5281/zenodo.24709376</a>. Tool: <a href="https://github.com/hongping-zh/ecocompute-mlcube">ecocompute-mlcube</a> (Apache-2.0). No cookies, no trackers on this page; outbound links to quantenergy.tech carry <code>utm_source=huggingface</code>.
+</footer>
+</div>
+<script>
+const DATA = [{"gpu":"RTX 4090D","arch":"ada","model":"Qwen2-0.5B","params_b":0.5,"precision":"NF4","fp16":1474.16,"quant":2301.07,"dE":56.1,"n":1,"basis":"measured","note":"n=1 single trial"},{"gpu":"RTX 4090D","arch":"ada","model":"TinyLlama-1.1B","params_b":1.1,"precision":"NF4","fp16":1600.58,"quant":2134.35,"dE":33.3,"n":2,"basis":"measured","note":""},{"gpu":"RTX 4090D","arch":"ada","model":"Qwen2-1.5B","params_b":1.5,"precision":"NF4","fp16":2238.87,"quant":3103.12,"dE":38.6,"n":2,"basis":"measured","note":"higher variance (CV 13.4%)"},{"gpu":"RTX 4090D","arch":"ada","model":"Qwen2.5-3B","params_b":3.0,"precision":"NF4","fp16":2989.22,"quant":3743.12,"dE":25.2,"n":2,"basis":"measured","note":""},{"gpu":"RTX 4090","arch":"ada","model":"Qwen2-0.5B","params_b":0.5,"precision":"NF4","fp16":1550.92,"quant":2103.59,"dE":35.6,"n":1,"basis":"measured","note":"1 trial x 10 iterations; ecocompute-mlcube July 2026; direct NVML; zenodo.22037483"},{"gpu":"RTX 4090","arch":"ada","model":"TinyLlama-1.1B","params_b":1.1,"precision":"NF4","fp16":1619.68,"quant":1883.91,"dE":16.3,"n":1,"basis":"measured","note":"1 trial x 10 iterations; ecocompute-mlcube July 2026; direct NVML; zenodo.22037483"},{"gpu":"RTX 4090","arch":"ada","model":"Qwen2-1.5B","params_b":1.5,"precision":"NF4","fp16":2200.67,"quant":2533.25,"dE":15.1,"n":1,"basis":"measured","note":"1 trial x 10 iterations; ecocompute-mlcube July 2026; direct NVML; zenodo.22037483"},{"gpu":"RTX 4090","arch":"ada","model":"Qwen2.5-3B","params_b":3.0,"precision":"NF4","fp16":3557.99,"quant":3584.88,"dE":0.8,"n":1,"basis":"measured","note":"1 trial x 10 iterations; ecocompute-mlcube July 2026; direct NVML; zenodo.22037483"},{"gpu":"RTX 4090","arch":"ada","model":"Qwen2-7B","params_b":7.0,"precision":"NF4","fp16":5467.88,"quant":3911.75,"dE":-28.5,"n":1,"basis":"measured","note":"1 trial x 10 iterations; ecocompute-mlcube July 2026; direct NVML; zenodo.22037483"},{"gpu":"RTX 4090","arch":"ada","model":"Qwen2-0.5B","params_b":0.5,"precision":"INT8","fp16":1550.92,"quant":5302.51,"dE":241.9,"n":1,"basis":"measured","note":"bitsandbytes LLM.int8(); 1 trial x 10 iterations; ecocompute-mlcube July 2026; zenodo.22037483"},{"gpu":"RTX 4090","arch":"ada","model":"TinyLlama-1.1B","params_b":1.1,"precision":"INT8","fp16":1619.68,"quant":3986.2,"dE":146.1,"n":1,"basis":"measured","note":"bitsandbytes LLM.int8(); 1 trial x 10 iterations; ecocompute-mlcube July 2026; zenodo.22037483"},{"gpu":"RTX 4090","arch":"ada","model":"TinyLlama-1.1B","params_b":1.1,"precision":"INT8","fp16":1502.9,"quant":3575.44,"dE":137.9,"n":1,"basis":"estimated","note":"bitsandbytes LLM.int8(); 1 trial x 10 iterations; ecocompute-mlcube 2026-08-06; direct NVML; separate session on a different RTX 4090 instance; transformers 4.46.3 / bitsandbytes 0.45.5 (not the image pins) so not directly comparable with image runs; FP16 baseline back-derived as 3575.443/1.379 (the report itself was not kept - the instance was released) while dE%=137.9 is the reported value"},{"gpu":"RTX 4090","arch":"ada","model":"Qwen2-1.5B","params_b":1.5,"precision":"INT8","fp16":2200.67,"quant":6177.88,"dE":180.7,"n":1,"basis":"measured","note":"bitsandbytes LLM.int8(); 1 trial x 10 iterations; ecocompute-mlcube July 2026; zenodo.22037483"},{"gpu":"RTX 4090","arch":"ada","model":"Qwen2.5-3B","params_b":3.0,"precision":"INT8","fp16":3557.99,"quant":8354.86,"dE":134.8,"n":1,"basis":"measured","note":"bitsandbytes LLM.int8(); 1 trial x 10 iterations; ecocompute-mlcube July 2026; zenodo.22037483"},{"gpu":"RTX 4090","arch":"ada","model":"Qwen2-7B","params_b":7.0,"precision":"INT8","fp16":5467.88,"quant":8176.81,"dE":49.5,"n":1,"basis":"measured","note":"bitsandbytes LLM.int8(); 1 trial x 10 iterations; ecocompute-mlcube July 2026; zenodo.22037483"},{"gpu":"RTX 5090","arch":"blackwell","model":"TinyLlama-1.1B","params_b":1.1,"precision":"NF4","fp16":1659.0,"quant":2098.44,"dE":26.5,"n":2,"basis":"measured","note":""},{"gpu":"RTX 5090","arch":"blackwell","model":"Qwen2-1.5B","params_b":1.5,"precision":"NF4","fp16":2411.09,"quant":3120.49,"dE":29.4,"n":2,"basis":"measured","note":""},{"gpu":"RTX 5090","arch":"blackwell","model":"Qwen2.5-3B","params_b":3.0,"precision":"NF4","fp16":3382.64,"quant":3779.6,"dE":11.7,"n":2,"basis":"measured","note":""},{"gpu":"RTX 5090","arch":"blackwell","model":"Qwen2-7B","params_b":7.0,"precision":"NF4","fp16":5508.56,"quant":4877.88,"dE":-11.4,"n":2,"basis":"measured","note":""},{"gpu":"T4","arch":"turing","model":"TinyLlama-1.1B","params_b":1.1,"precision":"NF4","fp16":4251.21,"quant":4445.26,"dE":4.6,"n":2,"basis":"measured","note":""},{"gpu":"T4","arch":"turing","model":"Qwen2-1.5B","params_b":1.5,"precision":"NF4","fp16":5731.8,"quant":5744.39,"dE":0.2,"n":2,"basis":"measured","note":""},{"gpu":"T4","arch":"turing","model":"Qwen2.5-3B","params_b":3.0,"precision":"NF4","fp16":11267.69,"quant":11111.78,"dE":-1.4,"n":2,"basis":"measured","note":""},{"gpu":"T4","arch":"turing","model":"Qwen2-7B","params_b":7.0,"precision":"NF4","fp16":21722.65,"quant":18734.94,"dE":-13.8,"n":2,"basis":"measured","note":""},{"gpu":"A800","arch":"ampere","model":"Mistral-7B","params_b":7.0,"precision":"NF4","fp16":4402.43,"quant":4222.4,"dE":-4.1,"n":2,"basis":"measured","note":"CV 1.6%"},{"gpu":"A800","arch":"ampere","model":"Yi-1.5-9B","params_b":9.0,"precision":"NF4","fp16":5445.12,"quant":5363.07,"dE":-1.5,"n":2,"basis":"measured","note":"CV 0.91%"},{"gpu":"A800","arch":"ampere","model":"Qwen2.5-14B","params_b":14.0,"precision":"NF4","fp16":7359.98,"quant":7544.6,"dE":2.5,"n":2,"basis":"measured","note":"CV 1.12% (rebound to penalty)"},{"gpu":"A800","arch":"ampere","model":"Mistral-7B","params_b":7.0,"precision":"INT8","fp16":4402.43,"quant":10161.92,"dE":130.8,"n":2,"basis":"measured","note":"int8_default; CV 0.64%"},{"gpu":"A800","arch":"ampere","model":"Yi-1.5-9B","params_b":9.0,"precision":"INT8","fp16":5445.12,"quant":11825.92,"dE":117.2,"n":2,"basis":"measured","note":"int8_default; CV 0.48%"},{"gpu":"A800","arch":"ampere","model":"Qwen2.5-14B","params_b":14.0,"precision":"INT8","fp16":7359.98,"quant":15265.58,"dE":107.4,"n":2,"basis":"measured","note":"int8_default; CV 1.03%"}];
+(function(){
+  const ORDER = ['RTX 4090', 'RTX 4090D', 'RTX 5090', 'T4', 'A800'];
+  const LABEL = { 'T4': 'Tesla T4', 'A800': 'A800 80GB' };
+  const gname = g => LABEL[g] || g;
+  const gpus = ORDER.filter(g => DATA.some(d => d.gpu === g));
+  const tabs = document.getElementById('tabs');
+  const chart = document.getElementById('chart');
+  const axisnote = document.getElementById('axisnote');
+  const fmt = x => (x > 0 ? '+' : '−') + Math.abs(x).toFixed(1) + '%';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function render(gpu){
+    [...tabs.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.gpu === gpu)));
+    const rows = DATA.filter(d => d.gpu === gpu).sort((a,b) =>
+      a.params_b - b.params_b || (a.precision === 'NF4' ? 0 : 1) - (b.precision === 'NF4' ? 0 : 1) ||
+      (a.basis === 'estimated') - (b.basis === 'estimated'));
+    const maxAbs = Math.max(...rows.map(r => Math.abs(r.dE)), 1);
+    chart.innerHTML = rows.map(r => {
+      const w = Math.max(Math.abs(r.dE) / maxAbs * 50, 0.6);
+      const left = r.dE >= 0 ? 50 : 50 - w;
+      const cls = r.dE >= 0 ? 'pos' : 'neg';
+      const tag = r.basis === 'estimated' ? '<span class="tag" title="Back-derived FP16 baseline; dE% is the reported value">est.</span>' : '';
+      const ntag = r.n === 1 ? '<span class="tag" title="single trial (n = 1)">n=1</span>' : '';
+      const tip = `${gname(r.gpu)} · ${r.model} · ${r.precision}: FP16 ${r.fp16.toFixed(1)} → ${r.quant.toFixed(1)} J/1k tokens (${fmt(r.dE)}), ${r.basis}, n=${r.n}${r.note ? ' — ' + r.note : ''}`;
+      return `<div class="row"><div class="lbl" title="${esc(r.model + ' · ' + r.precision)}">${esc(r.model)} · ${esc(r.precision)}${tag}${ntag}</div>`
+           + `<div class="track" title="${esc(tip)}"><div class="bar ${cls}" style="left:${left}%;width:${w}%"></div></div>`
+           + `<div class="val ${cls}">${fmt(r.dE)}</div></div>`;
+    }).join('');
+    axisnote.textContent = 'Scale: ±' + maxAbs.toFixed(1) + '% for ' + gname(gpu) + '. Positive = quantization costs more energy than FP16; negative = it saves.';
+  }
+  gpus.forEach(g => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.gpu = g; b.setAttribute('role','tab'); b.setAttribute('aria-pressed','false');
+    b.textContent = gname(g) + ' (' + DATA.filter(d => d.gpu === g).length + ')';
+    b.addEventListener('click', () => render(g));
+    tabs.appendChild(b);
+  });
+  render(gpus[0]);
+})();
+</script>
+</body>
+</html>

@@ -26,6 +26,10 @@ NOTEBOOK_REL = "notebooks/ecocompute-measure.ipynb"
 SKIP_DIRS = {".git", "node_modules", "vendor", "__pycache__", ".wrangler"}
 SCAN_SUFFIXES = {".html", ".md", ".json", ".ipynb", ".py", ".sh", ".yml", ".yaml", ".txt"}
 HISTORICAL = {"changelog/index.html"}
+# hf/dataset/metadata/ is a verbatim snapshot of the paper repo's session
+# metadata (mirrored to Hugging Face), not current-facing copy: its links stay
+# byte-identical to upstream.
+SNAPSHOT_PREFIXES = ("hf/dataset/metadata/",)
 SELF = "build/check_notebook_pin.py"
 BLOB_RE = re.compile(r"/blob/([^/\s\"'<>]+)/notebooks/ecocompute-measure\.ipynb")
 PIN_TEXT_RE = re.compile(r"pinned (?:to )?tag (?:<code>)?([A-Za-z0-9._-]+)(?:</code>)?")
@@ -36,6 +40,8 @@ def iter_files():
         if not path.is_file() or any(part in SKIP_DIRS for part in path.parts):
             continue
         if path.suffix.lower() not in SCAN_SUFFIXES:
+            continue
+        if path.relative_to(ROOT).as_posix().startswith(SNAPSHOT_PREFIXES):
             continue
         yield path
 

@@ -585,11 +585,15 @@ def test_idle_reference_is_taken_with_cuda_context_active():
 
 def test_colab_links_are_pinned_and_current_copy_has_no_immutable_claim():
     skip_dirs = {".git", "node_modules", "vendor", "__pycache__"}
+    # verbatim upstream snapshot mirrored to Hugging Face (see check_notebook_pin)
+    skip_prefixes = ("hf/dataset/metadata/",)
     links = []
     for path in ROOT.rglob("*"):
         if not path.is_file() or any(part in skip_dirs for part in path.parts):
             continue
         if path.suffix.lower() not in {".html", ".md", ".json", ".ipynb"}:
+            continue
+        if path.relative_to(ROOT).as_posix().startswith(skip_prefixes):
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
         if "ecocompute-measure.ipynb" not in text:
