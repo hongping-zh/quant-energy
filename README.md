@@ -40,6 +40,7 @@ agents, no per-visitor rows. Refreshed daily by `.github/workflows/funnel-stats.
 
 - **[ecocompute-mlcube](https://github.com/hongping-zh/ecocompute-mlcube)** — Measure energy on YOUR GPU; CPU-only CLI on [PyPI](https://pypi.org/project/ecocompute-mlcube/): `pipx run ecocompute-mlcube demo`
 - **[Main dataset on Hugging Face](https://huggingface.co/datasets/hongpingzhang/ecocompute-energy-efficiency)** — dataset card and viewer (v1.2.0 summary mirror; canonical per-run archive on Zenodo)
+- **[Interactive demo on Hugging Face Spaces](https://huggingface.co/spaces/hongpingzhang/ecocompute-energy-demo)** — the 29-row measured summary as a static chart (no cookies, no trackers)
 - **[quant-energy](https://github.com/hongping-zh/quant-energy)** — Interactive curves + API (deploys [quantenergy.tech](https://quantenergy.tech)) *(this repo)*
 - **[ecocompute-ai](https://github.com/hongping-zh/ecocompute-ai)** — RTX 5090 benchmark suite
 - **[ecocompute-action](https://github.com/hongping-zh/hongping-zh-ecocompute-action)** — CI audit for LLM energy waste
