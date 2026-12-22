@@ -8,7 +8,7 @@ and the MCP endpoint
 Every number on the site states its basis: measured (NVML, GPU-package power) or
 interpolated — never dressed up. Data: [Zenodo 10.5281/zenodo.24709376](https://doi.org/10.5281/zenodo.24709376) (main dataset v1.2.0, CC BY 4.0; the no-GPU reference values are v1.1.0 seed rows, 10.5281/zenodo.19647290). Also on Hugging Face as a dataset card and viewer:
 [hongpingzhang/ecocompute-energy-efficiency](https://huggingface.co/datasets/hongpingzhang/ecocompute-energy-efficiency)
-(the card is at v1.1.0; the latest release v1.2.0 is on Zenodo).
+(the card is at v1.2.0; the canonical per-run archive is on Zenodo).
 
 Try it without installing anything: the [browser estimator](https://quantenergy.tech/#modetabs) (no install,
 no API call), or the CPU-only CLI from the measurement repository — `pipx run ecocompute-mlcube demo`
@@ -39,7 +39,7 @@ agents, no per-visitor rows. Refreshed daily by `.github/workflows/funnel-stats.
 ## Part of the EcoCompute ecosystem
 
 - **[ecocompute-mlcube](https://github.com/hongping-zh/ecocompute-mlcube)** — Measure energy on YOUR GPU; CPU-only CLI on [PyPI](https://pypi.org/project/ecocompute-mlcube/): `pipx run ecocompute-mlcube demo`
-- **[Main dataset on Hugging Face](https://huggingface.co/datasets/hongpingzhang/ecocompute-energy-efficiency)** — dataset card and viewer (card at v1.1.0; latest release v1.2.0 on Zenodo)
+- **[Main dataset on Hugging Face](https://huggingface.co/datasets/hongpingzhang/ecocompute-energy-efficiency)** — dataset card and viewer (v1.2.0 summary mirror; canonical per-run archive on Zenodo)
 - **[quant-energy](https://github.com/hongping-zh/quant-energy)** — Interactive curves + API (deploys [quantenergy.tech](https://quantenergy.tech)) *(this repo)*
 - **[ecocompute-ai](https://github.com/hongping-zh/ecocompute-ai)** — RTX 5090 benchmark suite
 - **[ecocompute-action](https://github.com/hongping-zh/hongping-zh-ecocompute-action)** — CI audit for LLM energy waste
