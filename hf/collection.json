@@ -1,0 +1,5 @@
+{
+  "slug": "hongpingzhang/ecocompute-energy-efficiency-of-quantized-llm-inference-6b2b855d38ca2fa26b1e3ad1",
+  "title": "EcoCompute: energy efficiency of quantized LLM inference",
+  "description": "Direct NVML GPU-package power measurements: when do NF4, INT8 and FP8 actually save energy vs FP16? 29 measured configs, 5 GPUs, 4 archs. CC BY 4.0."
+}
