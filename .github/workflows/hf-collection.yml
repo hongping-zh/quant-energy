@@ -31,7 +31,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install huggingface_hub
-        run: python3 -m pip install --quiet "huggingface_hub>=0.34"
+        run: python3 -m pip install --quiet "huggingface_hub>=1.14"
 
       - name: Update the collection title and description
         env:
@@ -55,7 +55,7 @@ jobs:
           from huggingface_hub import HfApi
 
           api = HfApi(token=token)
-          out = api.update_collection(
+          out = api.update_collection_metadata(
               collection_slug=meta["slug"],
               title=meta["title"],
               description=desc,
