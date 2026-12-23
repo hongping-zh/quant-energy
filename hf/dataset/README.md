@@ -24,6 +24,8 @@ configs:
 
 Direct NVML GPU-package power measurements of quantized LLM inference across 0.5B–14B parameters on four NVIDIA architecture classes: Tesla T4 (Turing), A800 80GB (Ampere), RTX 4090D / RTX 4090 (Ada) and RTX 5090 (Blackwell).
 
+Author on Hugging Face: [hongpingzhang](https://huggingface.co/hongpingzhang).
+
 **v1.2.0 (current)** — DOI [10.5281/zenodo.24709376](https://doi.org/10.5281/zenodo.24709376) — is the per-run release on Zenodo: 360+ measured configurations covering FP16, NF4, INT8 and FP8 (mostly n = 2 repeated trials), a four-state measurement-basis label (`measured` / `interpolated` / `extrapolated` / `estimated`) on every per-run record, power traces, and the scripts that regenerate every table and figure of the paper. It supersedes v1.1.0 ([10.5281/zenodo.19647290](https://doi.org/10.5281/zenodo.19647290)) and v1 (113 configurations, 10.5281/zenodo.18900289). The concept DOI [10.5281/zenodo.19647289](https://doi.org/10.5281/zenodo.19647289) always resolves to the latest version.
 
 > **Scope of this Hub mirror.** The Dataset Viewer tables here are a summary, not the 360+ row release: `measured.csv` has 29 data rows (NF4 and INT8 vs FP16 only; 5 GPUs, 8 models; `basis`: 28 measured, 1 estimated) and `replications.csv` has 5 gallery entries from 3 external contributors (7 runs; one entry is decode-only). This repo also mirrors the fitted `curves.json` and the session metadata under `metadata/`. The full v1.2.0 archive — FP16 / NF4 / INT8 / FP8 per-run records, the four-state `basis` label on every record, raw 100 Hz power traces and the table/figure scripts — is on Zenodo: [10.5281/zenodo.24709376](https://doi.org/10.5281/zenodo.24709376). This repo is mirrored from [hongping-zh/quant-energy](https://github.com/hongping-zh/quant-energy) on every push to `main` (`.github/workflows/hf-sync.yml`) — edit the source there, not here.
@@ -118,6 +120,7 @@ Without the `datasets` library, read the CSV files directly:
 
 | Resource | URL |
 |---|---|
+| Author (Hugging Face profile) | https://huggingface.co/hongpingzhang |
 | Website, estimator & replications | https://quantenergy.tech/?utm_source=huggingface&utm_medium=dataset_card |
 | Interactive demo (Hugging Face Space, static) | https://huggingface.co/spaces/hongpingzhang/ecocompute-energy-demo |
 | Replication gallery & submission | https://quantenergy.tech/replications/?utm_source=huggingface&utm_medium=dataset_card |
