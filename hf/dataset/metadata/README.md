@@ -14,7 +14,7 @@ Reproducibility artifacts for the measured energy-efficiency dataset.
 ├── measured.csv                       ← Summary table behind the published curves (29 rows; basis: 28 measured, 1 estimated)
 ├── curves.json                        ← Fitted crossover curves used by the site estimator
 ├── replications.csv                   ← Replication gallery (one row per configuration; n = independent trials)
-├── 2026-08-23-gkgoing-rtx3050ti-tinyllama-nf4.energy.json  ← First external replication (unmodified energy.json)
+├── 2026-08-23-gkgoing-rtx3050ti-tinyllama-nf4.energy.json  ← First external replication (unmodified energy.json; historical: schema_version ecocompute-energy/1.1, schema-invalid under the current r13/r14 validator, no window_class)
 ├── LICENSE                            ← CC BY 4.0
 └── metadata/
     ├── README.md                      ← You are here

@@ -37,7 +37,7 @@
       "date": "2026-08",
       "report": "https://github.com/hongping-zh/quant-energy/blob/main/data/replications/2026-08-23-gkgoing-rtx3050ti-tinyllama-nf4.energy.json",
       "link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/15",
-      "note": "First independent replication - thank you. NF4 saves 16.2% here, while every card we own spends 4.6-33% more at this size; the fitted Ampere curve is extrapolated ~6x below its measured range (7-14B) at 1.1B, so its band there is too wide to test anything. The paired perplexity, 10.1016 against an FP16 9.6201, matches our own RTX 4090 measurement of the same model to four decimals - same weights, same corpus, different machine and OS."
+      "note": "First independent replication - thank you. NF4 saves 16.2% here, while every card we own spends 4.6-33% more at this size; the fitted Ampere curve is extrapolated ~6x below its measured range (7-14B) at 1.1B, so its band there is too wide to test anything. The paired perplexity, 10.1016 against an FP16 9.6201, matches our own RTX 4090 measurement of the same model to four decimals - same weights, same corpus, different machine and OS. Record status: the archived report predates schema 1.2 - its schema_version is ecocompute-energy/1.1, which the schema-1.4-r13/r14 schema does not accept, so under the current validator the file is schema-invalid (exit 2) and carries no window_class; it is kept verbatim as the historical first submission and is not protocol-conformant under Protocol v1.2."
     },
     {
       "handle": "@OliverYanghoo",

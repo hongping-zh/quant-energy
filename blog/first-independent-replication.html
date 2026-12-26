@@ -74,6 +74,14 @@
     and the point is now drawn on the fitted chart and in
     <a href="/replications/">the gallery</a>.</p>
 
+    <div class="callout">
+      <strong>Record status (added 2026-12-26).</strong> This report predates the current schema: it declares
+      <code>schema_version: "ecocompute-energy/1.1"</code>, which the schema-1.4-r13/r14 schema does not accept, so under
+      the current <code>tools/validate.py</code> the archived file is <strong>schema-invalid</strong> (exit 2) and carries
+      no <code>measurement.window_class</code> — it is not <code>protocol-conformant</code> under Protocol v1.2. The file
+      is kept verbatim as the historical first submission; the figures on this page are quoted from it unchanged.
+    </div>
+
     <p>It disagrees with us, in the most useful direction possible.</p>
 
     <h2>What the run says</h2>

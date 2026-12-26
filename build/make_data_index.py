@@ -644,7 +644,10 @@ FILES = [
             "First external replication, contributed 2026-08-23: an unmodified "
             "ecocompute-mlcube energy.json from a laptop RTX 3050 Ti (Ampere, 60 W "
             "limit). Published as received; the report's own basis/measurement_source "
-            "fields say what it is."
+            "fields say what it is. Historical record: it predates schema 1.2 - its "
+            "schema_version is ecocompute-energy/1.1, which the current schema does "
+            "not accept, so under the r13/r14 validator the file is schema-invalid "
+            "(exit 2) and carries no measurement.window_class."
         ),
         "gpu": "RTX 3050 Ti (laptop)",
         "gpu_arch": "ampere",

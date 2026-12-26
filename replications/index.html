@@ -307,6 +307,11 @@
     reproduces our own RTX 4090 measurement of the same model to four decimal places. The quality axis replicated exactly;
     the energy axis did not replicate at all. That contrast is the point of the whole project, and we did not have
     independent evidence for it until this run.</p>
+    <p class="meta"><b>Record status:</b> this report predates the current schema. It declares
+    <code>schema_version: "ecocompute-energy/1.1"</code>, which the schema-1.4-r13/r14 schema does not accept, so under the
+    current <code>tools/validate.py</code> the archived file is <b>schema-invalid</b> (exit 2) and carries no
+    <code>measurement.window_class</code>; it is not <code>protocol-conformant</code> under Protocol v1.2. It is kept
+    verbatim as the historical first submission — the numbers above are quoted from it unchanged.</p>
   </div>
 
   <div class="volta">
