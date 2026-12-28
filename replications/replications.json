@@ -114,6 +114,31 @@
       ],
       "link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/52#issuecomment-7838556412",
       "note": "First decode-only-layer replication: three independent schema-1.4-r14 trials on an A800-SXM4-80GB (decode-only window, protocol-conformant and dataset-eligible) give -12.6 / -14.2 / -12.0% paired, mean -12.9% (SD 1.15 pp), with paired perplexity +27.6%. Native torch2.7-cu126 tier: bitsandbytes 0.46.0 where the reference pins 0.43.3 (disclosed, matches_reference_pins false). Decode-only is a separate comparability class: not scored against the legacy generation-window curve and not counted in the coverage matrix. Archived as the decode-only layer v1.0.0 on Zenodo (version DOI 10.5281/zenodo.25403148; concept DOI 10.5281/zenodo.25403147), never pooled with the legacy layer."
+    },
+    {
+      "handle": "@utjiachenli2001",
+      "affiliation": null,
+      "gpu": "NVIDIA H200",
+      "arch": "hopper",
+      "model": "HuggingFaceTB/SmolLM3-3B",
+      "params_b": 3.0,
+      "precision": "NF4",
+      "bnb": "0.46.0",
+      "torch": "2.7.1",
+      "dE": 19.8,
+      "basis": "measured",
+      "n": 3,
+      "cv_pct": 0.98,
+      "date": "2026-12",
+      "window_class": "decode-only",
+      "report": "https://github.com/hongping-zh/quant-energy/blob/main/data/replications/2026-12-27-utjiachenli2001-h200-smollm3-3b-nf4-r14/trial_1/energy.json",
+      "reports": [
+        "https://github.com/hongping-zh/quant-energy/blob/main/data/replications/2026-12-27-utjiachenli2001-h200-smollm3-3b-nf4-r14/trial_1/energy.json",
+        "https://github.com/hongping-zh/quant-energy/blob/main/data/replications/2026-12-27-utjiachenli2001-h200-smollm3-3b-nf4-r14/trial_2/energy.json",
+        "https://github.com/hongping-zh/quant-energy/blob/main/data/replications/2026-12-27-utjiachenli2001-h200-smollm3-3b-nf4-r14/trial_3/energy.json"
+      ],
+      "link": "https://github.com/hongping-zh/ecocompute-mlcube/issues/67#issuecomment-8135545366",
+      "note": "First Hopper-architecture record and the first SmolLM3 datapoint: three independent schema-1.4-r14 trials on an H200 (decode-only window, protocol-conformant and dataset-eligible) give +24.0 / +19.1 / +16.2% paired, mean +19.8% (SD 3.95 pp), with paired perplexity +23.7%. NF4 costs more energy per token than FP16 in all three sessions - opposite in sign to the A800 Qwen2.5-3B result (-12.9%) at the same parameter count. Native torch2.7-cu126 tier: bitsandbytes 0.46.0 where the reference pins 0.43.3 (disclosed, matches_reference_pins false). Maintainer-side re-verification: all 12 sidecar SHA-256 digests match, trapezoid integrals reproduce to <=5e-7 J, and the r14 validator re-run on all three trials reports 0 violations in both profiles. Decode-only is a separate comparability class: listed and counted separately, not scored against the legacy generation-window curve and not counted in the coverage matrix."
     }
   ]
 }
