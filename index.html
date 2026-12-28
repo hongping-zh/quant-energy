@@ -2181,6 +2181,7 @@ function parseEnergyReport(obj){
   const torch=String(pkgs.torch||(obj.software&&obj.software.torch)||"");
   return {ok:true, N, dE, arch, precision:(w.precision||"NF4"), basis, model:(w.model_name||"your model"),
           gpu:(sut.gpu||sut.gpu_arch||"—"), source:(obj.measurement_source||""),
+          window_class:(ms.window_class||null),
           bnb, torch,
           iterations:(ms.iterations!=null?+ms.iterations:null),
           sample_rate_hz:(ms.sample_rate_hz!=null?+ms.sample_rate_hz:null),
@@ -2239,8 +2240,10 @@ function showRunResult(pt){
   else { v.className="verdict neutral"; v.removeAttribute("style"); v.style.marginTop="12px"; v.innerHTML="<span class=\"big\">≈</span> Right at the <b>crossover</b> — essentially energy-neutral."; }
   const st=stackRelation(pt);
   const stEl=document.getElementById("rrStack");
-  stEl.style.display=st.rel==="no-curve"?"none":"";
-  stEl.innerHTML=stackGateHTML(st);
+  const clsNote=pt.window_class==="decode-only"
+    ?`<span class="stacktag" title="measurement.window_class: decode-only">window: decode-only</span> <span class="stack-warn"><b>decode-only</b> — a separate comparability class (Protocol v1.2 §4.4). This point is <b>not scored</b> against the legacy generation-window curve below.</span>`:"";
+  stEl.style.display=(st.rel==="no-curve"&&!clsNote)?"none":"";
+  stEl.innerHTML=stackGateHTML(st)+clsNote;
   drawRunCross();
 }
 function drawRunCross(){
@@ -2272,10 +2275,10 @@ function drawRunCross(){
       <line x1="${zx.toFixed(1)}" x2="${zx.toFixed(1)}" y1="${pad.t}" y2="${(pad.t+ih).toFixed(1)}" stroke="#64748b" stroke-width="1" stroke-dasharray="2 3"/>
       <text x="${(zx+6).toFixed(1)}" y="${(pad.t+13).toFixed(1)}" fill="#94a3b8" font-size="10">extrapolated (fitted) →</text>`; }
   const marks=uploadedPoints.map(p=>{ const x=X(p.N), y=Y(p.dE), col=basisColor(p.basis), s=6;
-    const st=stackRelation(p), gated=!!c&&st.rel!=="same";
+    const st=stackRelation(p), deco=(p.window_class==="decode-only"), gated=!!c&&(st.rel!=="same"||deco);
     const diamond=`M ${x.toFixed(1)} ${(y-s).toFixed(1)} L ${(x+s).toFixed(1)} ${y.toFixed(1)} L ${x.toFixed(1)} ${(y+s).toFixed(1)} L ${(x-s).toFixed(1)} ${y.toFixed(1)} Z`;
     const mism=(p.arch&&src&&p.arch!==src)?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="none" stroke="${col}" stroke-width="1" stroke-dasharray="2 2"/>`:"";
-    const gate=gated?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 2"><title>cross-stack: direction only, not scored</title></circle>`:"";
+    const gate=gated?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 2"><title>${deco?"decode-only: separate comparability class, not scored against this curve":"cross-stack: direction only, not scored"}</title></circle>`:"";
     return mism+gate+`<path d="${diamond}" fill="${col}" ${gated?'fill-opacity=".45"':""} stroke="#0b1020" stroke-width="1.5"/>`; }).join("");
   let yticks=[]; const step=niceStep((ymax-ymin)/5);
   for(let t=Math.ceil(ymin/step)*step;t<=ymax;t+=step) yticks.push(Math.round(t));
@@ -2286,7 +2289,10 @@ function drawRunCross(){
     samples.slice().reverse().map(s=>"L"+X(s.x).toFixed(1)+" "+Y(s.lo).toFixed(1)).join(" ")+" Z":"";
   const curveEls=c?`<path d="${bandPath}" fill="var(--accent)" fill-opacity=".13" stroke="none"/><path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>${dots}`:`<text x="${pad.l+iw/2}" y="${pad.t+ih/2}" fill="var(--muted)" font-size="12" text-anchor="middle">No fitted curve for ${ref.arch||"this GPU arch"} · ${prec} — point(s) shown on the ΔE% axis</text>`;
   const stRef=stackRelation(ref);
-  const gateNote=(c&&stRef.rel!=="same")
+  const decoRef=ref.window_class==="decode-only";
+  const gateNote=decoRef
+    ?`<p class="chartnote gate-note"><span class="stacktag" title="measurement.window_class: decode-only">window: decode-only</span> <span class="stack-warn"><b>decode-only</b> — a separate comparability class: this point is <b>not scored</b> against the legacy generation-window curve above.</span></p>`
+    :(c&&stRef.rel!=="same")
     ?`<p class="chartnote gate-note">${stackGateHTML(stRef)}</p>`:"";
   document.getElementById("runCross").innerHTML=`
   <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="your energy.json on the crossover chart">
@@ -2343,7 +2349,10 @@ function runIssueText(pt){
   if(pt.timestamp) L.push("| captured at | "+pt.timestamp+" |");
   L.push("");
   const rc=runCurveFor(pt), c=rc.c, src=rc.src;
-  if(c){
+  if(pt.window_class==="decode-only"){
+    L.push("Window class: <b>decode-only</b> - a separate comparability class (Protocol v1.2), not scored against the legacy generation-window curve.");
+  }
+  else if(c){
     const st=stackRelation(pt);
     const pred=modelCurve(pt.N,c);
     const bb=curveBand(src,pt.precision,pt.N);
@@ -2424,7 +2433,8 @@ function overlayToPoint(o){
           model:(o.m||o.model||"shared config"), gpu:(o.g||o.gpu||o.a||"—"),
           bnb:String(o.bnb||(o.software&&o.software.bitsandbytes)||""),
           torch:String(o.torch||(o.software&&o.software.torch)||""),
-          source:(o.s||o.source||"shared via link (?overlay=) — decoded in your browser")}; }
+          source:(o.s||o.source||"shared via link (?overlay=) — decoded in your browser"),
+          window_class:(o.window_class||null)}; }
 function loadOverlayFromURL(q){
   const blobs=q.getAll("overlay"); let n=0;
   blobs.forEach(str=>{ const txt=b64urlDecode(str); if(!txt) return;
