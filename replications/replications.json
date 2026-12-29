@@ -128,7 +128,7 @@
       "dE": 19.8,
       "basis": "measured",
       "n": 3,
-      "cv_pct": 0.98,
+      "cv_pct": 20.0,
       "date": "2026-12",
       "window_class": "decode-only",
       "report": "https://github.com/hongping-zh/quant-energy/blob/main/data/replications/2026-12-27-utjiachenli2001-h200-smollm3-3b-nf4-r14/trial_1/energy.json",

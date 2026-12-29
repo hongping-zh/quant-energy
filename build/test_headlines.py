@@ -468,7 +468,8 @@ def check_data_layers():
     """Data stratification (schema 1.1): every indexed file names a layer and a
     comparability class belonging to it; the two layers are disjoint; the
     version correspondence maps every layer to its archived dataset DOIs (the
-    decode-only layer v1.0.0 deposit is 10.5281/zenodo.25403148)."""
+    decode-only layer v1.0.0 deposit 10.5281/zenodo.25403148 covers the 15
+    A800 r14 files; the in-repo-only H200 r14 bundle carries no DOI)."""
     with open(os.path.join(ROOT, "data", "index.json"), encoding="utf-8") as f:
         idx = json.load(f)
     errs = []
@@ -513,17 +514,31 @@ def check_data_layers():
     decode_paths = set(layers["decode-only"].get("files") or [])
     if not decode_paths:
         errs.append("decode-only layer is empty (the 2026-12-18 A800 r14 replication is archived there)")
+    a800_prefix = "data/replications/2026-12-18-bochencs-a800-qwen25-3b-nf4-r14/"
+    a800 = 0
     for e in entries:
         if e.get("path") in decode_paths:
+            is_a800 = e["path"].startswith(a800_prefix)
+            a800 += is_a800
             if e.get("comparability_class") != "decode-only-2048":
                 errs.append("%s is in the decode-only layer but class %r, want decode-only-2048"
                             % (e["path"], e.get("comparability_class")))
-            if e.get("doi") != "10.5281/zenodo.25403148":
-                errs.append("%s is a decode-only file but its DOI is %r, want "
-                            "10.5281/zenodo.25403148 (decode-only layer v1.0.0)"
-                            % (e["path"], e.get("doi")))
-            elif e.get("doi_url") != "https://doi.org/10.5281/zenodo.25403148":
-                errs.append("%s has doi_url %r" % (e["path"], e.get("doi_url")))
+            doi = e.get("doi")
+            if is_a800:
+                if doi != "10.5281/zenodo.25403148":
+                    errs.append("%s is an A800 r14 file but its DOI is %r, want "
+                                "10.5281/zenodo.25403148 (decode-only layer v1.0.0)"
+                                % (e["path"], doi))
+                elif e.get("doi_url") != "https://doi.org/10.5281/zenodo.25403148":
+                    errs.append("%s has doi_url %r" % (e["path"], e.get("doi_url")))
+            elif doi is not None:
+                errs.append("%s is not in the decode-only layer v1.0.0 deposit but "
+                            "carries doi %r, want none (in-repo-only session)"
+                            % (e["path"], doi))
+            elif "doi_url" in e:
+                errs.append("%s has doi_url without doi" % e["path"])
+    if a800 != 15:
+        errs.append("decode-only layer lost A800 r14 files: found %d of 15" % a800)
     for cid in ("legacy-generation-window", "decode-only-2048"):
         if cid not in classes:
             errs.append("comparability class %r missing" % cid)

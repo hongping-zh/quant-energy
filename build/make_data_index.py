@@ -869,6 +869,171 @@ def _r14_entries():
 
 FILES.extend(_r14_entries())
 
+# --- second decode-only-layer session: H200 r14 replication, 2026-12-26 ----
+# Contributed by @utjiachenli2001 in hongping-zh/ecocompute-mlcube#67 (r14
+# bundle, 3 trials x 5 files, archived byte-identical). In-repo archive only:
+# these files are NOT part of the Zenodo decode-only layer v1.0.0 deposit
+# (10.5281/zenodo.25403148), so their entries carry no DOI. Native run: the
+# reports' provenance.code_commit is "unavailable", so the archive metadata
+# names the cited schema-1.4-r14 tag commit instead.
+H200_BUNDLE = "data/replications/2026-12-27-utjiachenli2001-h200-smollm3-3b-nf4-r14"
+H200_COMMENT = "https://github.com/hongping-zh/ecocompute-mlcube/issues/67#issuecomment-8135545366"
+H200_COMMIT = "6a3dcf4866ef19121cc03928a24e2e12fb9f835c"
+H200_GPU = "NVIDIA H200"
+H200_WINDOW = "decode-only (prompt prefilled once per arm outside the sampler, per its own report)"
+H200_WINDOW_NOTE = (
+    "Decode-only comparability class (protocol_version ecocompute-protocol/1.2, "
+    "measurement.window_class decode-only): prompt tiled/truncated to "
+    "context_length 2048 and prefilled once per arm outside the sampler; 10 "
+    "iterations x 256 greedy tokens decoded from the cached KV prefix; idle not "
+    "subtracted. First Hopper-architecture record and first SmolLM3 datapoint. "
+    "Not comparable with legacy generation-window files and not folded into "
+    "coverage_matrix.csv. Native torch2.7-cu126 pin tier (torch 2.7.1 / CUDA "
+    "12.6 / bitsandbytes 0.46.0, driver 580.159.04; matches_reference_pins "
+    "false, differs in bitsandbytes 0.46.0 != 0.43.3). Both cooldowns "
+    "converged. In-repo archive only: not part of the Zenodo decode-only "
+    "layer v1.0.0 deposit, so no DOI."
+)
+_H200_TRIALS = [
+    {
+        "dir": "trial_1",
+        "ts": "2026-12-26T05:08:43Z",
+        "nf4": "3609.617",
+        "fp16": "2910.617",
+        "de": "+24.0",
+        "total": "9240.619",
+        "hz": "15.0",
+        "seed": "344103497",
+        "order": "FP16 baseline first, then NF4",
+        "cooldown": "cooldown before NF4 2.0 s, before FP16 0.0 s, both converged",
+        "samples": (1132, 875, 854, 644),
+        "integrals": ("9240.619488", "7451.178311"),
+        "trial": "trial 1 of 3",
+    },
+    {
+        "dir": "trial_2",
+        "ts": "2026-12-26T05:12:24Z",
+        "nf4": "3582.236",
+        "fp16": "3007.387",
+        "de": "+19.1",
+        "total": "9170.525",
+        "hz": "15.0",
+        "seed": "292446723",
+        "order": "NF4 first, then the FP16 baseline",
+        "cooldown": "cooldown before NF4 0.0 s (already at idle), before FP16 2.0 s, both converged",
+        "samples": (1114, 863, 868, 669),
+        "integrals": ("9170.525052", "7698.910155"),
+        "trial": "trial 2 of 3",
+    },
+    {
+        "dir": "trial_3",
+        "ts": "2026-12-26T05:16:10Z",
+        "nf4": "3539.995",
+        "fp16": "3046.744",
+        "de": "+16.2",
+        "total": "9062.388",
+        "hz": "15.0",
+        "seed": "208063576",
+        "order": "NF4 first, then the FP16 baseline",
+        "cooldown": "cooldown before NF4 0.0 s (already at idle), before FP16 2.0 s, both converged",
+        "samples": (1115, 865, 877, 681),
+        "integrals": ("9062.388211", "7799.665885"),
+        "trial": "trial 3 of 3",
+    },
+]
+
+
+def _h200_entries():
+    entries = []
+    for t in _H200_TRIALS:
+        base = "%s/%s" % (H200_BUNDLE, t["dir"])
+        label = "Community replication (decode-only): %s, SmolLM3-3B, NF4 — %s" % (
+            H200_GPU, t["dir"])
+        common = {
+            "gpu": H200_GPU,
+            "gpu_arch": "hopper",
+            "session_date": "2026-12-26",
+            "measurement_window": H200_WINDOW,
+            "window_note": H200_WINDOW_NOTE,
+            "doi": None,
+            "credit": "@utjiachenli2001 (issue #67)",
+            "source_link": H200_COMMENT,
+            "code_ref": (
+                "schema-1.4-r14 @ %s (reports: provenance.code_commit "
+                "unavailable, native run)" % H200_COMMIT),
+        }
+        entries.append(dict(common, **{
+            "path": base + "/energy.json",
+            "title": label + " (energy.json)",
+            "kind": "replication",
+            "description": (
+                "Second decode-only-layer replication and first "
+                "Hopper-architecture record (first SmolLM3 datapoint), %s, "
+                "contributed 2026-12-27 by @utjiachenli2001 in issue #67: an "
+                "unmodified ecocompute-mlcube energy.json (schema "
+                "ecocompute-energy/1.4, protocol ecocompute-protocol/1.2, "
+                "timestamp %s) from a single %s (Hopper). Decode-only window, "
+                "10 iterations x 256 greedy tokens; protocol-conformant "
+                "(v1.1-core) and dataset-eligible under r14 tools/validate.py, "
+                "0 violations. NF4 %s vs FP16 %s mJ/token, %s%% paired (NF4 "
+                "%.3f J over 2560 tokens); arm order randomized (seed %s): %s; "
+                "%s; sample_rate_hz %s; perplexity 5.0356 vs 4.0722 "
+                "(+23.658%%, 14,120 tokens). Native torch2.7-cu126 tier: torch "
+                "2.7.1 / CUDA 12.6 / bitsandbytes 0.46.0, driver 580.159.04 "
+                "(matches_reference_pins false). In-repo archive only: no "
+                "Zenodo deposit DOI. All four power-trace CSVs archived "
+                "alongside."
+            ) % (t["trial"], t["ts"], H200_GPU, t["nf4"], t["fp16"], t["de"],
+                 float(t["total"]), t["seed"], t["order"], t["cooldown"], t["hz"]),
+        }))
+        csv_meta = [
+            ("power_trace.csv", "power-trace",
+             "NF4 arm whole-run power trace (columns t_s, power_w; load, warm-up, "
+             "measure window and quality scoring)",
+             "role primary, stream whole_run, %d samples" % t["samples"][0],
+             "The trace starts before the model is loaded, so any window can be re-cut post hoc."),
+            ("power_trace_measure.csv", "power-trace",
+             "NF4 arm measure-window power trace",
+             "role primary, stream measure_window, %d samples; trapezoid-csv-v1 integral "
+             "%s J reproduces total_energy_joules (%s)" % (
+                 t["samples"][1], t["integrals"][0], t["total"]),
+             "In-window samples of the decode-only measurement window (NF4 arm)."),
+            ("power_trace_fp16.csv", "power-trace",
+             "FP16 baseline whole-run power trace (columns t_s, power_w; load, warm-up, "
+             "measure window and quality scoring)",
+             "role fp16_baseline, stream whole_run, %d samples" % t["samples"][2],
+             "The trace starts before the model is loaded, so any window can be re-cut post hoc."),
+            ("power_trace_fp16_measure.csv", "power-trace",
+             "FP16 baseline measure-window power trace",
+             "role fp16_baseline, stream measure_window, %d samples; trapezoid-csv-v1 "
+             "integral %s J reproduces fp16_energy_per_token_mj x 2560 / 1000" % (
+                 t["samples"][3], t["integrals"][1]),
+             "In-window samples of the decode-only measurement window (FP16 baseline arm)."),
+        ]
+        role_label = {
+            "power_trace.csv": "%s %s NF4 whole-run power trace" % (H200_GPU, t["dir"]),
+            "power_trace_measure.csv": "%s %s NF4 measure-window power trace" % (H200_GPU, t["dir"]),
+            "power_trace_fp16.csv": "%s %s FP16 baseline whole-run power trace" % (H200_GPU, t["dir"]),
+            "power_trace_fp16_measure.csv": "%s %s FP16 baseline measure-window power trace" % (H200_GPU, t["dir"]),
+        }
+        for name, kind, what, derivation, note in csv_meta:
+            entries.append(dict(common, **{
+                "path": base + "/" + name,
+                "title": "Community replication (decode-only): " + role_label[name],
+                "kind": kind,
+                "description": (
+                    "Second decode-only-layer replication and first "
+                    "Hopper-architecture record, %s, contributed 2026-12-27 by "
+                    "@utjiachenli2001 in issue #67: %s of %s/%s/energy.json "
+                    "(%s; sha256 matches the report's power_trace.files[].sha256). "
+                    "%s"
+                ) % (t["trial"], what, H200_BUNDLE, t["dir"], derivation, note),
+            }))
+    return entries
+
+
+FILES.extend(_h200_entries())
+
 # Whole directories of same-shaped raw files, indexed as one entry each.
 # Every file under these directories must match the declared pattern, and the
 # completeness check below accepts exactly the files that exist there.
@@ -931,6 +1096,13 @@ for _t in _R14_TRIALS:
     for _name in ("energy.json", "power_trace.csv", "power_trace_measure.csv",
                   "power_trace_fp16.csv", "power_trace_fp16_measure.csv"):
         COMPARABILITY_BY_PATH["%s/%s/%s" % (R14_BUNDLE, _t["dir"], _name)] = "decode-only-2048"
+
+# Second decode-only-layer session: the 2026-12-26 H200 r14 bundle (in-repo
+# archive only, no Zenodo deposit DOI) is decode-only-2048 as well.
+for _t in _H200_TRIALS:
+    for _name in ("energy.json", "power_trace.csv", "power_trace_measure.csv",
+                  "power_trace_fp16.csv", "power_trace_fp16_measure.csv"):
+        COMPARABILITY_BY_PATH["%s/%s/%s" % (H200_BUNDLE, _t["dir"], _name)] = "decode-only-2048"
 
 # Site datasets that live outside data/ but belong in an open-data index.
 RELATED = [
@@ -1132,7 +1304,11 @@ VERSION_CORRESPONDENCE = {
             "!= 2048, non-transformers engines or legacy generation-window "
             "reports are separate classes. Decode-only files are never pooled "
             "with legacy rows, scored against the legacy-fitted curves or "
-            "folded into coverage_matrix.csv."
+            "folded into coverage_matrix.csv. Second indexed session: the "
+            "2026-12-26 H200 r14 replication by @utjiachenli2001 (issue #67; "
+            "three trials, 15 files; first Hopper-architecture record and "
+            "first SmolLM3 datapoint), archived in-repo only (no Zenodo "
+            "deposit DOI)."
         ),
     },
 }
@@ -1174,7 +1350,10 @@ NOTES = [
         "files) as its first archived session, deposited as the decode-only "
         "layer v1.0.0 (10.5281/zenodo.25403148; concept 10.5281/zenodo.25403147), "
         "and decode-only reports are never scored against the legacy-fitted "
-        "curves or folded into coverage_matrix.csv. version_correspondence "
+        "curves or folded into coverage_matrix.csv. The second decode-only "
+        "session, the 2026-12-26 H200 r14 replication by @utjiachenli2001 "
+        "(issue #67; three trials, 15 files), is indexed in-repo only, without "
+        "a Zenodo deposit DOI. version_correspondence "
         "maps each layer to its protocol text, report schema, container assets "
         "and dataset DOIs."
     ),

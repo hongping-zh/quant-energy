@@ -22,7 +22,7 @@ assets and dataset DOIs it belongs to (`version_correspondence`):
 | Layer | Files archived today | Protocol / assets | Measurement window | Dataset DOIs |
 |---|---|---|---|---|
 | `legacy` | all files under `data/` except the decode-only layer files below | EcoCompute Protocol v1.1, frozen 2026-09-25 (DOI 10.5281/zenodo.22958675; archived historical reference for legacy generation-window reports, superseded for measurement-window semantics by Protocol v1.2, DOI 10.5281/zenodo.25410365); `schema-1.4-r12` and earlier container/quickstart assets; standalone scripts; llama.cpp studies | legacy container generation window (per-iteration prompt prefill inside the window) for anchors, container sessions and replications; each file also names its own `comparability_class` for the standalone/llama.cpp classes | v1.1.0 seed rows `10.5281/zenodo.19647290`; main dataset v1.2.0 `10.5281/zenodo.24709376`; RTX 4090 deep dive `10.5281/zenodo.22037483`; RTX 4090 llama.cpp v2 `10.5281/zenodo.22295184`; RTX 5090 session `10.5281/zenodo.22855133` |
-| `decode-only` | first archived session: the 2026-12-18 A800 r14 replication by `@bochencs` — three trials, 15 files under `replications/2026-12-18-bochencs-a800-qwen25-3b-nf4-r14/` (see below) | Protocol v1.2 (site edition, 2026-12-17; archived 2026-12-19, DOI 10.5281/zenodo.25410365, concept 10.5281/zenodo.25410364; the frozen Zenodo v1.1 record predates r13); `schema-1.4-r14` container/quickstart assets (image digest `sha256:04667168…`, tag commit `6a3dcf48…`), `schema-1.4-r13` assets, current `main`, pinned Colab notebook; measured reports declare `measurement.window_class: "decode-only"` (r13 reports carry the prose note only and are unclassified until rerun) | decode-only: prompt tiled/truncated to `context_length` 2048 and prefilled once per arm outside the sampler, then 10×256 greedy tokens from the cached KV prefix | v1.0.0 (first archived session) `10.5281/zenodo.25403148` (concept `10.5281/zenodo.25403147`) |
+| `decode-only` | first archived session: the 2026-12-18 A800 r14 replication by `@bochencs` — three trials, 15 files under `replications/2026-12-18-bochencs-a800-qwen25-3b-nf4-r14/`; second session: the 2026-12-26 H200 r14 replication by `@utjiachenli2001` — three trials, 15 files under `replications/2026-12-27-utjiachenli2001-h200-smollm3-3b-nf4-r14/` (in-repo only, no deposit DOI; both see below) | Protocol v1.2 (site edition, 2026-12-17; archived 2026-12-19, DOI 10.5281/zenodo.25410365, concept 10.5281/zenodo.25410364; the frozen Zenodo v1.1 record predates r13); `schema-1.4-r14` container/quickstart assets (image digest `sha256:04667168…`, tag commit `6a3dcf48…`), `schema-1.4-r13` assets, current `main`, pinned Colab notebook; measured reports declare `measurement.window_class: "decode-only"` (r13 reports carry the prose note only and are unclassified until rerun) | decode-only: prompt tiled/truncated to `context_length` 2048 and prefilled once per arm outside the sampler, then 10×256 greedy tokens from the cached KV prefix | v1.0.0 (first archived session) `10.5281/zenodo.25403148` (concept `10.5281/zenodo.25403147`); second session (H200 r14) in-repo only, no DOI |
 
 Every entry in `files[]` carries both `layer` and `comparability_class`; the
 classes are defined once in `comparability_classes`, and `layers[]` lists the
@@ -100,8 +100,9 @@ a converged check on a card already at idle.
   [`10.5281/zenodo.25403148`](https://doi.org/10.5281/zenodo.25403148) (concept
   DOI [`10.5281/zenodo.25403147`](https://doi.org/10.5281/zenodo.25403147)),
   CC BY 4.0, creators Hongping Zhang and Bo Chen. `dataset_dois` lists the
-  version DOI, every decode-only file entry in `data/index.json` carries it as
-  `doi`, and `archives[]` records the concept → version pair. Cite the version
+  version DOI, every file entry of this A800 session in `data/index.json`
+  carries it as `doi` (the in-repo-only H200 r14 bundle below carries no
+  `doi`), and `archives[]` records the concept → version pair. Cite the version
   DOI for this session; it is never pooled with the legacy DOIs in the table
   above.
 - **CUDA-context idle-reference caveat (container).** `session_idle_reference()`
@@ -121,6 +122,70 @@ a converged check on a card already at idle.
   −12.92 %; the comparison spans different cards (GPU 4 vs GPU 3) and r14
   changes more than the window (randomized arm order, enforced cooldown,
   decode-loop fix), so it is descriptive and the two are not pooled.
+
+## `replications/2026-12-27-utjiachenli2001-h200-smollm3-3b-nf4-r14/` — first Hopper-architecture replication
+
+Community replication contributed by `@utjiachenli2001` (GitHub issue
+[#67](https://github.com/hongping-zh/ecocompute-mlcube/issues/67#issuecomment-8135545366)),
+measured 2026-12-26 (report timestamps) and the **second session of the
+`decode-only` layer**: NVIDIA H200, `HuggingFaceTB/SmolLM3-3B`, NF4 against
+FP16, three independent trials — the **first Hopper-architecture record and the
+first SmolLM3 datapoint**. Each `trial_{1,2,3}/` directory holds the full
+bundle — the `ecocompute-energy/1.4` report plus its four 15 Hz power-trace
+sidecars (NF4 whole-run and measure-window, FP16 whole-run and measure-window)
+— 15 files in total. **In-repo archive only:** this bundle is not part of the
+Zenodo *EcoCompute decode-only layer (v1.0.0)* deposit
+(`10.5281/zenodo.25403148`, which carries the 2026-12-18 A800 bundle), so its
+`data/index.json` entries carry no `doi`.
+
+- **Protocol:** `protocol_version: "ecocompute-protocol/1.2"`,
+  `measurement.window_class: "decode-only"`, context length 2048, 10 iterations
+  × 256 greedy tokens (tokens_generated 2560); each report is
+  `protocol-conformant` (v1.1-core) and `dataset-eligible` under the
+  `schema-1.4-r14` `tools/validate.py`, 0 violations, `schema-valid`
+  (`ecocompute-energy/1.4`).
+- **Stack — native `torch2.7-cu126` tier:** Python 3.12.3, torch 2.7.1,
+  torch CUDA 12.6, transformers 4.57.6, bitsandbytes 0.46.0, accelerate 1.14.0,
+  nvidia-ml-py 13.610.43, sentencepiece 0.2.2, driver 580.159.04.
+  `matches_reference_pins: false` with the single difference `bitsandbytes
+  0.46.0 != 0.43.3` (disclosed, not hidden). The reports are a native run, so
+  `provenance.code_commit` is `unavailable`; the archive metadata cites the r14
+  tag commit they were produced and validated with,
+  `6a3dcf4866ef19121cc03928a24e2e12fb9f835c` (`schema-1.4-r14`).
+- **Re-derived before indexing:** all 12 CSV sha256 hashes match the reports'
+  `power_trace.files[].sha256`, and each trial's two measure-window trapezoid
+  integrals reproduce its own headline — primary vs `total_energy_joules`, FP16
+  vs `fp16_energy_per_token_mj × 2560 / 1000` — to ≤ 5×10⁻⁷ J. The r14
+  validator re-run on all three trials reports 0 violations in both profiles;
+  the whole-run traces also carry two short duplicate-timestamp pairs each
+  (t ≈ 0.45–0.55 s and 3.2–4.3 s, before `model_ready_s` ≈ 3.8–5.0 s, i.e. in
+  the model-load phase, outside the measurement window).
+
+| Trial | NF4 mJ/token | FP16 mJ/token | ΔE | arm order (seed) | cooldowns NF4 / FP16 |
+|---|---:|---:|---:|---|---|
+| trial_1 | 3609.617 | 2910.617 | +24.0 % | FP16 first (344103497) | 2.0 s / 0.0 s, both converged |
+| trial_2 | 3582.236 | 3007.387 | +19.1 % | NF4 first (292446723) | 0.0 s / 2.0 s, both converged |
+| trial_3 | 3539.995 | 3046.744 | +16.2 % | NF4 first (208063576) | 0.0 s / 2.0 s, both converged |
+
+Mean NF4 3577.3 mJ/token vs FP16 2988.2 mJ/token; mean paired ΔE **+19.8 %**,
+sample SD 3.95 pp (CV 20.0 %); paired perplexity 5.0356 vs FP16 4.0722
+(+23.658 %, 14,120 tokens), identical in all three reports. NF4 costs more
+energy per token than FP16 in all three sessions — opposite in sign to the
+A800 Qwen2.5-3B result (−12.9 %) at the same parameter count.
+
+### Read this before using the numbers
+
+- **Separate comparability class (`decode-only-2048`), never pooled.** This
+  bundle is decode-only; it is never pooled with legacy rows, never scored
+  against the legacy-fitted curves on the site, and never folded into
+  `coverage_matrix.csv` or the coverage grid. It is listed in `data/index.json`
+  (`decode-only` layer) and, as one entry with `n = 3` and
+  `window_class: "decode-only"`, in the replications gallery
+  ([`replications/replications.json`](../replications/replications.json)).
+- **No archive DOI.** The Zenodo deposit *EcoCompute decode-only layer
+  (v1.0.0)* (`10.5281/zenodo.25403148`, concept `10.5281/zenodo.25403147`)
+  carries the 2026-12-18 A800 r14 bundle only; the H200 r14 files are archived
+  in this repository and carry no `doi` in `data/index.json`.
 
 ## `coverage_matrix.csv`
 
